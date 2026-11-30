@@ -1095,7 +1095,7 @@ a:hover{text-decoration-color:var(--fg)}
   .main.with-detail.dwide #detail{position:static;max-height:none;overflow:visible;width:100%;max-width:1100px;margin:0 auto;border-left:0!important;padding:4px 0 28px}
   .dwide .backlist,.dwide .dwsrch{display:inline-block}
   .dwide .fig{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
-  .dwide .sg{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}.dwide .sg>:not(.sgp){grid-column:1/-1}
+  .dwide .sgg{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
   .dwide .fvh>div{padding-right:28px}.dwide .fvh>div+div{padding-left:28px}
   .dwide .fvsvg{max-width:760px}
   .dwide #detail svg.chart{max-width:900px}
@@ -1110,6 +1110,11 @@ a:hover{text-decoration-color:var(--fg)}
 .qpsvg .qpp{fill:var(--fg);fill-opacity:.32;cursor:pointer}.qpsvg .qpp:hover{fill-opacity:.9}
 .qpsvg .qpd{fill:var(--brass);stroke:var(--bg);stroke-width:1.2;cursor:pointer}.qpsvg .qpe{fill-opacity:.15;stroke:var(--fg);stroke-width:.8}
 .qpt{font-size:13px;line-height:1.5;margin:8px 0 0;max-width:900px}
+/* Erklärungen, Werte beim Darüberfahren, Branchenrang (30.11.2026) */
+.glo{text-decoration:underline dotted var(--muted);text-underline-offset:3px;cursor:help}
+#tipbox{position:absolute;z-index:1000;background:var(--fg);color:var(--bg);font-size:12.5px;line-height:1.45;padding:7px 10px;border-radius:4px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.fisvg .hit{fill:transparent;stroke:none}.fisvg rect[data-tip],.fvsvg [data-tip],.sgsvg [data-tip]{cursor:pointer}.fisvg rect[data-tip]:hover{opacity:.8}
+.rkb{display:block;height:3px;background:var(--sunken);margin:3px 0 2px;max-width:220px}.rkb i{display:block;height:3px;background:var(--fg)}
 </style>
 </head>
 <body>
@@ -1853,7 +1858,8 @@ var SVL={revH:["Umsatzwachstum (Jahre)"," %",1],margin:["EBIT-Marge"," %",1],nm:
 function branchBlock(x){var m=S.d&&S.d.mkt,sv=x.sv||[],sc=m&&m.sec?m.sec[x.sec]:null;if(!sc&&!sv.length)return"";
   var h='<div class="sec"><h3>Branche · '+esc(sek(x.sec))+"</h3>";
   if(sc)h+="<p>"+sc[0]+" Aktien im Sektor, "+sc[1]+" % davon über der 200-Tage-Linie, mittlere Kursentwicklung 3 Monate "+sgp(sc[3],1)+", 12 Monate "+sgp(sc[4],1)+"."+(x.sr!=null&&x.pf?" Diese Aktie: 3 Monate "+sgp(x.pf[1],1)+", besser als "+x.sr+" % der Branche.":"")+"</p>";
-  if(sv.length)h+='<div class="kv" style="margin-top:6px">'+sv.filter(function(v){return SVL[v[0]]}).map(function(v){var l=SVL[v[0]];return"<span>"+l[0]+'</span><span class="num">'+fmt(v[1],l[2])+l[1]+' · <b class="'+(v[2]>=67?"up":v[2]<=33?"down":"")+'">'+(v[0]==="pe"?"günstiger als ":"besser als ")+v[2]+' %</b> <span class="muted">von '+(v[3]-1)+"</span></span>"}).join("")+'</div><p class="muted" style="font-size:12px">Branchenvergleich nur zur Einordnung, er fließt nicht in den Score ein. Banken und Versicherer werden nur untereinander verglichen.</p>';
+  var sv2=sv.filter(function(v){return SVL[v[0]]}).map(function(v){var l=SVL[v[0]];return[l[0],fmt(v[1],l[2])+l[1],v[2],v[3]-1,v[0]==="pe"]}).concat(rkFv(x));
+  if(sv2.length)h+='<div class="kv" style="margin-top:6px">'+sv2.map(function(v){return"<span>"+v[0]+'</span><span class="num">'+v[1]+(v[2]==null?' · <span class="muted">zu wenige Vergleichsfälle</span>':' · <b class="'+(v[2]>=67?"up":v[2]<=33?"down":"")+'">'+(v[4]?"günstiger als ":"besser als ")+v[2]+' %</b> <span class="muted">von '+v[3]+'</span><span class="rkb" role="img" aria-label="Rang in der Branche: '+v[2]+' von 100"><i style="width:'+v[2]+'%"></i></span>')+"</span>"}).join("")+'</div><p class="muted" style="font-size:12px">Branchenvergleich nur zur Einordnung, er fließt nicht in den Score ein. Banken und Versicherer werden nur untereinander verglichen. Die Leiste zeigt den Rang in der Branche (rechts = besser). EV/EBIT und Free-Cashflow-Rendite aus der Rechnung zum fairen Wert, ab 8 Vergleichsfirmen.</p>';
   return h+"</div>"}
 function mon(v){return v==null?"–":v>=1e9?fmt(v/1e9,1)+" Mrd.":v>=1e6?fmt(v/1e6,1)+" Mio.":fmt(v,0)}
 function eurF(x){if(CURN[x.cur]==="EUR"||x.cur==="EUR")return 1;if(x.pxe==null||!x.p)return null;var f=x.pxe/x.p;return CURN[x.cur]?f*100:f}
@@ -2137,12 +2143,12 @@ function fvWhy(m,a,F){a=a||{};var k=F.k||{};
   if(m==="pbp")return"KBV "+fmt(a.pb,2)+" ("+fvGrp(a.grp)+" "+fmt(a.med,2)+" bei "+pct(a.roe_med*100,1)+" Eigenkapitalrendite, angepasst an die eigene)";return""}
 function fvSvg(x,F){var an=x.an||{},tg=an.tgt!=null?an.tgt:F.an&&F.an.m,V=[x.p,F.v,F.b,F.u,tg].filter(function(v){return v!=null&&isFinite(v)&&v>0});
   var lo=Math.min.apply(null,V)*0.9,hi=Math.max.apply(null,V)*1.08,W=480,L=8,R=8,X=function(v){return(L+(W-L-R)*(v-lo)/(hi-lo)).toFixed(1)},g="",ay=58;
-  if(F.b!=null&&F.u!=null)g+='<rect class="bd" x="'+X(F.b)+'" y="'+(ay-14)+'" width="'+(X(F.u)-X(F.b)).toFixed(1)+'" height="14"/><text x="'+X(F.b)+'" y="'+(ay+26)+'" text-anchor="middle">schwach '+px(F.b)+'</text><text x="'+X(F.u)+'" y="'+(ay+26)+'" text-anchor="middle">stark '+px(F.u)+"</text>";
+  if(F.b!=null&&F.u!=null)g+='<rect class="bd" data-tip="Bandbreite der Szenarien: schwach '+px(F.b)+", stark "+px(F.u)+" "+esc(x.cur)+'" x="'+X(F.b)+'" y="'+(ay-14)+'" width="'+(X(F.u)-X(F.b)).toFixed(1)+'" height="14"/><text x="'+X(F.b)+'" y="'+(ay+26)+'" text-anchor="middle">schwach '+px(F.b)+'</text><text x="'+X(F.u)+'" y="'+(ay+26)+'" text-anchor="middle">stark '+px(F.u)+"</text>";
   g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+ay+'" y2="'+ay+'"/>';
-  g+='<line class="fvx" x1="'+X(F.v)+'" x2="'+X(F.v)+'" y1="'+(ay-22)+'" y2="'+(ay+6)+'"/><text class="lb" x="'+X(F.v)+'" y="'+(ay+40)+'" text-anchor="middle">fairer Wert '+px(F.v)+"</text>";
+  g+='<line class="fvx" data-tip="Fairer Wert (eigene Rechnung): '+px(F.v)+" "+esc(x.cur)+", "+sgp((F.v/x.p-1)*100,0)+' zum Kurs" x1="'+X(F.v)+'" x2="'+X(F.v)+'" y1="'+(ay-22)+'" y2="'+(ay+6)+'"/><text class="lb" x="'+X(F.v)+'" y="'+(ay+40)+'" text-anchor="middle">fairer Wert '+px(F.v)+"</text>";
   var pX=+X(x.p),pa=pX>W-60?"end":pX<60?"start":"middle";
   g+='<line class="pxl" x1="'+pX+'" x2="'+pX+'" y1="14" y2="'+(ay+6)+'"/><text class="lb" x="'+pX+'" y="10" text-anchor="'+pa+'">Kurs '+px(x.p)+"</text>";
-  if(tg!=null){var tX=+X(tg),ta=tX>W-70?"end":tX<70?"start":"middle";g+='<circle class="an" cx="'+tX+'" cy="'+ay+'" r="4.5"/><text x="'+tX+'" y="'+(ay-26)+'" text-anchor="'+ta+'">Analysten '+px(tg)+"</text>"}
+  if(tg!=null){var tX=+X(tg),ta=tX>W-70?"end":tX<70?"start":"middle";g+='<circle class="an" data-tip="Mittleres Kursziel der Analysten: '+px(tg)+" "+esc(x.cur)+", "+sgp((tg/x.p-1)*100,0)+' zum Kurs" cx="'+tX+'" cy="'+ay+'" r="4.5"/><text x="'+tX+'" y="'+(ay-26)+'" text-anchor="'+ta+'">Analysten '+px(tg)+"</text>"}
   return'<svg class="fvsvg" viewBox="0 0 '+W+' 104" role="img" aria-label="Kurs '+px(x.p)+', fairer Wert '+px(F.v)+'">'+g+"</svg>"}
 function fvBlock(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x);if(!F)return"";var k=F.k||{},cu=esc(x.cur),h='<div class="fv"><p class="gbk">Fairer Wert</p>';
   if(F.v==null){h+='<p class="fzv"><i class="fzd mid"></i>Kein fairer Wert berechenbar</p><p class="fzt">'+esc(F.why||"")+". Ein Wert aus nur einem Verfahren wäre zu unsicher. Gründe je Verfahren:</p>"}
@@ -2184,9 +2190,9 @@ function fiChart(lab,B,o){o=o||{};var W=480,H=200,L=46,R=6,T=14,Bt=26,n=lab.leng
   for(var t=Math.ceil(mn/step)*step;t<=mx+1e-9;t+=step){var yy=Y(t).toFixed(1);g+='<line class="'+(Math.abs(t)<1e-9?"z":"gl")+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-5)+'" y="'+(+yy+4)+'" text-anchor="end">'+(pc?fmt(t*100,0)+" %":fiN(t))+"</text>"}
   var bars=B.filter(function(b){return b[3]!=="line"}),nb=bars.length||1,bw=slot*0.72/nb;
   bars.forEach(function(b,j){b[2].forEach(function(v,i){if(v==null||!isFinite(v))return;var x=L+i*slot+slot*0.14+j*bw,y0=Y(0),y1=Y(v),es=o.est!=null&&i>=o.est;
-    g+='<rect class="'+b[1]+(v<0?" neg":"")+(es?" es":"")+'" x="'+x.toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+Math.max(1,Math.abs(y1-y0)).toFixed(1)+'"/>';
+    g+='<rect data-tip="'+esc(fiTip(lab,b,i,pc,es))+'" class="'+b[1]+(v<0?" neg":"")+(es?" es":"")+'" x="'+x.toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+Math.max(1,Math.abs(y1-y0)).toFixed(1)+'"/>';
     if(o.lab&&j===0&&o.lab[i]!=null)g+='<text class="vl" x="'+(x+bw/2).toFixed(1)+'" y="'+(Math.min(y0,y1)-4).toFixed(1)+'" text-anchor="middle">'+o.lab[i]+"</text>"})});
-  B.filter(function(b){return b[3]==="line"}).forEach(function(b){var pts=[];b[2].forEach(function(v,i){if(v!=null&&isFinite(v)){var x=(L+i*slot+slot/2).toFixed(1),y=Y(v).toFixed(1);pts.push(x+","+y);g+='<circle class="'+b[1]+'" cx="'+x+'" cy="'+y+'" r="3"/>'}});if(pts.length>1)g+='<polyline class="'+b[1]+'" points="'+pts.join(" ")+'"/>'});
+  B.filter(function(b){return b[3]==="line"}).forEach(function(b){var pts=[];b[2].forEach(function(v,i){if(v!=null&&isFinite(v)){var x=(L+i*slot+slot/2).toFixed(1),y=Y(v).toFixed(1);pts.push(x+","+y);g+='<circle class="'+b[1]+'" cx="'+x+'" cy="'+y+'" r="3"/><circle class="hit" data-tip="'+esc(fiTip(lab,b,i,pc,false))+'" cx="'+x+'" cy="'+y+'" r="10"/>'}});if(pts.length>1)g+='<polyline class="'+b[1]+'" points="'+pts.join(" ")+'"/>'});
   lab.forEach(function(l,i){g+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(l)+"</text>"});
   var leg=B.map(function(b){return'<span><i class="'+b[1]+(b[3]==="line"?" ln":"")+'"></i>'+esc(b[0])+"</span>"}).join("")+(o.est!=null?'<span><i class="ua es"></i>Schätzung</span>':"");
   return'<svg class="fisvg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.aria||"")+'">'+g+'</svg><p class="filg">'+leg+"</p>"}
@@ -2194,7 +2200,7 @@ function fiN(v){var a=Math.abs(v);return a<1e-9?"0":fmt(v,a>=100?0:a>=10?0:a>=1?
 function fiU(v,cu){return v==null?"–":(Math.abs(v)>=1?fmt(v,Math.abs(v)>=100?0:1)+" Mrd. ":fmt(v*1000,0)+" Mio. ")+esc(cu)}
 function fiCagr(a,b,n){return a>0&&b>0&&n>0?Math.pow(b/a,1/n)-1:null}
 function fiBlock(x){try{var F=fvOf(x),h=F&&F.h;if(!h||!h.rev||h.rev.length<2)return"";var cu=F.fc||"",n=h.rev.length,ys=h.d.map(fiYr),out='<div class="fv fi"><p class="gbk">Finanzen in Bildern</p><div class="fig">';
-  var sc=Math.max.apply(null,h.rev.map(function(v){return Math.abs(v||0)}))<1?1000:1,un=sc===1000?"Mio. ":"Mrd. ",mul=function(a){return(a||[]).map(function(v){return v==null?null:v*sc})};
+  var sc=Math.max.apply(null,h.rev.map(function(v){return Math.abs(v||0)}))<1?1000:1,un=sc===1000?"Mio. ":"Mrd. ",_fu=(FIU=un+cu),mul=function(a){return(a||[]).map(function(v){return v==null?null:v*sc})};
   // 1 Umsatz und operativer Gewinn
   var est=h.est||[],lab=ys.concat(est.map(function(_,i){return(+ys[n-1]+i+1)+"e"})),rv=mul(h.rev).concat(mul(est)),eb=mul(h.ebit);
   var cg=fiCagr(h.rev[0],h.rev[n-1],n-1),cge=fiCagr(h.ebit[0],h.ebit[n-1],n-1),m0=h.ebit[0]!=null&&h.rev[0]?h.ebit[0]/h.rev[0]:null,m1=h.ebit[n-1]!=null&&h.rev[n-1]?h.ebit[n-1]/h.rev[n-1]:null,t1=[];
@@ -2225,8 +2231,8 @@ function loadSeg(){if(S.segState)return;S.segState=1;fetch("seg.json?t="+Date.no
 var SGC=["var(--fg)","var(--brass)","var(--good)","var(--accent)","var(--mid)","var(--bad)","var(--line2)"];
 function sgDonut(P,tot,ttl){var n=P.length,R=58,r=34,cx=64,cy=64,a=-Math.PI/2,g="";
   P.forEach(function(p,i){var f=p[1]/tot,b=a+f*2*Math.PI,lg=f>0.5?1:0,c=SGC[i%SGC.length];
-    if(f>=0.9999){g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+c+'" stroke-width="'+(R-r)+'"/>'}
-    else g+='<path d="M'+(cx+R*Math.cos(a)).toFixed(2)+","+(cy+R*Math.sin(a)).toFixed(2)+"A"+R+","+R+" 0 "+lg+" 1 "+(cx+R*Math.cos(b)).toFixed(2)+","+(cy+R*Math.sin(b)).toFixed(2)+"L"+(cx+r*Math.cos(b)).toFixed(2)+","+(cy+r*Math.sin(b)).toFixed(2)+"A"+r+","+r+" 0 "+lg+" 0 "+(cx+r*Math.cos(a)).toFixed(2)+","+(cy+r*Math.sin(a)).toFixed(2)+'Z" fill="'+c+'"/>';a=b});
+    var tp=' data-tip="'+esc(p[0])+": "+fmt(f*100,1)+' % des Umsatzes"';if(f>=0.9999){g+='<circle'+tp+' cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+c+'" stroke-width="'+(R-r)+'"/>'}
+    else g+='<path d="M'+(cx+R*Math.cos(a)).toFixed(2)+","+(cy+R*Math.sin(a)).toFixed(2)+"A"+R+","+R+" 0 "+lg+" 1 "+(cx+R*Math.cos(b)).toFixed(2)+","+(cy+R*Math.sin(b)).toFixed(2)+"L"+(cx+r*Math.cos(b)).toFixed(2)+","+(cy+r*Math.sin(b)).toFixed(2)+"A"+r+","+r+" 0 "+lg+" 0 "+(cx+r*Math.cos(a)).toFixed(2)+","+(cy+r*Math.sin(a)).toFixed(2)+'Z" fill="'+c+'"'+tp+'/>';a=b});
   return'<svg class="sgsvg" viewBox="0 0 128 128" role="img" aria-label="'+esc(ttl)+'">'+g+"</svg>"}
 function sgPart(o,ttl,cu,geo){if(!o||!o.p||o.p.length<2)return"";var tot=o.tot/1e6,P=o.p.slice(0,6),rest=o.p.slice(6).reduce(function(a,p){return a+p[1]},0),sm=P.reduce(function(a,p){return a+p[1]},0)+rest;
   if(rest>0)P=P.concat([["Übrige",rest]]);var top=P[0],sh=top[1]/sm,t;
@@ -2312,9 +2318,46 @@ function qpMap(){var h='<section class="qpm"><div class="tnsh"><h3>Qualität und
 /* Rangliste: Abstand fairer Wert zum Kurs (30.11.2026, nur Anzeige) */
 function fvd(x){if(!S.fv)return null;var F=fvOf(x);return F&&F.v&&x.p?(F.v/x.p-1)*100:null}
 function fvCell(x){try{if(!S.fv&&!S.fvState)loadFv();var v=fvd(x),F=v==null?null:fvOf(x);if(v==null)return'<td class="r num muted"></td>';return'<td class="r num '+cls(v)+'"'+(F.w?' style="font-style:italic" title="Unsichere Rechnung: fairer Wert weicht sehr stark vom Kurs ab"':"")+">"+sgp(v,0)+"</td>"}catch(e){return'<td class="r"></td>'}}
+/* Werte beim Darüberfahren (F) und Erklärungen (E), 30.11.2026, nur Anzeige */
+var FIU="";
+function fiTip(lab,b,i,pc,es){var v=b[2][i],pv=i>0?b[2][i-1]:null,t=lab[i]+(es?" (Schätzung)":"")+" · "+b[0]+": "+(pc?fmt(v*100,1)+" %":fiN(v)+(FIU?" "+FIU:""));
+  if(pv!=null&&isFinite(pv)){if(pc)t+=", "+sg((v-pv)*100,1)+" Prozentpunkte zum Vorjahr";else if(pv>0)t+=", "+sgp((v/pv-1)*100,0)+" zum Vorjahr"}return t}
+/* D: Rang in der Branche für EV/EBIT und Free-Cashflow-Rendite aus fv.json (günstiger = besser) */
+function rkFv(x){try{if(!S.fv||x.fin)return[];var F=fvOf(x),k=F&&F.k;if(!k)return[];var out=[];
+  [["evebit","EV/EBIT","",1,-1],["fy","Free-Cashflow-Rendite"," %",100,1]].forEach(function(d){var v=k[d[0]];if(v==null||!isFinite(v)||(d[0]==="evebit"&&v<=0))return;
+    var peers=S.all.filter(function(y){if(y.s===x.s||y.sec!==x.sec||y.fin)return false;var G=fvOf(y),w=G&&G.k&&G.k[d[0]];return w!=null&&isFinite(w)&&(d[0]!=="evebit"||w>0)}).map(function(y){return fvOf(y).k[d[0]]});
+    var r=peers.length>=8?Math.round(peers.filter(function(w){return d[4]>0?w<v:w>v}).length/peers.length*100):null;out.push([d[1],fmt(v*d[3],1)+d[2],r,peers.length,true])});return out}catch(e){return[]}}
+var GLO={"ROIC":"Kapitalrendite: wie viel operativer Gewinn (nach Steuern) auf das eingesetzte Kapital aus Eigenkapital und Schulden kommt. Hohe Werte über Jahre deuten auf einen Wettbewerbsvorteil.",
+ "Kapitalrendite":"Wie viel operativer Gewinn (nach Steuern) auf das eingesetzte Kapital aus Eigenkapital und Schulden kommt (ROIC). Hohe Werte über Jahre deuten auf einen Wettbewerbsvorteil.",
+ "EV/EBIT":"Unternehmenswert (Börsenwert plus Schulden minus Kasse) geteilt durch den operativen Gewinn. Wie das KGV, aber unabhängig davon, wie die Firma finanziert ist. Niedriger = günstiger.",
+ "Free Cashflow":"Das Geld, das nach allen laufenden Ausgaben und Investitionen übrig bleibt. Daraus kann eine Firma Dividenden zahlen, Aktien zurückkaufen oder Schulden tilgen.",
+ "Free-Cashflow-Rendite":"Free Cashflow geteilt durch den Börsenwert. Wie viel Prozent des Kaufpreises die Firma pro Jahr als freies Geld erwirtschaftet. Höher = günstiger.",
+ "FCF-Rendite":"Free Cashflow geteilt durch den Börsenwert. Wie viel Prozent des Kaufpreises die Firma pro Jahr als freies Geld erwirtschaftet. Höher = günstiger.",
+ "KGV":"Kurs-Gewinn-Verhältnis: Aktienkurs geteilt durch den Gewinn je Aktie. Wie viele Jahresgewinne man für die Aktie bezahlt. Niedriger = günstiger, aber oft auch weniger Wachstum.",
+ "KBV":"Kurs-Buchwert-Verhältnis: Börsenwert geteilt durch das Eigenkapital in der Bilanz. Wichtig vor allem bei Banken und Versicherern.",
+ "Nettomarge":"Anteil des Umsatzes, der nach allen Kosten, Zinsen und Steuern als Gewinn bleibt.",
+ "operative Marge":"Anteil des Umsatzes, der als operativer Gewinn (EBIT) bleibt, also vor Zinsen und Steuern.",
+ "EBIT-Marge":"Anteil des Umsatzes, der als operativer Gewinn (EBIT) bleibt, also vor Zinsen und Steuern.",
+ "DCF":"Discounted Cashflow: Die künftigen freien Geldflüsse werden geschätzt und auf heute abgezinst. Die Summe ist der faire Wert des Unternehmens.",
+ "Beta":"Wie stark eine Aktie im Vergleich zum Gesamtmarkt schwankt. Beta 2 heißt: fällt der Markt um 5 %, fällt die Aktie üblicherweise um etwa 10 %.",
+ "Kapitalkosten":"Die Rendite, die Anleger für das Risiko der Aktie mindestens verlangen. Damit werden künftige Geldflüsse im DCF abgezinst; höhere Kapitalkosten senken den fairen Wert.",
+ "Death Cross":"Die 50-Tage-Linie fällt unter die 200-Tage-Linie. Gilt als Zeichen, dass ein Abwärtstrend Fahrt aufnimmt, kommt aber oft erst spät.",
+ "Golden Cross":"Die 50-Tage-Linie steigt über die 200-Tage-Linie. Gilt als Zeichen für einen neuen Aufwärtstrend, kommt aber oft erst spät.",
+ "RSI":"Relative-Stärke-Index (0–100): misst, wie stark die Gewinn- gegenüber den Verlusttagen zuletzt waren. Über 70 gilt als überkauft, unter 30 als überverkauft.",
+ "Kurslücke":"Der Kurs öffnet deutlich über dem Hoch oder unter dem Tief des Vortags, dazwischen wurde nicht gehandelt. Offene Lücken werden später oft wieder geschlossen."};
+function glMark(root){try{if(!root)return;var keys=Object.keys(GLO).sort(function(a,b){return b.length-a.length}),re=new RegExp("(^|[^A-Za-zÄÖÜäöüß-])("+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")}).join("|")+")(?![A-Za-zÄÖÜäöüß])");
+  [].forEach.call(root.querySelectorAll(".dch, .dhead"),function(sec){var done={},w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;return p&&p.closest&&p.closest("svg,button,script,style,.glo,input,select,label,a,summary,th")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),nodes=[],n;while((n=w.nextNode()))nodes.push(n);
+    nodes.forEach(function(t){var m=re.exec(t.nodeValue);if(!m||done[m[2]])return;done[m[2]]=1;var i=m.index+m[1].length,a=t.splitText(i);a.splitText(m[2].length);var sp=document.createElement("span");sp.className="glo";sp.tabIndex=0;sp.setAttribute("data-tip",m[2]+": "+GLO[m[2]]);sp.textContent=m[2];a.parentNode.replaceChild(sp,a)})})}catch(e){}}
+function tipEl(){var t=$("tipbox");if(!t){t=document.createElement("div");t.id="tipbox";t.setAttribute("role","tooltip");t.hidden=true;document.body.appendChild(t)}return t}
+function tipShow(el){var t=tipEl(),tx=el.getAttribute("data-tip");if(!tx)return;t.textContent=tx;t.hidden=false;var r=el.getBoundingClientRect(),w=Math.min(320,window.innerWidth-16);t.style.maxWidth=w+"px";var x=Math.min(Math.max(8,r.left+r.width/2-t.offsetWidth/2),window.innerWidth-t.offsetWidth-8),y=r.top-t.offsetHeight-8;if(y<8)y=r.bottom+8;t.style.left=(x+window.scrollX)+"px";t.style.top=(y+window.scrollY)+"px"}
+function tipHide(){var t=$("tipbox");if(t)t.hidden=true}
+var _tipT=0;document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(el)tipShow(el);else if(Date.now()-_tipT>800)tipHide()});
+document.addEventListener("focusin",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(el)tipShow(el)});
+document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(el){_tipT=Date.now();tipShow(el)}else tipHide()},true);
+window.addEventListener("scroll",function(){if(Date.now()-_tipT>800)tipHide()},{passive:true});
 function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
   if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
-  if(!G)return S.segState===2?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
+  if(!G)return S.segState===2&&S.seg&&S.seg.s&&Object.keys(S.seg.s).length?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
   var cu=(G.unit||"").toUpperCase().replace(/^ISO4217:/,""),h='<div class="fv sg"><p class="gbk">Geschäftsmodell</p><div class="sgg">'+sgPart(G.seg,"Umsatz nach Geschäftsbereichen",cu,0)+sgPart(G.geo,"Umsatz nach Regionen",cu,1)+"</div>";
   return h+'<p class="abn">Geschäftsjahr bis '+dat(G.end)+", laut "+esc(G.f||"Jahresbericht")+' bei der SEC (<a href="'+esc(G.u||"#")+'" target="_blank" rel="noopener">Quelle</a>). Bezeichnungen wie im Bericht (englisch). Gelesen werden nur Aufteilungen, deren Teile zusammen 90 bis 110 % des Gesamtumsatzes ergeben.</p></div>'}catch(e){return""}}
 function abBlock(x){try{if(!S.prog&&!S.progState)loadProg();var K=kfull(x),kx=K.kx||{},an=kx.an,cu=esc(x.cur),o=abLv(x),P=S.prog&&S.prog[x.s];if(!o.sup&&!o.res&&!an)return"";
@@ -2488,7 +2531,7 @@ function renderDetail(){
   var SUM={"dch-fu":fzSafe(fzF,x)||dSumFu(x),"dch-ch":fzSafe(fzC,x)||dSumCh(x),"dch-kf":fzSafe(fzK,x)+pmBlock(x)+mcBlock(x),"dch-in":fzSafe(fzI,x)||dSumIn(x)};
   h+='<nav class="dnav" role="tablist" aria-label="Bereiche des Steckbriefs">'+CH.map(function(c){return'<button type="button" role="tab" data-dtab="'+c[0]+'" aria-selected="'+(c[0]===S.dtab)+'">'+c[4]+"</button>"}).join("")+"</nav>";
   h+=CH.map(function(c){return'<section class="dch" id="'+c[0]+'"'+(c[0]===S.dtab?"":" hidden")+'><div class="dchh"><h2>'+c[1]+'</h2><p>'+c[2]+"</p></div>"+(SUM[c[0]]||"")+c[3]+"</section>"}).join("")+"</div>";
-  $("detail").innerHTML='<div class="dwbar"><button class="link backlist" data-back="1">← Zurück zur Liste</button>'+dwBar()+'</div>'+h;
+  $("detail").innerHTML='<div class="dwbar"><button class="link backlist" data-back="1">← Zurück zur Liste</button>'+dwBar()+'</div>'+h;glMark($("detail"));
   loadCharts();
 }
 
