@@ -1084,6 +1084,7 @@ a:hover{text-decoration-color:var(--fg)}
 .sgk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 @media (max-width:420px){.sgw{flex-direction:column}}
 .kz .kzr{border-left:3px solid var(--good);padding:3px 0 3px 10px;margin:8px 0}.kz .kzr.sell{border-left-color:var(--bad)}.kz .kzr.none{border-left-color:var(--line)}.kz .kzt{margin:0}.kz .kzw{font-size:13px;margin:2px 0 0}
+#ch-rd td.rdw{white-space:normal;min-width:200px}
 </style>
 </head>
 <body>
@@ -1261,6 +1262,7 @@ a:hover{text-decoration-color:var(--fg)}
           <div class="tablewrap"><table class="grid"><thead><tr><th>Unternehmen</th><th>Einordnung</th><th>Prüfungen</th><th>Stand</th><th>Lage</th><th class="r">Qualität</th><th class="r">unter 52-W.-Hoch</th><th class="r">Rückgang jetzt / früher max.</th><th class="r">Analysten</th><th class="r">Kursziel</th><th class="r">1 M.</th><th>Trendstatus</th></tr></thead><tbody id="turn-rows"></tbody></table></div>
           <div class="empty" id="turn-empty" hidden>Derzeit kein Treffer.</div>
         </section>
+        <section class="panel pad" id="ch-rd"></section>
       </div>
 
       <!-- ================= Insider ================= -->
@@ -1545,6 +1547,7 @@ function renderChancen(){
   $("turn-empty").hidden=turn.length>0;
   /* Zähler: Anlauf (mit Filter), Qualitäts-Dip und Turnaround-Kandidat. „Qualität im Rücksetzer“ steht in der Liste, zählt aber nicht als Chance, weil der Kurs dort meist noch fällt. */
   $("cnt-hot").textContent=hot.length+dips.length+turn.filter(function(x){return x.su==="Turnaround-Kandidat"}).length;
+  renderRd();
 }
 function chartSvg(w,x){
   if(!w||w.length<10)return'<p class="muted">Für diese Aktie liegt kein Kursverlauf vor.</p>';
@@ -2233,6 +2236,24 @@ function kzBlock(x){try{if(!S.fv&&!S.fvState)loadFv();if(!S.fv)return"";var o=kz
   h+=row("buy","Kaufzone 1 · aggressiv",o.z1,false,o.n1)+row("buy","Kaufzone 2 · strategisch",o.z2,false,o.n2)+row("sell","Verkaufs- bzw. Reduktionszone",o.zv,true,o.nv);
   h+='<details class="fold"><summary>Wie werden die Zonen berechnet?</summary><p class="muted" style="font-size:12.5px">Kaufzone 1: die nächste Unterstützungszone unter dem Kurs, nur wenn sie unter dem fairen Wert liegt. Kaufzone 2: das Nächstgelegene darunter aus tieferer Unterstützung, Bereich um die 200-Tage-Linie (±2 %) und schwachem Szenario des fairen Werts (±2 %), ebenfalls unter dem fairen Wert. Verkaufszone: der nächste Widerstand über dem Kurs, nur wenn er über dem fairen Wert liegt. Die Zonen sind Rechenwerte, keine Zusage, dass der Kurs dort dreht.</p></details>';
   return h+"</div>"}catch(e){return""}}
+/* Regel-Depot (Musterdepot Variante A, 30.11.2026, nur Anzeige): docs/musterdepot.json aus scripts/musterdepot.py */
+function loadRd(){if(S.rdState)return;S.rdState=1;fetch("musterdepot.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.rd=c;S.rdState=2;renderRd()}).catch(function(){S.rdState=3})}
+function rdChart(D){var pts=D.filter(function(d){return d[1]!=null}),n=pts.length;if(n<2)return'<p class="muted" style="font-size:12.5px">Der Verlauf erscheint ab dem zweiten Messtag.</p>';
+  var W=600,H=180,L=6,R=60,T=8,B=20,vals=[];pts.forEach(function(d){vals.push(d[1]);if(d[2]!=null)vals.push(d[2])});var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=(mx-mn)*0.08||50;mn-=pad;mx+=pad;
+  function X(i){return L+(W-L-R)*i/(n-1)}function Y(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))}
+  var a="",m="";pts.forEach(function(d,i){a+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(d[1]).toFixed(1);if(d[2]!=null)m+=(m?"L":"M")+X(i).toFixed(1)+" "+Y(d[2]).toFixed(1)});
+  var y0=Y(10000);return'<svg class="chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Regel-Depot gegen MSCI World"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 3"/>'+(m?'<path d="'+m+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>':"")+'<path d="'+a+'" fill="none" stroke="var(--accent)" stroke-width="1.8"/><text x="'+(W-R+4)+'" y="'+(y0+4).toFixed(1)+'" font-size="11" fill="var(--muted)">10.000 €</text><text x="'+L+'" y="'+(H-4)+'" font-size="11" fill="var(--muted)">'+dat(pts[0][0])+'</text><text x="'+(W-R)+'" y="'+(H-4)+'" font-size="11" fill="var(--muted)" text-anchor="end">'+dat(pts[n-1][0])+'</text></svg><p class="muted" style="font-size:12px"><span style="color:var(--accent)">━</span> Regel-Depot · <span>╌</span> MSCI World in Euro, gleicher Startbetrag</p>'}
+function renderRd(){var el=$("ch-rd");if(!el)return;try{if(!S.rd){if(!S.rdState)loadRd();el.innerHTML='<h2>Regel-Depot: 10.000 € nach festen Regeln</h2><p class="muted">'+(S.rdState===3?"Noch keine Daten. Das Depot startet mit dem ersten Datenlauf eines neuen Tages.":"Lädt …")+"</p>";return}
+  var R=S.rd,D=R.days||[],last=D[D.length-1]||[R.ts,R.cap,null],val=last[1],ms=last[2],ru=R.rules||{},gr=(val/R.cap-1)*100,mg=ms!=null?(ms/R.cap-1)*100:null;
+  var h='<h2>Regel-Depot: 10.000 € nach festen Regeln</h2><p class="muted" style="font-size:13px">Ein Beispieldepot, das der Screener seit '+dat(R.start)+' selbst führt: Es kauft und verkauft streng nach den Regeln unten, ohne Ermessen. So sieht man, was die Kaufzonen und der faire Wert in der Praxis gebracht hätten. Nach festen Regeln, keine Empfehlung. Unabhängig von „Mein Depot“ und von den Musterdepots je Kategorie in der Trefferquote.</p>';
+  h+='<div class="kpis"><div><span>Depotwert</span><b>'+eur(val)+'</b></div><div><span>Seit Start</span><b class="'+cls(gr)+'">'+sgp(gr,1)+'</b></div><div><span>MSCI World, gleicher Zeitraum</span><b class="'+cls(mg)+'">'+sgp(mg,1)+'</b></div><div><span>Freies Geld</span><b>'+eur(R.cash)+"</b></div></div>";
+  h+=rdChart(D);
+  var P=R.pos||[];h+='<h3 style="margin-top:12px">Bestand · '+P.length+" von "+(ru.maxpos||15)+" Plätzen</h3>";
+  h+=P.length?'<div class="tablewrap"><table class="grid"><thead><tr><th>Unternehmen</th><th>Gekauft</th><th class="r">Wert</th><th class="r">seit Kauf</th></tr></thead><tbody>'+P.map(function(p){return'<tr><td class="rdw"><button type="button" class="tnl" data-gostock="'+esc(p.s)+'">'+esc(p.nm)+'</button><br><span class="muted" style="font-size:12px">'+esc(p.why||"")+'</span></td><td class="num" style="font-size:12.5px">'+dat(p.kd)+'<br><span class="muted">'+fmt(p.n,2)+" Stück zu "+px(p.kp)+" "+esc(p.cur||"")+"<br>heute "+px(p.p)+" "+esc(p.cur||"")+'</span></td><td class="r num">'+eur(p.w)+'</td><td class="r num '+cls(p.g)+'">'+sgp(p.g,1)+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="muted">Derzeit keine Position. Gekauft wird, sobald eine Aktie alle Kaufregeln erfüllt.</p>';
+  var T=R.tx||[];h+='<h3 style="margin-top:12px">Käufe und Verkäufe</h3>';
+  h+=T.length?'<div class="tablewrap"><table class="grid"><thead><tr><th>Datum</th><th>Unternehmen und Grund</th><th class="r">Stück zu Kurs</th><th class="r">Ergebnis</th></tr></thead><tbody>'+T.slice(0,60).map(function(t){var k=t.a==="K";return'<tr><td class="num">'+dat(t.d)+'<br><span class="pill '+(k?"good":"bad")+'">'+(k?"Kauf":"Verkauf")+'</span></td><td class="rdw"><button type="button" class="tnl" data-gostock="'+esc(t.s)+'">'+esc(t.nm||t.s)+'</button><br><span class="muted" style="font-size:12px">Warum: '+esc(t.why||"")+'</span></td><td class="r num" style="font-size:12.5px">'+fmt(t.n,2)+" zu "+(t.p!=null?px(t.p)+" "+esc(t.cur||""):eurPx(t.pe))+'<br><span class="muted">'+eur(t.w)+'</span></td><td class="r num '+cls(t.g)+'">'+(k?"–":sgp(t.g,1))+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="muted">Noch keine Transaktionen.</p>';
+  h+='<details class="fold"><summary>Die Regeln</summary><p class="muted" style="font-size:12.5px">Startkapital 10.000 €, höchstens '+(ru.maxpos||15)+' gleich große Positionen (je Kauf Depotwert ÷ '+(ru.maxpos||15)+', Bruchstücke, ohne Kosten und Steuern). <b>Kauf</b>: Qualität ab '+(ru.qbuy||62)+', Kurs in Kaufzone 1 oder 2 (siehe Steckbrief, Reiter Chart) und fairer Wert mindestens '+fmt(((ru.fvmin||1.15)-1)*100,0)+' % über dem Kurs; freie Plätze werden nach Gesamtscore vergeben. <b>Verkauf</b>: Kurs erreicht die Verkaufszone, oder Kurs fällt '+fmt((1-(ru.stop||0.92))*100,0)+' % unter die Unterkante der strategischen Kaufzone beim Kauf (Stopp), oder Qualität unter '+(ru.qsell||48)+', oder die Aktie fällt aus dem Screener. Nach einem Verkauf wird dieselbe Aktie '+(ru.cool||30)+' Tage nicht wieder gekauft. Gerechnet wird einmal am Tag mit dem Schlusskurs in Euro. MSCI World: ETF in Euro, gleicher Startbetrag.</p></details>';
+  el.innerHTML=h}catch(e){el.innerHTML=""}}
 function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
   if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
   if(!G)return S.segState===2?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
