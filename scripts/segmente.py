@@ -29,17 +29,40 @@ SKIP = re.compile(r"Eliminat|Intersegment|Reconcil|Consolidat|Adjustment|Corpora
 MIN_PART, SUM_LO, SUM_HI = 0.005, 0.90, 1.10
 
 
+CIK_FILE = os.path.join(ROOT, "data", "sec_cik.json")   # Ausweichliste (Format wie company_tickers.json)
+_diag = [0]                                              # Zahl der ausgegebenen Fehlerbeschreibungen
+
+
 def get(url, tries=3):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
             if i == tries - 1:
+                if _diag[0] < 5:              # Fehler genau beschreiben (Adresse, Code, Anfang der Antwort)
+                    _diag[0] += 1
+                    body = ""
+                    try:
+                        body = e.read()[:300].decode("utf-8", "replace")  # type: ignore[attr-defined]
+                    except Exception:  # noqa: BLE001
+                        pass
+                    print("Abruf fehlgeschlagen:", url, getattr(e, "code", type(e).__name__),
+                          " ".join(body.split()), flush=True)
                 raise
             time.sleep(2 + 3 * i)
     return None
+
+
+def load_tickers():
+    """Kürzel → SEC-Kennnummer. Erst bei der SEC, bei Fehler aus der Ausweichliste data/sec_cik.json."""
+    try:
+        tick = json.loads(get("https://www.sec.gov/files/company_tickers.json"))
+    except Exception as e:  # noqa: BLE001
+        print("Kürzelliste der SEC nicht erreichbar (%s), nutze %s" % (type(e).__name__, CIK_FILE), flush=True)
+        tick = json.load(open(CIK_FILE))
+    return {v["ticker"].upper().replace(".", "-"): int(v["cik_str"]) for v in tick.values()}
 
 
 def local(tag):
@@ -159,16 +182,19 @@ def run(symbols, out=OUT, budget=40 * 60):
         old = json.load(open(out))
     except Exception:  # noqa: BLE001
         old = {"s": {}}
-    tick = json.loads(get("https://www.sec.gov/files/company_tickers.json"))
-    cikmap = {v["ticker"].upper().replace(".", "-"): int(v["cik_str"]) for v in tick.values()}
-    S, t0, n_new, n_err = dict(old.get("s") or {}), time.time(), 0, 0
+    cikmap = load_tickers()
+    S, t0, n_new, n_err, n_try = dict(old.get("s") or {}), time.time(), 0, 0, 0
     for sym in symbols:
         if time.time() - t0 > budget:
             print("Zeitbudget erreicht", flush=True)
             break
+        if n_try >= 8 and n_err == n_try:      # alles gesperrt: nicht endlos weiterversuchen
+            print("Abbruch: die ersten %d Abrufe sind alle fehlgeschlagen" % n_try, flush=True)
+            break
         cik = cikmap.get(sym.upper())
         if not cik:
             continue
+        n_try += 1
         try:
             lf = latest_filing(cik)
             time.sleep(0.15)
