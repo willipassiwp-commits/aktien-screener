@@ -1083,6 +1083,7 @@ a:hover{text-decoration-color:var(--fg)}
 .sgt{margin:0;flex:1;width:auto}.sgt td{padding:4px 6px 4px 0}
 .sgk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 @media (max-width:420px){.sgw{flex-direction:column}}
+.kz .kzr{border-left:3px solid var(--good);padding:3px 0 3px 10px;margin:8px 0}.kz .kzr.sell{border-left-color:var(--bad)}.kz .kzr.none{border-left-color:var(--line)}.kz .kzt{margin:0}.kz .kzw{font-size:13px;margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -2202,6 +2203,36 @@ function sgPart(o,ttl,cu,geo){if(!o||!o.p||o.p.length<2)return"";var tot=o.tot/1
   t=geo?(sh>=0.6?"Der größte Markt, "+top[0]+", bringt "+pct(sh*100,0)+" des Umsatzes.":"Der Umsatz verteilt sich auf mehrere Regionen, am meisten "+top[0]+" mit "+pct(sh*100,0)+"."):
     (sh>=0.7?"Stark abhängig von "+top[0]+" ("+pct(sh*100,0)+" des Umsatzes): Das ist Stärke und Risiko zugleich, läuft dieser Bereich schlechter, trifft es die ganze Firma.":sh>=0.4?"Schwerpunkt ist "+top[0]+" mit "+pct(sh*100,0)+" des Umsatzes, daneben gibt es weitere tragende Bereiche.":"Breit aufgestellt: Kein Bereich bringt mehr als "+pct(sh*100,0)+" des Umsatzes.");
   return'<div class="sgp"><h3 class="fvh3">'+ttl+'</h3><div class="sgw">'+sgDonut(P,sm,ttl)+'<table class="fvt sgt"><tbody>'+P.map(function(p,i){return'<tr><td><i class="sgk" style="background:'+SGC[i%SGC.length]+'"></i>'+esc(p[0])+'</td><td class="r">'+fiU(p[1]/1000,cu)+'</td><td class="r">'+pct(p[1]/sm*100,0)+"</td></tr>"}).join("")+'</tbody></table></div><p class="fit"><b>Einordnung:</b> '+esc(t)+"</p></div>"}
+/* Kauf- und Verkaufszonen (30.11.2026, nur Anzeige): Rechenwerte aus Unterstützungen/Widerständen (zs/zr), 200-Tage-Linie und fairem Wert (fv.json). Bestehende Felder bleiben unverändert. */
+function kzCalc(x){var F=fvOf(x);if(!F||!F.v)return{no:"Für diese Aktie gibt es keinen eigenen fairen Wert, deshalb keine Zonen."};
+  if(F.w)return{no:"Der faire Wert weicht sehr stark vom Kurs ab, die Rechnung ist unsicher. Deshalb keine Zonen."};
+  var v=F.v,p=x.p,zs=x.zs||[],zr=x.zr||[],o={v:v,b:F.b,z1:null,z2:null,zv:null,n1:"",n2:"",nv:""},i1=-1;
+  if(!zs.length)o.n1="Unter dem Kurs gibt es keine Unterstützungszone.";
+  else if(zs[0][1]<=v){o.z1={lo:zs[0][0],hi:zs[0][1],z:zs[0],k:"s"};i1=0}
+  else o.n1="Die nächste Unterstützung ("+px(zs[0][0])+" – "+px(zs[0][1])+") liegt über dem fairen Wert.";
+  var top=o.z1?o.z1.lo:p,c=[];
+  zs.forEach(function(z,i){if(i>i1&&z[1]<top&&z[1]<=v)c.push({lo:z[0],hi:z[1],z:z,k:"s"})});
+  if(x.s200&&x.s200*1.02<top&&x.s200*1.02<=v)c.push({lo:x.s200*0.98,hi:x.s200*1.02,k:"200"});
+  if(F.b&&F.b*1.02<top&&F.b<v)c.push({lo:F.b*0.98,hi:F.b*1.02,k:"fb"});
+  if(c.length){c.sort(function(a,b){return b.hi-a.hi});o.z2=c[0]}else o.n2="Unter "+(o.z1?"Kaufzone 1":"dem Kurs")+" gibt es keine tiefere Unterstützung, 200-Tage-Linie oder Szenario-Untergrenze unter dem fairen Wert.";
+  if(!zr.length)o.nv="Über dem Kurs gibt es keinen Widerstand.";
+  else if(zr[0][0]>=v)o.zv={lo:zr[0][0],hi:zr[0][1],z:zr[0],k:"r"};
+  else o.nv="Der nächste Widerstand ("+px(zr[0][0])+" – "+px(zr[0][1])+") liegt unter dem fairen Wert.";
+  return o}
+function kzBlock(x){try{if(!S.fv&&!S.fvState)loadFv();if(!S.fv)return"";var o=kzCalc(x),cu=esc(x.cur),f=x.cur==="EUR"?null:eurF(x);function eu(v){return fmt(v,v<10?2:v<1000?1:0)+" €"}
+  var h='<div class="sec kz"><h3>Kauf- und Verkaufszonen</h3><p class="muted" style="font-size:12.5px">Rechenwerte aus Chart und Bewertung, keine Empfehlung.'+(o.v?" Fairer Wert (eigene Rechnung) "+px(o.v)+" "+cu+", Kurs "+px(x.p)+" "+cu+".":"")+"</p>";
+  if(o.no)return h+'<p class="abn">'+esc(o.no)+"</p></div>";
+  function rng(z){return'<span class="num">'+px(z.lo)+" – "+px(z.hi)+" "+cu+"</span>"+(f?' <span class="muted num">≈ '+eu(z.lo*f)+" – "+eu(z.hi*f)+"</span>":"")}
+  function dist(z,sell){var e=sell?z.lo:z.hi;if(!sell&&z.lo<=x.p&&x.p<=z.hi||sell&&z.lo<=x.p)return"Kurs liegt in der Zone";return sgp((e/x.p-1)*100,0)+" zum Kurs"}
+  function why(z,sell){var t,vv=sell?(z.lo/o.v-1)*100:(1-z.hi/o.v)*100;
+    if(z.k==="s"||z.k==="r")t=(sell?"Widerstand":"Unterstützung")+" ("+esc(z.z[2].join(", "))+")."+abZone(x,z.z,z.k);
+    else if(z.k==="200")t="Bereich um die 200-Tage-Linie ("+px(x.s200)+" "+cu+"), an der langfristige Anleger oft kaufen.";
+    else t="Untergrenze des fairen Werts im schwachen Szenario ("+px(o.b)+" "+cu+"): selbst mit vorsichtigen Annahmen wäre die Aktie hier nicht teuer.";
+    return t+" Liegt "+(vv<1?"knapp":fmt(vv,0)+" %")+(sell?" über":" unter")+" dem fairen Wert."}
+  function row(cl,tit,z,sell,no){return'<div class="kzr '+cl+(z?"":" none")+'"><p class="kzt"><b>'+tit+"</b> "+(z?rng(z)+' <span class="muted">· '+dist(z,sell)+"</span>":'<span class="muted">keine Zone</span>')+'</p><p class="kzw">'+(z?why(z,sell):"Keine Zone, weil: "+esc(no))+"</p></div>"}
+  h+=row("buy","Kaufzone 1 · aggressiv",o.z1,false,o.n1)+row("buy","Kaufzone 2 · strategisch",o.z2,false,o.n2)+row("sell","Verkaufs- bzw. Reduktionszone",o.zv,true,o.nv);
+  h+='<details class="fold"><summary>Wie werden die Zonen berechnet?</summary><p class="muted" style="font-size:12.5px">Kaufzone 1: die nächste Unterstützungszone unter dem Kurs, nur wenn sie unter dem fairen Wert liegt. Kaufzone 2: das Nächstgelegene darunter aus tieferer Unterstützung, Bereich um die 200-Tage-Linie (±2 %) und schwachem Szenario des fairen Werts (±2 %), ebenfalls unter dem fairen Wert. Verkaufszone: der nächste Widerstand über dem Kurs, nur wenn er über dem fairen Wert liegt. Die Zonen sind Rechenwerte, keine Zusage, dass der Kurs dort dreht.</p></details>';
+  return h+"</div>"}catch(e){return""}}
 function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
   if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
   if(!G)return S.segState===2?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
@@ -2370,7 +2401,7 @@ function renderDetail(){
   /* Steckbrief in sechs Abschnitten (23.11.2026, nur Anordnung; Inhalte unverändert) */
   var CH=[["dch-ov","Überblick","Das Gesamtbild in sechs Fragen, darunter die Einzelheiten",C.ov,"Überblick"],
     ["dch-fu","Unternehmen und Bewertung","Kennzahlen, Fundamental, Burggraben, Bewertung, Analysten, Branche",segBlock(x)+fvBlock(x)+fiBlock(x)+dFold("pro","Profi-Kennzahlen","Stärke-Rang, Kaufdruck, Risiko und weitere Kennzahlen",C.pro)+C.fu+dFold("an","Analysten und Branche","Konsens, Kursziele, Auf- und Abstufungen, Vergleich mit der Branche",C.an)+C.dq,"Bewertung"],
-    ["dch-ch","Chart langfristig","Kursverlauf, Trend, Unterstützungen und Prüfungen",C.kv+C.ca+C.ph+C.ck,"Chart"],
+    ["dch-ch","Chart langfristig","Kursverlauf, Trend, Unterstützungen und Prüfungen",C.kv+kzBlock(x)+C.ca+C.ph+C.ck,"Chart"],
     ["dch-kf","Kurzfristige Analyse","Die letzten Wochen, ohne Einfluss auf den Gesamtscore",C.k,"Kurzfristig"],
     ["dch-in","Insider, Großinvestoren und Termine","Käufe und Verkäufe, Fondsbestände, Quartalszahlen",C.i,"Insider"],
     ["dch-nw","Nachrichten","Schlagzeilen der letzten 30 Tage",C.nw,"Nachrichten"]].filter(function(c){return c[3]});
