@@ -1131,6 +1131,19 @@ a:hover{text-decoration-color:var(--fg)}
 .dline{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.4}
 .srb .srh{font-size:12.5px;font-weight:600;margin:6px 0 2px}
 .fvsc{margin-top:2px}
+/* Druck / PDF (30.11.2026) */
+.prtbtn{display:inline-block;font-size:13px}.prthead{display:none}
+@media print{
+  body.prt .top,body.prt .hero,body.prt .mstrip,body.prt #msg,body.prt nav.tabs,body.prt footer,body.prt .main>.left,body.prt #detail .dwbar,body.prt #detail .dnav,body.prt .pcbar,body.prt .rng,body.prt .xtip,body.prt #tipbox,body.prt .star{display:none!important}
+  body.prt .main,body.prt .main.with-detail{display:block!important}
+  body.prt #detail{position:static!important;max-height:none!important;overflow:visible!important;border:0!important;padding:0!important;width:auto!important;max-width:none!important;margin:0!important;background:#fff!important}
+  body.prt #detail .dch,body.prt #detail .dch[hidden]{display:block!important;break-before:page}
+  body.prt #detail .dch:first-of-type{break-before:auto}
+  body.prt .prthead{display:block;font-size:10pt;color:#444;border-bottom:1px solid #999;padding-bottom:4px;margin-bottom:10px}
+  body.prt{background:#fff!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.prt svg{break-inside:avoid}body.prt .sec,body.prt .fv,body.prt .kzr{break-inside:avoid}
+  body.prt .glo{text-decoration:none}
+}
 </style>
 </head>
 <body>
@@ -2310,7 +2323,7 @@ function renderRd(){var el=$("ch-rd");if(!el)return;try{if(!S.rd){if(!S.rdState)
 /* Lesemodus: Steckbrief breit statt neben der Liste (30.11.2026, nur Darstellung) */
 var DWKEY="screener-dwide-v1";
 function dwOn(){try{return localStorage.getItem(DWKEY)==="1"}catch(e){return false}}
-function dwBar(){var on=$("main")&&$("main").classList.contains("dwide");return'<button type="button" class="link dwbtn" data-dwide="1" aria-pressed="'+on+'">'+(on?"Neben der Liste":"Breit lesen")+'</button>'+(on?'<label class="dwsrch"><span>Andere Aktie:</span> <input type="search" id="dwq" list="dwl" placeholder="Name oder Kürzel" aria-label="Andere Aktie öffnen"><datalist id="dwl"></datalist></label>':"")}
+function dwBar(){var on=$("main")&&$("main").classList.contains("dwide");return'<button type="button" class="link dwbtn" data-dwide="1" aria-pressed="'+on+'">'+(on?"Neben der Liste":"Breit lesen")+'</button><button type="button" class="link prtbtn" data-print="1">Als PDF sichern</button>'+(on?'<label class="dwsrch"><span>Andere Aktie:</span> <input type="search" id="dwq" list="dwl" placeholder="Name oder Kürzel" aria-label="Andere Aktie öffnen"><datalist id="dwl"></datalist></label>':"")}
 function dwSet(v){try{localStorage.setItem(DWKEY,v?"1":"0")}catch(e){}var m=$("main");if(!m)return;m.classList.toggle("dwide",!!v);var bar=document.querySelector("#detail .dwbar");if(bar)bar.innerHTML='<button class="link backlist" data-back="1">← Zurück zur Liste</button>'+dwBar()}
 function dwFind(q){q=(q||"").trim().toLowerCase();if(!q)return null;var a=S.all||[],m=a.filter(function(x){return x.s.toLowerCase()===q})[0]||a.filter(function(x){return(x.n+" ("+x.s+")").toLowerCase()===q})[0]||a.filter(function(x){return x.n.toLowerCase().indexOf(q)===0})[0]||a.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)===0})[0];return m||null}
 document.addEventListener("click",function(e){try{var b=e.target.closest&&e.target.closest("[data-dwide]");if(b){var on=!$("main").classList.contains("dwide");dwSet(on);var d=$("detail");if(d)window.scrollTo(0,Math.max(0,d.getBoundingClientRect().top+window.scrollY-10));return}
@@ -2434,6 +2447,12 @@ function srBlock(x){try{var P=(x.pro||[]).slice(),C=(x.con||[]).slice(),has=func
   var G=S.seg&&S.seg.s&&S.seg.s[x.s];if(G&&G.seg&&G.seg.p&&G.seg.p.length){var t=G.seg.p.reduce(function(a,b){return a+b[1]},0),top=G.seg.p[0];if(t&&top[1]/t>=0.7)C.push("Abhängig von einem Geschäftsbereich: "+esc(top[0])+" bringt "+fmt(top[1]/t*100,0)+" % des Umsatzes")}
   if(!P.length&&!C.length)return"";
   return'<div class="sec srb"><h3>Stärken und Risiken laut Daten</h3><p class="muted" style="font-size:12px;margin-top:-2px">Aus den Kennzahlen abgeleitet, keine Analystenmeinung.</p><div class="two"><div><p class="srh up">Stärken</p><ul class="fvul">'+(P.slice(0,4).map(function(t){return"<li>"+esc(t)+"</li>"}).join("")||"<li class=\"muted\">keine auffälligen</li>")+'</ul></div><div><p class="srh down">Risiken</p><ul class="fvul">'+(C.slice(0,4).map(function(t){return"<li>"+esc(t)+"</li>"}).join("")||"<li class=\"muted\">keine auffälligen</li>")+"</ul></div></div></div>"}catch(e){return""}}
+/* Paket H: Steckbrief drucken bzw. als PDF sichern (30.11.2026) */
+function prtGo(){try{var d=$("detail"),x=S.by&&S.by[S.sel]||(S.all||[]).filter(function(y){return y.s===S.sel})[0];if(!d)return;var opened=[];[].forEach.call(d.querySelectorAll("details:not([open])"),function(e){e.open=true;opened.push(e)});
+  var hd=document.createElement("div");hd.className="prthead";hd.textContent="Aktien-Qualitätsscreener · Steckbrief "+(x?x.n+" ("+x.s+")":"")+" · Stand "+dstr(new Date())+" · Eigene Rechenwerte aus öffentlichen Daten, keine Anlageberatung und keine Empfehlung.";d.insertBefore(hd,d.firstChild);
+  document.body.classList.add("prt");var done=false;function back(){if(done)return;done=true;document.body.classList.remove("prt");opened.forEach(function(e){e.open=false});if(hd.parentNode)hd.parentNode.removeChild(hd)}
+  window.addEventListener("afterprint",back,{once:true});window.print();setTimeout(function(){if(!window.matchMedia("print").matches)back()},1500)}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-print]");if(b){e.preventDefault();prtGo()}});
 function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
   if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
   if(!G)return S.segState===2&&S.seg&&S.seg.s&&Object.keys(S.seg.s).length?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
