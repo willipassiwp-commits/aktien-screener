@@ -3217,7 +3217,7 @@ fetch("data.json?t="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.sta
   var up=new Date(d.updated),age=(Date.now()-up)/864e5,qa=0;S.all.forEach(function(x){if(x.q==="A")qa++});
   $("stand").innerHTML="Datenstand <b>"+up.toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})+" Uhr</b> <span class=\"muted\">("+(function(){try{return Intl.DateTimeFormat("de-DE",{timeZoneName:"short"}).formatToParts(up).filter(function(p){return p.type==="timeZoneName"})[0].value}catch(e){return"Ortszeit"}})()+")</span><br><span class=\"muted\">"+S.all.length+" von "+(d.universe-(d.dupes||0))+" Unternehmen bewertet · "+qa+" mit Datenqualität A</span><br><span class=\"muted\" id=\"stand-us\"></span>";
   if(age>2){$("msg").hidden=false;$("msg").textContent="Der letzte erfolgreiche Datenabruf ist "+Math.floor(age)+" Tage her. Die Listen zeigen den alten Stand."}
-  renderThr();setTab((location.hash||"").replace("#","")||"start");renderAll();vbLoad();
+  renderThr();var h0=(location.hash||"").replace("#",""),ak=akOf(h0);if(ak&&S.by&&S.by[ak]){S.sel=ak;h0="rangliste"}setTab(h0||"start");renderAll();if(ak&&S.sel===ak)akSet(ak,false);vbLoad();
 }).catch(function(){
   $("summary").textContent="Keine Daten";
   $("msg").hidden=false;$("msg").textContent="Die Daten konnten nicht geladen werden. Bitte lade die Seite später neu.";
@@ -3329,6 +3329,14 @@ function vbSection(nm,lk){
       '</tbody></table><p class="vbnote"><span class="vbtag">schnelle Kurse</span> Gehandelt in Deutschland, bis zu 15 Minuten verzögert und oft dünn gehandelt. Sie zeigen die Richtung vor 15:30 Uhr. In der Rangliste mit „DE“ markiert; der Score rechnet weiter mit dem letzten Schlusskurs.</p>'}
   return'<section class="tncols tnnews"><div class="tnmain"><div class="tnsh"><h3>Was heute bewegt</h3><p>Die wichtigsten Schlagzeilen der letzten 24 Stunden, im englischen Original.</p></div>'+L+"</div>"+(A?'<aside class="tnside">'+A+"</aside>":"")+"</section>"}
 
+/* Eigene Adresse je Aktie (30.11.2026): #aktie=KÜRZEL, Zurück-Taste führt zur vorherigen Ansicht; nur Darstellung */
+function akOf(h){try{h=String(h||"");return h.indexOf("aktie=")===0?decodeURIComponent(h.slice(6)):null}catch(e){return null}}
+function akSet(sym,push){try{var u="#aktie="+encodeURIComponent(sym);if(location.hash===u)return;if(push)history.pushState({ak:sym},"",u);else history.replaceState({ak:sym},"",u)}catch(e){}}
+function akWatch(e){try{var t=e.target,hit=e.type==="click"?(t.closest&&t.closest("[data-gostock],tr[data-id],[data-open],[data-hm]")):(e.key==="Enter"&&(t.id==="dwq"||(t.tagName==="TR"&&t.dataset&&t.dataset.id)));if(!hit)return;var prev=S.sel;setTimeout(function(){if(S.sel&&S.sel!==prev)akSet(S.sel,true);else if(S.sel&&S.tab==="rangliste"&&!akOf((location.hash||"").replace("#","")))akSet(S.sel,false)},0)}catch(_){}}
+document.addEventListener("click",akWatch,true);document.addEventListener("keydown",akWatch,true);
+window.addEventListener("popstate",function(){try{var h=(location.hash||"").replace("#",""),ak=akOf(h);
+  if(ak&&S.by&&S.by[ak]){S.sel=ak;if(S.tab!=="rangliste"&&S.tab!=="chancen"&&S.tab!=="insider"&&S.tab!=="depot")setTab("rangliste");renderAll();akSet(ak,false);window.scrollTo(0,0)}
+  else{if(typeof dwSet==="function"&&$("main")&&$("main").classList.contains("dwide"))dwSet(false);setTab(h||"start");renderAll()}}catch(e){}});
 })();
 
 
