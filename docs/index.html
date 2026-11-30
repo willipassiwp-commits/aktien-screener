@@ -1075,6 +1075,14 @@ a:hover{text-decoration-color:var(--fg)}
 .filg i.ln{height:3px;vertical-align:3px}.filg i.la{background:var(--fg)}.filg i.lb{background:var(--brass)}.filg i.lc{background:var(--good)}
 .fit{font-size:13px;line-height:1.5;margin:2px 0 10px}
 @media (max-width:560px){.fisvg text{font-size:14px}.fisvg text.vl{font-size:13px}}
+
+/* Geschäftsmodell (30.11.2026) */
+.sgg{display:block}
+.sgw{display:flex;gap:14px;align-items:flex-start}
+.sgsvg{width:118px;height:118px;flex:0 0 118px}
+.sgt{margin:0;flex:1;width:auto}.sgt td{padding:4px 6px 4px 0}
+.sgk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+@media (max-width:420px){.sgw{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -2181,6 +2189,24 @@ function fiBlock(x){try{var F=fvOf(x),h=F&&F.h;if(!h||!h.rev||h.rev.length<2)ret
     out+='<h3 class="fvh3">Die letzten Quartale</h3>'+fiChart(Q.d.map(fiQ),[["Umsatz","ua",mul(Q.rev)],["operativer Gewinn","ub",mul(Q.ebit)]],{aria:"Umsatz und operativer Gewinn je Quartal"})+'<p class="fit"><b>Einordnung:</b> '+esc(t4.join(" "))+"</p>"}
   out+='<p class="abn">Werte in '+un+esc(cu)+" (Berichtswährung), Geschäftsjahre nach dem Jahr ihres Endes ("+(h.d[n-1]?"zuletzt "+dat(h.d[n-1]):"")+"). Quelle: Jahres- und Quartalsabschlüsse laut Yahoo Finance; Kapitalrendite wie im Regelwerk (EBIT × 0,75 ÷ Eigenkapital und Schulden).</p>";
   return out+"</div>"}catch(e){return""}}
+/* Geschäftsmodell (30.11.2026): Umsatz nach Geschäftsbereichen und Regionen aus seg.json (SEC), nur Anzeige */
+function loadSeg(){if(S.segState)return;S.segState=1;fetch("seg.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.seg=c;S.segState=2;if(S.sel)renderDetail()}).catch(function(){S.segState=3})}
+var SGC=["var(--fg)","var(--brass)","var(--good)","var(--accent)","var(--mid)","var(--bad)","var(--line2)"];
+function sgDonut(P,tot,ttl){var n=P.length,R=58,r=34,cx=64,cy=64,a=-Math.PI/2,g="";
+  P.forEach(function(p,i){var f=p[1]/tot,b=a+f*2*Math.PI,lg=f>0.5?1:0,c=SGC[i%SGC.length];
+    if(f>=0.9999){g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+c+'" stroke-width="'+(R-r)+'"/>'}
+    else g+='<path d="M'+(cx+R*Math.cos(a)).toFixed(2)+","+(cy+R*Math.sin(a)).toFixed(2)+"A"+R+","+R+" 0 "+lg+" 1 "+(cx+R*Math.cos(b)).toFixed(2)+","+(cy+R*Math.sin(b)).toFixed(2)+"L"+(cx+r*Math.cos(b)).toFixed(2)+","+(cy+r*Math.sin(b)).toFixed(2)+"A"+r+","+r+" 0 "+lg+" 0 "+(cx+r*Math.cos(a)).toFixed(2)+","+(cy+r*Math.sin(a)).toFixed(2)+'Z" fill="'+c+'"/>';a=b});
+  return'<svg class="sgsvg" viewBox="0 0 128 128" role="img" aria-label="'+esc(ttl)+'">'+g+"</svg>"}
+function sgPart(o,ttl,cu,geo){if(!o||!o.p||o.p.length<2)return"";var tot=o.tot/1e6,P=o.p.slice(0,6),rest=o.p.slice(6).reduce(function(a,p){return a+p[1]},0),sm=P.reduce(function(a,p){return a+p[1]},0)+rest;
+  if(rest>0)P=P.concat([["Übrige",rest]]);var top=P[0],sh=top[1]/sm,t;
+  t=geo?(sh>=0.6?"Der größte Markt, "+top[0]+", bringt "+pct(sh*100,0)+" des Umsatzes.":"Der Umsatz verteilt sich auf mehrere Regionen, am meisten "+top[0]+" mit "+pct(sh*100,0)+"."):
+    (sh>=0.7?"Stark abhängig von "+top[0]+" ("+pct(sh*100,0)+" des Umsatzes): Das ist Stärke und Risiko zugleich, läuft dieser Bereich schlechter, trifft es die ganze Firma.":sh>=0.4?"Schwerpunkt ist "+top[0]+" mit "+pct(sh*100,0)+" des Umsatzes, daneben gibt es weitere tragende Bereiche.":"Breit aufgestellt: Kein Bereich bringt mehr als "+pct(sh*100,0)+" des Umsatzes.");
+  return'<div class="sgp"><h3 class="fvh3">'+ttl+'</h3><div class="sgw">'+sgDonut(P,sm,ttl)+'<table class="fvt sgt"><tbody>'+P.map(function(p,i){return'<tr><td><i class="sgk" style="background:'+SGC[i%SGC.length]+'"></i>'+esc(p[0])+'</td><td class="r">'+fiU(p[1]/1000,cu)+'</td><td class="r">'+pct(p[1]/sm*100,0)+"</td></tr>"}).join("")+'</tbody></table></div><p class="fit"><b>Einordnung:</b> '+esc(t)+"</p></div>"}
+function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
+  if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
+  if(!G)return S.segState===2?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
+  var cu=(G.unit||"").toUpperCase().replace(/^ISO4217:/,""),h='<div class="fv sg"><p class="gbk">Geschäftsmodell</p><div class="sgg">'+sgPart(G.seg,"Umsatz nach Geschäftsbereichen",cu,0)+sgPart(G.geo,"Umsatz nach Regionen",cu,1)+"</div>";
+  return h+'<p class="abn">Geschäftsjahr bis '+dat(G.end)+", laut "+esc(G.f||"Jahresbericht")+' bei der SEC (<a href="'+esc(G.u||"#")+'" target="_blank" rel="noopener">Quelle</a>). Bezeichnungen wie im Bericht (englisch). Gelesen werden nur Aufteilungen, deren Teile zusammen 90 bis 110 % des Gesamtumsatzes ergeben.</p></div>'}catch(e){return""}}
 function abBlock(x){try{if(!S.prog&&!S.progState)loadProg();var K=kfull(x),kx=K.kx||{},an=kx.an,cu=esc(x.cur),o=abLv(x),P=S.prog&&S.prog[x.s];if(!o.sup&&!o.res&&!an)return"";
   var mk=S.d&&S.d.mx&&S.d.mx.light,weakMk=mk&&(mk.c==="red"||mk.c==="orange")||(kx.mx&&(kx.mx.c==="red"||kx.mx.c==="orange")),A=an&&an.all&&an.all.n>=8?an.all:null,Wk=weakMk&&an&&an.weak&&an.weak.n>=5?an.weak:null;
   var E=abEdge(P),h60=A&&A["60"]?A["60"][1]:null,lean=E?(E.d>=8?1:E.d<=-8?-1:0):(h60==null?0:h60>=60?1:h60<=40?-1:0);
@@ -2343,7 +2369,7 @@ function renderDetail(){
   C.dq+='<details class="fold"'+((x.qn||[]).length?" open":"")+'><summary>Daten · Qualität '+x.q+'</summary><div class="kv"><span>Risikoklasse (1 defensiv, 5 offensiv)</span><span>'+dots(x.risk,5)+' <span class="num">'+x.risk+'</span></span><span>Kursschwankung pro Jahr</span><span class="num">'+pct(x.vo,0)+'</span><span>Börsenwert</span><span class="num">'+(x.mc==null?"–":fmt(x.mc,1)+" Mrd. $")+'</span><span>Fundamentaldaten vom</span><span class="num">'+dat(x.fd)+"</span></div>"+((x.qn||[]).length?'<ul class="notes" style="margin-top:6px">'+x.qn.map(function(n){return"<li>"+esc(n)+"</li>"}).join("")+"</ul>":"")+"</details>";
   /* Steckbrief in sechs Abschnitten (23.11.2026, nur Anordnung; Inhalte unverändert) */
   var CH=[["dch-ov","Überblick","Das Gesamtbild in sechs Fragen, darunter die Einzelheiten",C.ov,"Überblick"],
-    ["dch-fu","Unternehmen und Bewertung","Kennzahlen, Fundamental, Burggraben, Bewertung, Analysten, Branche",fvBlock(x)+fiBlock(x)+dFold("pro","Profi-Kennzahlen","Stärke-Rang, Kaufdruck, Risiko und weitere Kennzahlen",C.pro)+C.fu+dFold("an","Analysten und Branche","Konsens, Kursziele, Auf- und Abstufungen, Vergleich mit der Branche",C.an)+C.dq,"Bewertung"],
+    ["dch-fu","Unternehmen und Bewertung","Kennzahlen, Fundamental, Burggraben, Bewertung, Analysten, Branche",segBlock(x)+fvBlock(x)+fiBlock(x)+dFold("pro","Profi-Kennzahlen","Stärke-Rang, Kaufdruck, Risiko und weitere Kennzahlen",C.pro)+C.fu+dFold("an","Analysten und Branche","Konsens, Kursziele, Auf- und Abstufungen, Vergleich mit der Branche",C.an)+C.dq,"Bewertung"],
     ["dch-ch","Chart langfristig","Kursverlauf, Trend, Unterstützungen und Prüfungen",C.kv+C.ca+C.ph+C.ck,"Chart"],
     ["dch-kf","Kurzfristige Analyse","Die letzten Wochen, ohne Einfluss auf den Gesamtscore",C.k,"Kurzfristig"],
     ["dch-in","Insider, Großinvestoren und Termine","Käufe und Verkäufe, Fondsbestände, Quartalszahlen",C.i,"Insider"],
