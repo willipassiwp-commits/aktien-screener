@@ -16,7 +16,8 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "seg.json")
-UA = {"User-Agent": "aktien-screener github.com/willipassiwp-commits/aktien-screener (privat, nicht kommerziell)",
+# Die SEC verlangt eine Kennung mit Name und E-Mail-Adresse, sonst antwortet sie mit 403.
+UA = {"User-Agent": "aktien-screener willipassiwp-commits@users.noreply.github.com",
       "Accept-Encoding": "identity"}
 FORMS = ("10-K", "20-F", "40-F", "10-K/A", "20-F/A")
 REV = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "Revenue",
