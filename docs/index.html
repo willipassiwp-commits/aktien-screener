@@ -1144,6 +1144,17 @@ a:hover{text-decoration-color:var(--fg)}
   body.prt svg{break-inside:avoid}body.prt .sec,body.prt .fv,body.prt .kzr{break-inside:avoid}
   body.prt .glo{text-decoration:none}
 }
+
+/* Chancen als Karten (30.11.2026) */
+.chvbar{margin:0 0 2px;font-size:13px;color:var(--muted)}.chvbar [aria-pressed=true]{color:var(--fg);font-weight:600;text-decoration:none}
+.chcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 22px;margin:8px 0 4px}
+.chc{display:flex;flex-direction:column;gap:6px;text-align:left;background:none;border:0;border-top:1px solid var(--line2);padding:12px 2px 14px;color:var(--fg);font:inherit;cursor:pointer}
+.chc:hover,.chc.sel{border-top-color:var(--brass)}.chc.sel{box-shadow:inset 0 2px 0 var(--brass)}
+.chch{display:flex;gap:10px;align-items:flex-start}.chcn{flex:1;min-width:0;display:flex;flex-direction:column}
+.chcn b{font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.25}.chcn small{font-size:11.5px;color:var(--muted)}
+.chcs{flex:0 0 auto}.chcl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chcw{font-size:13px;line-height:1.45}.chck{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--muted)}.chck b{color:var(--fg);font-weight:600}
+.chnew{font-family:var(--text);font-size:10.5px;font-weight:600;color:var(--good);border:1px solid var(--good);padding:0 4px;margin-left:4px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -3337,6 +3348,26 @@ document.addEventListener("click",akWatch,true);document.addEventListener("keydo
 window.addEventListener("popstate",function(){try{var h=(location.hash||"").replace("#",""),ak=akOf(h);
   if(ak&&S.by&&S.by[ak]){S.sel=ak;if(S.tab!=="rangliste"&&S.tab!=="chancen"&&S.tab!=="insider"&&S.tab!=="depot")setTab("rangliste");renderAll();akSet(ak,false);window.scrollTo(0,0)}
   else{if(typeof dwSet==="function"&&$("main")&&$("main").classList.contains("dwide"))dwSet(false);setTab(h||"start");renderAll()}}catch(e){}});
+/* Chancen als Karten (30.11.2026): Kartenansicht neben den unveränderten Tabellen, Umschalter Karten | Tabelle; nur Darstellung */
+var CHVKEY="screener-chview-v1";
+function chvGet(){try{return localStorage.getItem(CHVKEY)||"k"}catch(e){return"k"}}
+function chvWhy(x,kind){var an=x.an||{},t=[];
+  if(kind==="hot"){t.push(x.hot+" von 8 Anlauf-Signalen");t.push(x.d52>0.5?pct(x.d52,0)+" unter dem 52-Wochen-Hoch":"am 52-Wochen-Hoch");if(x.tm)t.push("Trend "+x.tm)}
+  else{if(kind==="turn")t.push(x.su+(x.tu!=null?", "+x.tu+" von 7 Prüfungen":""));if(x.ph)t.push("Phase "+x.ph[0]+" von 4: "+x.ph[1]);t.push(pct(x.d52,0)+" unter dem Hoch");if(kind==="dip"&&an.rev90!=null)t.push("Gewinnschätzung 90 Tage "+sgp(an.rev90,1))}
+  return t.join(", ")+"."}
+function chvCard(x,kind,nw){var pf=x.pf||[],F=typeof fvOf==="function"?fvOf(x):null,q=F&&F.v!=null&&!F.w?F.v/x.p-1:null;
+  return'<button type="button" class="chc'+(x.s===S.sel?" sel":"")+'" data-gostock="'+esc(x.s)+'"><span class="chch">'+logo(x)+'<span class="chcn"><b>'+esc(x.n)+(nw?' <span class="chnew">neu</span>':"")+"</b><small>"+esc(x.s)+", "+esc(land(x.c))+", "+esc(sek(x.sec))+'</small></span><span class="chcs">'+totCell(x.total)+'</span></span><span class="chcl">'+klPill(x)+" "+spark(x)+'</span><span class="chcw">'+esc(chvWhy(x,kind))+'</span><span class="chck"><span>Qualität <b>'+fmt(x.qual,0)+'</b></span><span>1 Monat <b class="'+cls(pf[0])+'">'+sgp(pf[0])+"</b></span>"+(q!=null?'<span>zum fairen Wert <b class="'+cls(q)+'">'+sgp(q*100,0)+"</b></span>":"")+"</span></button>"}
+function chvRender(){try{var tab=$("tab-chancen");if(!tab)return;var mode=chvGet(),bar=$("chv-bar");
+  if(!bar){bar=document.createElement("p");bar.id="chv-bar";bar.className="chvbar";tab.insertBefore(bar,tab.firstChild)}
+  bar.innerHTML='Ansicht: <button type="button" class="link" data-chv="k" aria-pressed="'+(mode==="k")+'">Karten</button> <span class="muted">|</span> <button type="button" class="link" data-chv="t" aria-pressed="'+(mode==="t")+'">Tabelle</button>';
+  var c=S.trk&&S.trk.chg,isNew={};if(c&&c["in"])c["in"].forEach(function(e){isNew[e[0]+"|"+e[1]]=1});
+  [["hot-rows","hot"],["dip-rows","dip"],["turn-rows","turn"]].forEach(function(k){var tb=$(k[0]);if(!tb)return;var wrap=tb.closest(".tablewrap");if(!wrap)return;var cd=wrap.previousElementSibling;
+    if(!cd||!cd.classList.contains("chcards")){cd=document.createElement("div");cd.className="chcards";wrap.parentNode.insertBefore(cd,wrap)}
+    var ids=[].map.call(tb.querySelectorAll("tr[data-id]"),function(r){return r.getAttribute("data-id")});
+    cd.innerHTML=ids.map(function(id){var x=S.by[id];return x?chvCard(x,k[1],isNew[id+"|"+x.su]):""}).join("");
+    cd.hidden=mode!=="k";wrap.hidden=mode==="k"})}catch(e){}}
+(function(){var rc=renderChancen;renderChancen=function(){rc();chvRender()}})();
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-chv]");if(!b)return;try{localStorage.setItem(CHVKEY,b.getAttribute("data-chv"))}catch(_){}chvRender()});
 })();
 
 
