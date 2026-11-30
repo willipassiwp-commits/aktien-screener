@@ -1126,6 +1126,11 @@ a:hover{text-decoration-color:var(--fg)}
 .pcsub{font-size:12px;color:var(--muted);margin:10px 0 2px}
 .pcvol .vup{fill:var(--good);opacity:.55}.pcvol .vdn{fill:var(--bad);opacity:.55}.pcvol .vav{stroke:var(--fg);stroke-width:.8;stroke-dasharray:3 3}.pcvol text,.pcrsi text{font-size:10.5px;fill:var(--muted)}
 .pcrsi .rsz{fill:var(--sunken)}.pcrsi .rsl{fill:none;stroke:var(--fg);stroke-width:1.3}
+/* Video 3/5/6/7 (30.11.2026) */
+.kz .kzr.kzf{border-left-style:dashed}
+.dline{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+.srb .srh{font-size:12.5px;font-weight:600;margin:6px 0 2px}
+.fvsc{margin-top:2px}
 </style>
 </head>
 <body>
@@ -2171,7 +2176,7 @@ function fvBlock(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x);if(!F)return
     var t="Aus "+Object.keys(F.m).filter(function(m){return F.m[m][1]}).length+" Bewertungsverfahren ergibt sich im Median ein fairer Wert von "+px(F.v)+" "+cu+(fvE(x,F.v)?" ("+fvE(x,F.v)+")":"")+", "+sgp((q-1)*100,0)+" zum heutigen Kurs.";
     if(F.b!=null&&F.u!=null)t+=" Mit vorsichtigeren Annahmen wären es "+px(F.b)+", mit zuversichtlicheren "+px(F.u)+".";
     if(F.sp>=2)t+=" Die Verfahren liegen weit auseinander (größter Wert "+fmt(F.sp,1)+"-mal so hoch wie der kleinste), der Wert ist deshalb unsicher.";
-    h+='<p class="fzt">'+esc(t)+"</p>"+fvSvg(x,F);
+    h+='<p class="fzt">'+esc(t)+"</p>"+fvSvg(x,F)+fvScen(x,F);
     if(F.w)h+='<p class="fvn2">Der Wert liegt ungewöhnlich weit vom Kurs. Typische Gründe: Holding mit Beteiligungen, Rohstoff- oder Chipzyklus, Sondereffekte im Abschluss oder eine Wachstumsfirma, deren Wert vor allem in fernen Jahren liegt. Mit Vorsicht lesen.</p>'}
   h+='<table class="fvt"><thead><tr><th>Verfahren</th><th class="r">Wert</th><th class="r">zum Kurs</th></tr></thead><tbody>';
   FVO.forEach(function(m){var e=F.m[m],a=F.a&&F.a[m],xr=F.x&&F.x[m];if(!e&&!xr)return;
@@ -2281,7 +2286,8 @@ function kzBlock(x){try{if(!S.fv&&!S.fvState)loadFv();if(!S.fv)return"";var o=kz
     return t+" Liegt "+(vv<1?"knapp":fmt(vv,0)+" %")+(sell?" über":" unter")+" dem fairen Wert."}
   function row(cl,tit,z,sell,no){return'<div class="kzr '+cl+(z?"":" none")+'"><p class="kzt"><b>'+tit+"</b> "+(z?rng(z)+' <span class="muted">· '+dist(z,sell)+"</span>":'<span class="muted">keine Zone</span>')+'</p><p class="kzw">'+(z?why(z,sell):"Keine Zone, weil: "+esc(no))+"</p></div>"}
   h+=row("buy","Kaufzone 1 · aggressiv",o.z1,false,o.n1)+row("buy","Kaufzone 2 · strategisch",o.z2,false,o.n2)+row("sell","Verkaufs- bzw. Reduktionszone",o.zv,true,o.nv);
-  h+='<details class="fold"><summary>Wie werden die Zonen berechnet?</summary><p class="muted" style="font-size:12.5px">Kaufzone 1: die nächste Unterstützungszone unter dem Kurs, nur wenn sie unter dem fairen Wert liegt. Kaufzone 2: das Nächstgelegene darunter aus tieferer Unterstützung, Bereich um die 200-Tage-Linie (±2 %) und schwachem Szenario des fairen Werts (±2 %), ebenfalls unter dem fairen Wert. Verkaufszone: der nächste Widerstand über dem Kurs, nur wenn er über dem fairen Wert liegt. Die Zonen sind Rechenwerte, keine Zusage, dass der Kurs dort dreht.</p></details>';
+  var zf={lo:o.v*0.7,hi:o.v*0.8,k:"fund"};h+='<div class="kzr buy kzf"><p class="kzt"><b>Fundamentale Kaufzone</b> '+rng(zf)+' <span class="muted">· '+(x.p<zf.lo?"Kurs liegt schon darunter":dist(zf,false))+'</span></p><p class="kzw">Sicherheitsabstand zum fairen Wert: In diesem Bereich läge der Kurs 20 bis 30 % unter dem eigenen fairen Wert von '+px(o.v)+" "+cu+". Er hängt nur an der Bewertung, nicht am Chart."+(x.p<=zf.hi?" Der Kurs liegt heute "+(x.p<zf.lo?"sogar mehr als 30 % darunter.":"in diesem Bereich."):"")+"</p></div>";
+  h+='<details class="fold"><summary>Wie werden die Zonen berechnet?</summary><p class="muted" style="font-size:12.5px">Kaufzone 1: die nächste Unterstützungszone unter dem Kurs, nur wenn sie unter dem fairen Wert liegt. Kaufzone 2: das Nächstgelegene darunter aus tieferer Unterstützung, Bereich um die 200-Tage-Linie (±2 %) und schwachem Szenario des fairen Werts (±2 %), ebenfalls unter dem fairen Wert. Verkaufszone: der nächste Widerstand über dem Kurs, nur wenn er über dem fairen Wert liegt. Fundamentale Kaufzone: 70 bis 80 % des fairen Werts, also ein Sicherheitsabstand von 20 bis 30 %. Die Zonen sind Rechenwerte, keine Zusage, dass der Kurs dort dreht.</p></details>';
   return h+"</div>"}catch(e){return""}}
 /* Regel-Depot (Musterdepot Variante A, 30.11.2026, nur Anzeige): docs/musterdepot.json aus scripts/musterdepot.py */
 function loadRd(){if(S.rdState)return;S.rdState=1;fetch("musterdepot.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.rd=c;S.rdState=2;renderRd()}).catch(function(){S.rdState=3})}
@@ -2410,6 +2416,24 @@ function pcSignals(x){try{var L=[],D=S.daily&&S.daily[x.s],dt=D?pcDates(D):null,
   h+=L.length?'<ul class="fvul">'+L.map(function(s_){return"<li><b>"+s_[0]+":</b> "+s_[1]+' <span class="muted">Was heißt das? '+s_[2]+"</span></li>"}).join("")+"</ul>":'<p class="muted" style="font-size:12.5px">Derzeit kein auffälliges technisches Signal.</p>';
   return h+'<p class="muted" style="font-size:12px">Kurslücken werden nicht ausgewertet, weil in den Daten nur Schlusskurse, keine Tageshochs und -tiefs vorliegen. Signale sind Beobachtungen am Chart, keine Empfehlung.</p></details>'}catch(e){return""}}
 document.addEventListener("click",function(e){try{var b=e.target.closest&&e.target.closest("[data-pcl],[data-pceur]");if(!b)return;if(b.dataset.pcl){var o=S.pcl||{};o[b.dataset.pcl]=o[b.dataset.pcl]?0:1;S.pcl=o;store("pcl",o)}else{S.pcEur=b.dataset.pceur==="1";store("pceur",S.pcEur)}renderDetail()}catch(_){}});
+/* Video 6: Szenarien des fairen Werts begründen (Annahmen wie scripts/fairvalue.py SCEN) */
+function fvScen(x,F){try{if(F.b==null||F.u==null)return"";var k=F.k||{},cu=esc(x.cur),g=k.g,r=k.r,pc=function(v){return fmt(v*100,1).replace(",0","")+" %"};
+  function gtx(m,d){if(g==null)return"";var g2=g>0?g*m:g+d;return"Wachstum "+pc(g2)+" statt "+pc(g)+" p. a., "}
+  function rtx(d){return r==null?"":"Kapitalkosten "+pc(r+d)+" statt "+pc(r)+", "}
+  var fin=!!F.fin,roe=k.roe;
+  function one(lab,m,d,dr,mm,v){return"<li><b>"+lab+":</b> "+(fin&&roe!=null?"Eigenkapitalrendite "+pc(Math.max(-0.2,Math.min(0.35,roe*(1+(m-1)*0.375))))+" statt "+pc(roe)+", ":gtx(m,d))+rtx(dr)+"Bewertungsvielfache "+(mm<1?"20 % niedriger":"20 % höher")+" → "+px(v)+" "+cu+"</li>"}
+  return'<ul class="fvul fvsc">'+one("Schwach",0.6,-0.02,0.01,0.8,F.b)+one("Stark",1.4,0.02,-0.01,1.2,F.u)+'</ul><p class="abn">Beide Szenarien verändern alle Annahmen gleichzeitig in dieselbe Richtung; der faire Wert in der Mitte nutzt die Basisannahmen.</p>'}catch(e){return""}}
+/* Video 7: Datengrundlage im Kopf */
+function dataLine(x){try{var F=fvOf(x),h=F&&F.h,P=[];P.push(esc(x.s));if(x.d)P.push("Kurs vom "+dat(x.d));
+  if(h&&h.d&&h.d.length)P.push("letzter Jahresabschluss "+dat(h.d[h.d.length-1]));var q=h&&h.q&&h.q.d;if(q&&q.length)P.push("letztes Quartal "+dat(q[q.length-1]));
+  if(x.fd)P.push("Fundamentaldaten vom "+dat(x.fd));if(F&&F.d)P.push("fairer Wert vom "+dat(F.d));return'<p class="dline">Datengrundlage: '+P.join(", ")+"</p>"}catch(e){return""}}
+/* Video 5: Stärken und Risiken laut Daten (vorhandene Befunde pro/con wiederverwendet, ergänzt um Branchenrang, fairen Wert, Geschäftsbereiche) */
+function srBlock(x){try{var P=(x.pro||[]).slice(),C=(x.con||[]).slice(),has=function(L,w){return L.some(function(t){return t.toLowerCase().indexOf(w)>=0})};
+  (x.sv||[]).forEach(function(v){var l=SVL[v[0]];if(!l||v[3]<9||v[0]==="pe")return;var nm=l[0].replace(/ \(.*\)$/,"");if(v[2]>=80&&!has(P,nm.toLowerCase().split(" ")[0]))P.push(nm+" im obersten Fünftel der Branche ("+fmt(v[1],l[2])+l[1]+", besser als "+v[2]+" %)");else if(v[2]<=20&&!has(C,nm.toLowerCase().split(" ")[0]))C.push(nm+" im untersten Fünftel der Branche ("+fmt(v[1],l[2])+l[1]+")")});
+  var F=fvOf(x);if(F&&F.v&&!F.w&&x.p){var q=F.v/x.p;if(q>=1.3)P.unshift("Kurs "+fmt((1-1/q)*100,0)+" % unter dem eigenen fairen Wert");else if(q<=0.75)C.unshift("Kurs "+fmt((1/q-1)*100,0)+" % über dem eigenen fairen Wert")}
+  var G=S.seg&&S.seg.s&&S.seg.s[x.s];if(G&&G.seg&&G.seg.p&&G.seg.p.length){var t=G.seg.p.reduce(function(a,b){return a+b[1]},0),top=G.seg.p[0];if(t&&top[1]/t>=0.7)C.push("Abhängig von einem Geschäftsbereich: "+esc(top[0])+" bringt "+fmt(top[1]/t*100,0)+" % des Umsatzes")}
+  if(!P.length&&!C.length)return"";
+  return'<div class="sec srb"><h3>Stärken und Risiken laut Daten</h3><p class="muted" style="font-size:12px;margin-top:-2px">Aus den Kennzahlen abgeleitet, keine Analystenmeinung.</p><div class="two"><div><p class="srh up">Stärken</p><ul class="fvul">'+(P.slice(0,4).map(function(t){return"<li>"+esc(t)+"</li>"}).join("")||"<li class=\"muted\">keine auffälligen</li>")+'</ul></div><div><p class="srh down">Risiken</p><ul class="fvul">'+(C.slice(0,4).map(function(t){return"<li>"+esc(t)+"</li>"}).join("")||"<li class=\"muted\">keine auffälligen</li>")+"</ul></div></div></div>"}catch(e){return""}}
 function segBlock(x){try{if(x.s.indexOf(".")>=0)return'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Die Aufteilung des Umsatzes nach Geschäftsbereichen gibt es nur für Unternehmen, die bei der US-Börsenaufsicht SEC berichten. Für diese Aktie liegt keine kostenlose, verlässliche Quelle vor.</p></div>';
   if(!S.seg&&!S.segState)loadSeg();var G=S.seg&&S.seg.s&&S.seg.s[x.s];
   if(!G)return S.segState===2&&S.seg&&S.seg.s&&Object.keys(S.seg.s).length?'<div class="fv sg"><p class="gbk">Geschäftsmodell</p><p class="abn">Im letzten Jahresbericht bei der SEC wurde keine stimmige Aufteilung des Umsatzes gefunden (die Teile müssen zusammen 90 bis 110 % des Gesamtumsatzes ergeben).</p></div>':"";
@@ -2516,10 +2540,10 @@ function renderDetail(){
   (function(){var raw=WK.map(function(k){return[k,w[k]/ws*100]}),sum=0;raw.forEach(function(e){WP[e[0]]=Math.floor(e[1]);sum+=WP[e[0]]});raw.sort(function(a,b){return(b[1]-Math.floor(b[1]))-(a[1]-Math.floor(a[1]))});for(var i=0;i<100-sum&&i<raw.length;i++)WP[raw[i][0]]++})();
   function wp(k){return(WP[k]==null?fmt(w[k]/ws*100,0):WP[k])+" %"}
   var chart=S.chartsState===2?chartSvg(S.charts[x.s],x):S.chartsState===3?'<p class="muted">Der Kursverlauf konnte nicht geladen werden.</p>':'<p class="muted">Kursverlauf wird geladen …</p>';
-  var h='<div class="dwrap"><div class="dhead"><div><h2>'+esc(x.n)+' <button class="star'+(S.watch[x.s]?" on":"")+'" data-star="'+esc(x.s)+'" aria-label="Watchlist" aria-pressed="'+(S.watch[x.s]?"true":"false")+'">★</button></h2><p class="muted">'+esc(x.s)+", "+esc(land(x.c))+", "+esc(sek(x.sec))+(x.ind?", "+esc(x.ind):"")+'</p><p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"><span class="pill '+(SUC[x.su]||"neutral")+'">'+x.su+'</span><span class="pill neutral">'+x.cat+'</span><span class="pill neutral">'+x.strat+"</span>"+(x.fin?'<span class="pill neutral">'+FINL[x.fin]+"</span>":"")+'</p></div>'+dhScore(x,b)+fvHead(x)+"</div>";
+  var h='<div class="dwrap"><div class="dhead"><div><h2>'+esc(x.n)+' <button class="star'+(S.watch[x.s]?" on":"")+'" data-star="'+esc(x.s)+'" aria-label="Watchlist" aria-pressed="'+(S.watch[x.s]?"true":"false")+'">★</button></h2><p class="muted">'+esc(x.s)+", "+esc(land(x.c))+", "+esc(sek(x.sec))+(x.ind?", "+esc(x.ind):"")+'</p><p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"><span class="pill '+(SUC[x.su]||"neutral")+'">'+x.su+'</span><span class="pill neutral">'+x.cat+'</span><span class="pill neutral">'+x.strat+"</span>"+(x.fin?'<span class="pill neutral">'+FINL[x.fin]+"</span>":"")+'</p></div>'+dhScore(x,b)+fvHead(x)+dataLine(x)+"</div>";
   var C={ov:"",pro:"",fu:"",an:"",dq:"",kv:"",ca:"",ph:"",ck:"",k:"",i:"",nw:""};
   function sb(v){if(v==null)return"";v=Math.max(0,Math.min(100,v));return'<i class="sbar"><i class="'+(v>=75?"g":v>=50?"m":"b")+'" style="width:'+v.toFixed(0)+'%"></i></i>'}
-  var ABX=abBlock(x);C.ov+=gesamtBild(x,!!ABX)+ABX;var OVT=ampel(x);
+  var ABX=abBlock(x);C.ov+=gesamtBild(x,!!ABX)+ABX+srBlock(x);var OVT=ampel(x);
   OVT+='<div class="subs"><div><span>Fundamental · '+wp("f")+"</span><b>"+fmt(x.f,1)+"/10</b>"+sb(x.f*10)+"</div><div><span>Burggraben · "+wp("m")+"</span><b>"+fmt(x.m,1)+"/25</b>"+sb(x.m*4)+"</div><div><span>Chart · "+wp("t")+"</span><b>"+fmt(x.t,1)+"/10</b>"+sb(x.t*10)+"</div><div><span>Rendite · "+wp("r")+"</span><b>"+rTxt(x)+"</b>"+sb(x.rs)+"</div><div><span>Analysten"+(x.a==null?"":" · "+wp("a"))+"</span><b>"+(x.a==null?"–":fmt(x.a,0)+"/10")+"</b>"+sb(x.a==null?null:x.a*10)+"</div><div><span>Nachrichten"+(x.ns==null?"":" · "+wp("n"))+"</span><b>"+(x.ns==null?(x.nsx!=null?"zählt nicht":"–"):fmt(x.ns,1)+"/10")+"</b>"+sb(x.ns==null?null:x.ns*10)+"</div></div>";
   var vq=vbOf(x.s);
   C.ov+='<div class="kpis" style="margin-top:8px">'+(vq?'<div><span>Kurs in Deutschland, '+esc(vbTime(vq.t))+' Uhr</span><b>'+(vq.pe!=null?eurPx(vq.pe):px(vq.p)+" "+esc(x.cur))+'</b><small>≈ '+px(vq.p)+" "+esc(x.cur)+", US-Schluss "+px(x.p)+'</small></div><div><span>Seit US-Schluss</span><b class="'+cls(vq.c)+'">'+sgp(vq.c,1)+'</b><small>'+esc(vq.x)+', schneller Kurs</small></div>':'<div><span>Kurs '+dat(x.d)+'</span><b>'+px(x.p)+" "+esc(x.cur)+"</b><small>"+(x.pxe!=null&&CURN[x.cur]!=="EUR"?"≈ "+eurPx(x.pxe):"")+'</small></div><div><span>Letzter Handelstag</span><b class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+'</b></div>')+'<div><span>1 Woche</span><b class="'+cls(x.p1w)+'">'+sgp(x.p1w,1)+'</b></div><div><span>Kurzfristige Lage</span><b style="font-size:14px">'+(x.kl?esc(x.kl[1]):"–")+"</b></div></div>";
