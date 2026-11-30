@@ -322,6 +322,7 @@ def fetch_fund(sym):
     rev_est = safe(lambda: t.revenue_estimate)
     eps_est = safe(lambda: t.earnings_estimate)
     cf = safe(lambda: t.cashflow)
+    qinc = safe(lambda: t.quarterly_income_stmt)
     earn, exdiv = calendar_dates(safe(lambda: t.calendar) or {})
     rev = row(inc, ["Total Revenue", "Operating Revenue"])
     gp = row(inc, ["Gross Profit"])
@@ -368,6 +369,9 @@ def fetch_fund(sym):
         "ins": insider_items(safe(lambda: t.insider_transactions)),
         "inst": inst_items(safe(lambda: t.institutional_holders)) if "." not in sym else None,
         "isin": isin_of(t),
+        # Quartalszahlen für die Diagramme im Steckbrief (nur Anzeige; füllen sich reihum)
+        "qDates": dates(qinc), "qRev": row(qinc, ["Total Revenue", "Operating Revenue"]),
+        "qEbit": row(qinc, ["Operating Income", "EBIT"]),
         "surp": surprises(safe(lambda: t.earnings_history), lambda: safe(lambda: t.get_earnings_dates(limit=12))),
     }
 

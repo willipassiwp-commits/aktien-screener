@@ -333,6 +333,12 @@ def one(s, x, f, rates, look, rf):
             if kk in w and isinstance(w[kk], (int, float)):
                 w[kk] = round(w[kk] / 1e9, 3)
     o["fc"] = I["fc"]
+    try:
+        hh = history(f)
+        if hh:
+            o["h"] = hh
+    except Exception:  # noqa: BLE001
+        pass
     if fair is None:
         o["v"] = None
         o["why"] = ("Die Verfahren widersprechen sich zu stark (Faktor %s)" % ("%.1f" % (max(used.values()) / min(used.values()))).replace(".", ",")
@@ -352,6 +358,44 @@ def one(s, x, f, rates, look, rf):
     vs = [v for v in used.values()]
     o["sp"] = round(max(vs) / min(vs), 2)     # Spannweite der Verfahren (groß = unsicher)
     return o
+
+
+def history(f):
+    """Finanzen in Bildern: Jahreswerte (älteste zuerst, Mrd. Bilanzwährung), Schätzungen, Quartale."""
+    def arr(k, n):
+        v = [num(x) for x in (f.get(k) or [])][:n]
+        return v + [None] * (n - len(v))
+    yrs = [str(d)[:10] for d in (f.get("incDates") or [])]
+    rev = arr("revenue", len(yrs))
+    keep = [i for i in range(len(yrs)) if rev[i]]
+    if len(keep) < 2:
+        return None
+    ebit, ni, fcf, eq, debt = (arr(k, len(yrs)) for k in ("ebit", "netIncome", "fcf", "equity", "totalDebt"))
+
+    def b(v):
+        return None if v is None else round(v / 1e9, 4)
+    h = {"d": [yrs[i] for i in keep][::-1], "rev": [b(rev[i]) for i in keep][::-1], "ebit": [b(ebit[i]) for i in keep][::-1],
+         "ni": [b(ni[i]) for i in keep][::-1], "fcf": [b(fcf[i]) for i in keep][::-1]}
+    ro = []
+    for i in keep:                            # Kapitalrendite wie im Regelwerk: EBIT × 0,75 ÷ (Eigenkapital + Schulden)
+        cap = (eq[i] or 0) + (debt[i] or 0)
+        ro.append(round(ebit[i] * 0.75 / cap, 4) if (ebit[i] is not None and eq[i] and cap > 0) else None)
+    h["roic"] = ro[::-1]
+    est = [num(v) for v in (f.get("revEstYrs") or [])]
+    e, base = [], rev[keep[0]]
+    for g in est[:2]:                         # Umsatzschätzung laufendes und nächstes Geschäftsjahr
+        if g is None or not -0.3 <= g <= 0.5:
+            break
+        base = base * (1 + g)
+        e.append(round(base / 1e9, 4))
+    if e:
+        h["est"] = e
+    qd = [str(d)[:10] for d in (f.get("qDates") or [])]
+    qr = [num(v) for v in (f.get("qRev") or [])][:len(qd)]
+    if len(qd) >= 3 and sum(1 for v in qr if v) >= 3:
+        qe = ([num(v) for v in (f.get("qEbit") or [])] + [None] * len(qd))[:len(qd)]
+        h["q"] = {"d": qd[::-1], "rev": [b(v) for v in qr][::-1], "ebit": [b(v) for v in qe][::-1]}
+    return h
 
 
 def risk_free(MD):

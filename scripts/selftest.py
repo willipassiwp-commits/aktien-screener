@@ -690,6 +690,11 @@ def main():
         vb, wb, _ = FV.methods(Ib, lambda kind, I: ({"pe": 10.0, "pb": 1.2, "roe": 0.12}.get(kind), "F:bank", 10), 0.04)
         ok &= check("Fairer Wert: Bank mit 12 % Eigenkapitalrendite, Zins 9 % → KBV (12−3)/(9−3) = 1,5",
                     abs(wb["pbj"]["pb"] - 1.5) < 1e-9 and "dcf" not in vb, wb.get("pbj"))
+        hh = FV.history(dict(fu, incDates=["2025-12-31", "2024-12-31", "2023-12-31", "2022-12-31"],
+                             qDates=["2025-12-31", "2025-09-30", "2025-06-30"], qRev=[30e9, 28e9, 26e9]))
+        ok &= check("Fairer Wert: Verlauf älteste zuerst, Schätzung aufs letzte Jahr gerechnet, Quartale",
+                    hh["d"][0] == "2022-12-31" and hh["rev"][-1] == 100.0 and hh["est"] == [110.0, 121.0]
+                    and hh["q"]["rev"] == [26.0, 28.0, 30.0] and abs(hh["roic"][-1] - 25 * 0.75 / 100) < 1e-4, hh)
         xd = dict(xs)
         fd_ = dict(fu, y=dict(fu["y"], totalCash=400e9))
         od = FV.one("A", xd, fd_, rates_, look_, 0.04)
