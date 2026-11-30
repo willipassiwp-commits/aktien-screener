@@ -705,6 +705,27 @@ def main():
         traceback.print_exc()
         ok &= check("Fairer Wert", False, repr(e))
 
+    try:                                           # Geschäftsbereiche aus SEC-XBRL (nur Anzeige)
+        import segmente as SG
+        cx = lambda i, d, m, s_="2025-01-01", e="2025-12-31": (  # noqa: E731
+            '<context id="%s"><entity><identifier>1</identifier>%s</entity><period><startDate>%s</startDate>'
+            '<endDate>%s</endDate></period></context>' % (i, ('<segment><xbrldi:explicitMember dimension="%s">%s'
+            '</xbrldi:explicitMember></segment>' % (d, m)) if d else "", s_, e))
+        fx = lambda c, v: '<us-gaap:Revenues contextRef="%s" unitRef="usd">%d</us-gaap:Revenues>' % (c, v)  # noqa: E731
+        xi = ('<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" '
+              'xmlns:us-gaap="http://fasb.org/us-gaap/2024">' + cx("T", None, None) + cx("P", None, None, "2024-01-01", "2024-12-31")
+              + cx("A", "us-gaap:StatementBusinessSegmentsAxis", "x:CloudSegmentMember")
+              + cx("B", "us-gaap:StatementBusinessSegmentsAxis", "x:DevicesSegmentMember")
+              + cx("E", "us-gaap:StatementBusinessSegmentsAxis", "us-gaap:IntersegmentEliminationMember")
+              + fx("T", 100e9) + fx("P", 80e9) + fx("A", 70e9) + fx("B", 30e9) + fx("E", 5e9) + "</xbrl>").encode()
+        rs = SG.split(*SG.parse_instance(xi))
+        ok &= check("Segmente: Geschäftsbereiche aus XBRL, Eliminierung ausgelassen, Summe passt",
+                    rs and rs["seg"]["p"] == [["Cloud", 70000.0], ["Devices", 30000.0]] and rs["end"] == "2025-12-31", rs)
+        xb = xi.replace(b'>30000000000<', b'>10000000000<')
+        ok &= check("Segmente: Teile ergeben nur 80 % des Umsatzes → keine Aufteilung", SG.split(*SG.parse_instance(xb)) is None)
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Segmente", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])
