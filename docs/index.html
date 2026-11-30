@@ -1619,7 +1619,7 @@ function recompute(){
 }
 function renderTable(){
   var list=filtered();
-  if(!S.sel&&list.length)S.sel=list[0].s;
+  /* 30.11.2026: Steckbrief erst nach Klick (keine automatische Auswahl der ersten Zeile) */
   $("rows").innerHTML=list.slice(0,S.shown).map(function(x){var pf=x.pf||[];
     return'<tr data-id="'+esc(x.s)+'" tabindex="0" class="'+(x.s===S.sel?"sel":"")+'">'+
     '<td><button class="star'+(S.watch[x.s]?" on":"")+'" data-star="'+esc(x.s)+'" aria-label="Watchlist" aria-pressed="'+(S.watch[x.s]?"true":"false")+'">★</button></td>'+
@@ -3383,7 +3383,10 @@ function akWatch(e){try{var t=e.target,hit=e.type==="click"?(t.closest&&t.closes
 document.addEventListener("click",akWatch,true);document.addEventListener("keydown",akWatch,true);
 window.addEventListener("popstate",function(){try{var h=(location.hash||"").replace("#",""),ak=akOf(h);
   if(ak&&S.by&&S.by[ak]){S.sel=ak;if(S.tab!=="rangliste"&&S.tab!=="chancen"&&S.tab!=="insider"&&S.tab!=="depot")setTab("rangliste");renderAll();akSet(ak,false);window.scrollTo(0,0)}
-  else{if(typeof dwSet==="function"&&$("main")&&$("main").classList.contains("dwide"))dwSet(false);setTab(h||"start");renderAll()}}catch(e){}});
+  else{if(typeof dwSet==="function"&&$("main")&&$("main").classList.contains("dwide"))dwSet(false);S.sel=null;setTab(h||"start");renderAll()}}catch(e){}});
+/* Steckbrief erst nach Klick (30.11.2026): ohne Auswahl volle Breite für die Listen, Steckbrief ausgeblendet */
+function selLayout(){try{var nd=S.tab==="methodik"||S.tab==="treffer"||S.tab==="markt"||S.tab==="start",has=!!(S.sel&&S.by&&S.by[S.sel]);if(nd)return;$("detail").hidden=!has;$("main").classList.toggle("with-detail",has)}catch(e){}}
+(function(){var rd=renderDetail,st=setTab;renderDetail=function(){rd.apply(this,arguments);selLayout()};setTab=function(){st.apply(this,arguments);selLayout()}})();
 /* Chancen als Karten (30.11.2026): Kartenansicht neben den unveränderten Tabellen, Umschalter Karten | Tabelle; nur Darstellung */
 var CHVKEY="screener-chview-v1";
 function chvGet(){try{return localStorage.getItem(CHVKEY)||"k"}catch(e){return"k"}}
