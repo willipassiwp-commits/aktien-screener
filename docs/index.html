@@ -1029,6 +1029,52 @@ a:hover{text-decoration-color:var(--fg)}
 .pgrp>span::after{content:":"}
 .dhstrip text.me{stroke:none}
 @media (max-width:560px){#detail .dnav{justify-content:flex-start;flex-wrap:wrap;column-gap:14px}#detail .dnav button{font-size:13px;padding:8px 0 6px}}
+
+/* Fairer Wert (30.11.2026) */
+.fvh{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 2px;border-top:1px solid var(--fg)}
+.fvh>div{padding:10px 14px 4px 0}
+.fvh>div+div{border-left:1px solid var(--line);padding-left:16px}
+.fvl{margin:0;font-size:12.5px;color:var(--muted)}
+.fvn{margin:2px 0 0;font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.fvn small{font-size:14px;font-weight:400;color:var(--muted)}
+.fvn.fvna{font-size:20px;color:var(--muted);font-weight:400}
+.fvs{margin:3px 0 0;font-size:13.5px}
+.fvm{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.fv{border-top:1px solid var(--fg);padding:12px 0 8px;margin:6px 0 12px}
+.fvsvg{width:100%;height:auto;display:block;margin:10px 0 8px;overflow:visible}
+.fvsvg text{font-size:12.5px;fill:var(--muted);font-family:var(--text)}
+.fvsvg text.lb{fill:var(--fg);font-weight:600}
+.fvsvg .ax{stroke:var(--fg);stroke-width:1}
+.fvsvg .bd{fill:color-mix(in srgb,var(--brass) 22%,transparent)}
+.fvsvg .fvx{stroke:var(--brass);stroke-width:3}
+.fvsvg .pxl{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:4 3}
+.fvsvg .an{fill:var(--bg);stroke:var(--fg);stroke-width:1.5}
+.fvt{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 6px}
+.fvt th{text-align:left;font-weight:600;border-bottom:1px solid var(--fg);padding:4px 8px 4px 0}
+.fvt td{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top;line-height:1.4}
+.fvt .r{text-align:right;white-space:nowrap}
+.fvt tr.x td{color:var(--muted)}
+.fvh3{font-size:15px;font-weight:600;margin:14px 0 4px}
+.fvul{margin:4px 0 6px;padding-left:18px;font-size:13px;line-height:1.5}
+.fvn2{font-size:12.5px;line-height:1.45;margin:4px 0 6px;padding-left:8px;border-left:2px solid var(--mid)}
+@media (max-width:560px){.fvh{grid-template-columns:1fr}.fvh>div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}.fvn{font-size:26px}.fvsvg text{font-size:13px}}
+
+/* Finanzen in Bildern (30.11.2026) */
+.fisvg{width:100%;height:auto;display:block;margin:6px 0 2px;overflow:visible}
+.fisvg text{font-size:11.5px;fill:var(--muted);font-family:var(--text)}
+.fisvg text.vl{fill:var(--fg);font-size:11px}
+.fisvg .gl{stroke:var(--line);stroke-width:1}.fisvg .z{stroke:var(--fg);stroke-width:1}
+.fisvg rect.ua,.filg i.ua{fill:var(--fg);background:var(--fg)}
+.fisvg rect.ub,.filg i.ub{fill:var(--brass);background:var(--brass)}
+.fisvg rect.neg{fill:var(--bad)}
+.fisvg rect.es,.filg i.es{fill-opacity:.28;opacity:.45}
+.fisvg polyline{fill:none;stroke-width:2}.fisvg .la{stroke:var(--fg);fill:var(--fg)}.fisvg .lb{stroke:var(--brass);fill:var(--brass)}.fisvg .lc{stroke:var(--good);fill:var(--good)}
+.fisvg polyline.la,.fisvg polyline.lb,.fisvg polyline.lc{fill:none}.fisvg polyline.lb{stroke-dasharray:5 3}
+.filg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.filg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.filg i.ln{height:3px;vertical-align:3px}.filg i.la{background:var(--fg)}.filg i.lb{background:var(--brass)}.filg i.lc{background:var(--good)}
+.fit{font-size:13px;line-height:1.5;margin:2px 0 10px}
+@media (max-width:560px){.fisvg text{font-size:14px}.fisvg text.vl{font-size:13px}}
 </style>
 </head>
 <body>
@@ -2024,6 +2070,117 @@ function abCorr(x,P){var k=P&&P.k,v=P&&P.v;if(!k&&!v)return"";var p=x.p,cu=esc(x
   var t="Wo der Kurs in früheren ähnlichen Lagen nach 20 und 60 Handelstagen lag: heller Balken 8 von 10 Fällen, dunkler Balken die mittlere Hälfte, Strich die Mitte. Je breiter, desto unsicherer.";
   return'<p class="fzg">Erwartungs-Korridor</p>'+g+'<p class="abn">'+t+"</p>"}
 function abEdge(P){var k=P&&P.k&&P.k["60"],e=k&&k.e,b=k&&k.b;if(!e||!b||e.n<12)return null;return{d:e.hit-b[1],h:e.hit,b:b[1],m:e.q[2],bm:b[0],n:e.n}}
+/* Fairer Wert (30.11.2026): eigene Rechnung aus fv.json neben dem Kursziel der Analysten; nur Anzeige */
+function loadFv(){if(S.fvState)return;S.fvState=1;fetch("fv.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.fv=c;S.fvState=2;if(S.sel)renderDetail()}).catch(function(){S.fvState=3;setTimeout(function(){S.fvState=0},120000)})}
+function fvOf(x){var F=S.fv&&S.fv.s&&S.fv.s[x.s];return F&&F.p?F:null}
+function fvE(x,v){return v==null||!x.pxe||!x.p||(CURN[x.cur]||x.cur)==="EUR"?"":"≈ "+eurPx(v*x.pxe/x.p)}
+function fvVerd(q){return q>=1.3?["deutlich unter dem fairen Wert","good"]:q>=1.1?["etwas unter dem fairen Wert","good"]:q>0.9?["im Bereich des fairen Werts","mid"]:q>=0.75?["etwas über dem fairen Wert","mid"]:["deutlich über dem fairen Wert","bad"]}
+function fvHead(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x),an=x.an||{},fa=F&&F.an||{},cu=esc(x.cur),h='<div class="fvh">',tg=an.tgt!=null?an.tgt:fa.m;
+  h+='<div><p class="fvl">Kursziel der Analysten</p>';
+  if(tg!=null){var up=(tg/x.p-1)*100,n=an.n||fa.n,lo=an.lo!=null?an.lo:fa.l,hi=an.hi!=null?an.hi:fa.h;
+    h+='<p class="fvn">'+px(tg)+" <small>"+cu+'</small></p><p class="fvs"><span class="'+cls(up)+'">'+sgp(up,0)+"</span> zum Kurs"+(fvE(x,tg)?", "+fvE(x,tg):"")+'</p><p class="fvm">Mittel'+(n?" von "+n+" Analysten":"")+(lo!=null&&hi!=null?", Spanne "+px(lo)+" bis "+px(hi):"")+"."+(an.stale?" Vermutlich noch nicht an den Kursrutsch angepasst.":"")+"</p>"}
+  else h+='<p class="fvn fvna">keines</p><p class="fvm">Zu wenige Analystenschätzungen.</p>';
+  h+='</div><div><p class="fvl">Fairer Wert, eigene Rechnung</p>';
+  if(!F)h+='<p class="fvm">'+(S.fvState===1?"wird geladen …":"erscheint nach dem nächsten Datenlauf")+"</p>";
+  else if(F.v==null)h+='<p class="fvn fvna">nicht berechenbar</p><p class="fvm">'+esc(F.why||"")+'. <button class="link" data-gbtab="dch-fu">Warum?</button></p>';
+  else{var q=F.v/x.p,d=fvVerd(q);h+='<p class="fvn">'+px(F.v)+" <small>"+cu+'</small></p><p class="fvs"><span class="'+cls(q-1)+'">'+sgp((q-1)*100,0)+"</span> zum Kurs"+(fvE(x,F.v)?", "+fvE(x,F.v):"")+'</p><p class="fvm">Kurs '+d[0]+"."+(F.b!=null&&F.u!=null?" Bandbreite "+px(F.b)+" bis "+px(F.u)+".":"")+(F.w?" Ungewöhnlich weit vom Kurs, mit Vorsicht lesen.":"")+' <button class="link" data-gbtab="dch-fu">Herleitung</button></p>'}
+  return h+"</div></div>"}catch(e){return""}}
+var FVM={dcf:["Barwert der Free Cashflows (DCF)"],pe:["Gewinn-Ansatz (faires KGV)"],evebit:["EBIT-Vergleich (EV/EBIT)"],fy:["Free-Cashflow-Rendite"],pbj:["Angemessenes Kurs-Buchwert-Verhältnis"],pbp:["Kurs-Buchwert im Branchenvergleich"]};
+var FVO=["dcf","pe","evebit","fy","pbj","pbp"];
+function fvGrp(g){return g==="alle"?"Schnitt aller Aktien":g&&g.indexOf("F:")===0?({bank:"Schnitt der Banken",insurer:"Schnitt der Versicherer",other:"Schnitt der Finanzdienstleister"}[g.slice(2)]||"Schnitt der Finanzwerte"):"Branche "+sek(g)}
+function fvGf(a){return a.gf&&Math.abs(a.gf-1)>=0.03?", wegen "+(a.gf>1?"höheren":"niedrigeren")+" Wachstums ×"+fmt(a.gf,2):""}
+function fvWhy(m,a,F){a=a||{};var k=F.k||{};
+  if(m==="dcf")return"Start "+fmt(a.fcf,a.fcf<10?2:1)+" Mrd. "+esc(F.fc)+" Free Cashflow ("+pct(a.m*100,1)+" vom Umsatz, Mittel aus Free-Cashflow-Marge "+pct(a.mr*100,1)+" und Nettomarge "+pct(a.nm*100,1)+"), Wachstum "+pct(a.g*100,1)+" p. a. für fünf Jahre, dann sinkend auf "+pct(a.gt*100,1)+", abgezinst mit "+pct(a.r*100,1);
+  if(m==="pe")return"faires KGV "+fmt(a.fpe,1)+" aus eigenem Schnitt "+fmt(a.hpe,1)+" und "+fvGrp(a.grp)+" "+fmt(a.med,1)+fvGf(a)+"; heute "+fmt(k.pe,1)+(k.pk?", Spitzengewinn herausgerechnet":"");
+  if(m==="evebit")return"EV/EBIT "+fmt(a.mult,1)+" ("+fvGrp(a.grp)+" "+fmt(a.med,1)+fvGf(a)+"); heute "+fmt(k.evebit,1);
+  if(m==="fy")return"Free-Cashflow-Rendite "+pct(a.y*100,1)+" ("+fvGrp(a.grp)+" "+pct(a.med*100,1)+fvGf(a)+"); heute "+pct((k.fy||0)*100,1);
+  if(m==="pbj")return"(Eigenkapitalrendite "+pct(a.roe*100,1)+" − Wachstum "+pct(a.g*100,1)+") ÷ (Zinssatz "+pct(a.r*100,1)+" − Wachstum) = KBV "+fmt(a.pb,2)+"; heute "+fmt(k.pb,2);
+  if(m==="pbp")return"KBV "+fmt(a.pb,2)+" ("+fvGrp(a.grp)+" "+fmt(a.med,2)+" bei "+pct(a.roe_med*100,1)+" Eigenkapitalrendite, angepasst an die eigene)";return""}
+function fvSvg(x,F){var an=x.an||{},tg=an.tgt!=null?an.tgt:F.an&&F.an.m,V=[x.p,F.v,F.b,F.u,tg].filter(function(v){return v!=null&&isFinite(v)&&v>0});
+  var lo=Math.min.apply(null,V)*0.9,hi=Math.max.apply(null,V)*1.08,W=480,L=8,R=8,X=function(v){return(L+(W-L-R)*(v-lo)/(hi-lo)).toFixed(1)},g="",ay=58;
+  if(F.b!=null&&F.u!=null)g+='<rect class="bd" x="'+X(F.b)+'" y="'+(ay-14)+'" width="'+(X(F.u)-X(F.b)).toFixed(1)+'" height="14"/><text x="'+X(F.b)+'" y="'+(ay+26)+'" text-anchor="middle">schwach '+px(F.b)+'</text><text x="'+X(F.u)+'" y="'+(ay+26)+'" text-anchor="middle">stark '+px(F.u)+"</text>";
+  g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+ay+'" y2="'+ay+'"/>';
+  g+='<line class="fvx" x1="'+X(F.v)+'" x2="'+X(F.v)+'" y1="'+(ay-22)+'" y2="'+(ay+6)+'"/><text class="lb" x="'+X(F.v)+'" y="'+(ay+40)+'" text-anchor="middle">fairer Wert '+px(F.v)+"</text>";
+  var pX=+X(x.p),pa=pX>W-60?"end":pX<60?"start":"middle";
+  g+='<line class="pxl" x1="'+pX+'" x2="'+pX+'" y1="14" y2="'+(ay+6)+'"/><text class="lb" x="'+pX+'" y="10" text-anchor="'+pa+'">Kurs '+px(x.p)+"</text>";
+  if(tg!=null){var tX=+X(tg),ta=tX>W-70?"end":tX<70?"start":"middle";g+='<circle class="an" cx="'+tX+'" cy="'+ay+'" r="4.5"/><text x="'+tX+'" y="'+(ay-26)+'" text-anchor="'+ta+'">Analysten '+px(tg)+"</text>"}
+  return'<svg class="fvsvg" viewBox="0 0 '+W+' 104" role="img" aria-label="Kurs '+px(x.p)+', fairer Wert '+px(F.v)+'">'+g+"</svg>"}
+function fvBlock(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x);if(!F)return"";var k=F.k||{},cu=esc(x.cur),h='<div class="fv"><p class="gbk">Fairer Wert</p>';
+  if(F.v==null){h+='<p class="fzv"><i class="fzd mid"></i>Kein fairer Wert berechenbar</p><p class="fzt">'+esc(F.why||"")+". Ein Wert aus nur einem Verfahren wäre zu unsicher. Gründe je Verfahren:</p>"}
+  else{var q=F.v/x.p,d=fvVerd(q);
+    h+='<p class="fzv"><i class="fzd '+d[1]+'"></i>Fairer Wert '+px(F.v)+" "+cu+", der Kurs liegt "+d[0]+"</p>";
+    var t="Aus "+Object.keys(F.m).filter(function(m){return F.m[m][1]}).length+" Bewertungsverfahren ergibt sich im Median ein fairer Wert von "+px(F.v)+" "+cu+(fvE(x,F.v)?" ("+fvE(x,F.v)+")":"")+", "+sgp((q-1)*100,0)+" zum heutigen Kurs.";
+    if(F.b!=null&&F.u!=null)t+=" Mit vorsichtigeren Annahmen wären es "+px(F.b)+", mit zuversichtlicheren "+px(F.u)+".";
+    if(F.sp>=2)t+=" Die Verfahren liegen weit auseinander (größter Wert "+fmt(F.sp,1)+"-mal so hoch wie der kleinste), der Wert ist deshalb unsicher.";
+    h+='<p class="fzt">'+esc(t)+"</p>"+fvSvg(x,F);
+    if(F.w)h+='<p class="fvn2">Der Wert liegt ungewöhnlich weit vom Kurs. Typische Gründe: Holding mit Beteiligungen, Rohstoff- oder Chipzyklus, Sondereffekte im Abschluss oder eine Wachstumsfirma, deren Wert vor allem in fernen Jahren liegt. Mit Vorsicht lesen.</p>'}
+  h+='<table class="fvt"><thead><tr><th>Verfahren</th><th class="r">Wert</th><th class="r">zum Kurs</th></tr></thead><tbody>';
+  FVO.forEach(function(m){var e=F.m[m],a=F.a&&F.a[m],xr=F.x&&F.x[m];if(!e&&!xr)return;
+    if(e)h+="<tr"+(e[1]?"":' class="x"')+"><td><b>"+FVM[m][0]+"</b>"+(e[1]?"":e[2]?" · zählt nicht, Ausreißer":" · zählt nicht")+'<br><span class="muted">'+esc(fvWhy(m,a,F))+'</span></td><td class="r">'+px(e[0])+'</td><td class="r '+cls(e[0]/x.p-1)+'">'+sgp((e[0]/x.p-1)*100,0)+"</td></tr>";
+    else h+='<tr class="x"><td><b>'+FVM[m][0]+'</b> · entfällt<br><span class="muted">'+esc(xr)+'</span></td><td class="r">–</td><td class="r">–</td></tr>'});
+  h+="</tbody></table>";
+  var mk=[];if(k.pe!=null)mk.push(["KGV (letzte zwölf Monate)",fmt(k.pe,1)]);if(k.evebit!=null)mk.push(["Unternehmenswert ÷ operativer Gewinn (EV/EBIT)",fmt(k.evebit,1)]);if(k.evf!=null&&k.evf>0)mk.push(["Unternehmenswert ÷ Free Cashflow",fmt(k.evf,1)]);if(k.fy!=null)mk.push(["Free-Cashflow-Rendite",pct(k.fy*100,1)]);if(k.pb)mk.push(["Kurs-Buchwert-Verhältnis",fmt(k.pb,2)]);if(k.roe!=null&&F.fin)mk.push(["Eigenkapitalrendite (Schnitt der Abschlüsse)",pct(k.roe*100,1)]);
+  if(mk.length||(k.gi!=null&&k.gi!==false)){h+='<h3 class="fvh3">Was der Markt heute einpreist</h3>';
+    if(k.gi!=null&&k.gi!==false&&!F.fin){var dg=k.gi-k.g;h+='<p class="fzt">'+esc("Im heutigen Kurs steckt ein Wachstum des Free Cashflows von "+pct(k.gi*100,1)+" pro Jahr über fünf Jahre (umgekehrter DCF, gleicher Zinssatz). Angesetzt ist "+pct(k.g*100,1)+". "+(dg>0.03?"Der Kurs setzt also mehr voraus, als die Schätzungen hergeben: Die Firma muss die Erwartungen übertreffen.":dg<-0.03?"Der Kurs setzt also weniger voraus, als die Schätzungen hergeben: Die Erwartungen im Kurs sind niedrig.":"Kurs und Schätzungen passen ungefähr zusammen."))+"</p>"}
+    else if(!F.fin)h+='<p class="fzt muted">Ein im Kurs enthaltenes Wachstum lässt sich hier nicht sinnvoll zurückrechnen (zu wenig Free Cashflow oder außerhalb von −30 bis +80 % pro Jahr).</p>';
+    if(mk.length)h+='<div class="kv">'+mk.map(function(r){return"<span>"+r[0]+'</span><span class="num">'+r[1]+"</span>"}).join("")+"</div>"}
+  if(F.v!=null){var A=F.a||{},L=[];
+    if(F.fin){if(A.pbj)L.push("Die Eigenkapitalrendite hält sich bei etwa "+pct(A.pbj.roe*100,1)+".");}
+    else{if(A.dcf)L.push("Der Umsatz wächst fünf Jahre lang um etwa "+pct(A.dcf.g*100,1)+" im Jahr"+(A.dcf.gs==="hist"?" (wie in den letzten Abschlüssen)":" (Schätzung der Analysten, begrenzt wie im Regelwerk)")+".");
+      if(A.dcf)L.push("Vom Umsatz bleiben dauerhaft etwa "+pct(A.dcf.m*100,1)+" als Free Cashflow übrig.");}
+    if(A.pe||A.evebit)L.push("Die Börse bewertet die Firma wie vergleichbare Unternehmen"+(A.pe?": KGV um "+fmt(A.pe.fpe,0):"")+(A.evebit?(A.pe?", ":": ")+"EV/EBIT um "+fmt(A.evebit.mult,0):"")+".");
+    L.push("Zinsen und Risiko bleiben im üblichen Rahmen: gerechnet mit "+pct(k.r*100,1)+" Kapitalkosten (sicherer Zins "+pct((S.fv.rf||0)*100,1)+" plus Risikoaufschlag bei Beta "+fmt(k.beta,2)+").");
+    if(k.pk)L.push("Die heutigen Gewinne liegen "+fmt(k.pk,1)+"-mal über dem Schnitt der letzten Jahre. Gerechnet wird mit dem Schnitt, weil Spitzengewinne selten bleiben.");
+    if(k.ndx)L.push("Die Bilanz enthält Kundengelder oder eine Finanzsparte. Nettoschulden sind deshalb nicht aussagekräftig; Verfahren, die sie abziehen, entfallen.");
+    h+='<h3 class="fvh3">Was eintreten muss, damit der faire Wert stimmt</h3><ul class="fvul">'+L.map(function(t){return"<li>"+esc(t)+"</li>"}).join("")+"</ul>"}
+  h+='<p class="abn">So wird gerechnet: Median aus mindestens zwei Verfahren in der Bilanzwährung, umgerechnet über den Börsenwert. Ein Verfahren, das mehr als 2,5-fach vom Median abweicht, zählt nicht. Branchenwerte stammen aus den rund 500 Aktien des Screeners. Schwach und stark: Wachstum 40 % niedriger bzw. höher, Zins 1 Punkt höher bzw. niedriger, Bewertungsfaktoren 20 % niedriger bzw. höher. Das Kursziel der Analysten fließt nicht ein. Nur Anzeige, zählt nicht im Score und ist keine Kauf- oder Verkaufsempfehlung. Stand '+dat(F.d)+".</p>";
+  return h+"</div>"}catch(e){return""}}
+/* Finanzen in Bildern (30.11.2026): Jahres- und Quartalszahlen aus fv.json (h), nur Anzeige */
+function fiYr(d){return d?d.slice(0,4):""}
+function fiQ(d){return d?d.slice(5,7)+"/"+d.slice(2,4):""}
+function fiChart(lab,B,o){o=o||{};var W=480,H=200,L=46,R=6,T=14,Bt=26,n=lab.length,all=[0],pc=!!o.pct;
+  B.forEach(function(b){b[2].forEach(function(v){if(v!=null&&isFinite(v))all.push(v)})});
+  var mx=Math.max.apply(null,all),mn=Math.min.apply(null,all);if(mx===mn)mx=mn+1;var pad=(mx-mn)*0.08;mx+=pad;if(mn<0)mn-=pad;
+  var Y=function(v){return T+(H-T-Bt)*(mx-v)/(mx-mn)},slot=(W-L-R)/n,g="",st=(mx-mn)/4,p10=Math.pow(10,Math.floor(Math.log10(st))),step=[1,2,2.5,5,10].map(function(k){return k*p10}).filter(function(k){return k>=st})[0]||st;
+  for(var t=Math.ceil(mn/step)*step;t<=mx+1e-9;t+=step){var yy=Y(t).toFixed(1);g+='<line class="'+(Math.abs(t)<1e-9?"z":"gl")+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-5)+'" y="'+(+yy+4)+'" text-anchor="end">'+(pc?fmt(t*100,0)+" %":fiN(t))+"</text>"}
+  var bars=B.filter(function(b){return b[3]!=="line"}),nb=bars.length||1,bw=slot*0.72/nb;
+  bars.forEach(function(b,j){b[2].forEach(function(v,i){if(v==null||!isFinite(v))return;var x=L+i*slot+slot*0.14+j*bw,y0=Y(0),y1=Y(v),es=o.est!=null&&i>=o.est;
+    g+='<rect class="'+b[1]+(v<0?" neg":"")+(es?" es":"")+'" x="'+x.toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+Math.max(1,Math.abs(y1-y0)).toFixed(1)+'"/>';
+    if(o.lab&&j===0&&o.lab[i]!=null)g+='<text class="vl" x="'+(x+bw/2).toFixed(1)+'" y="'+(Math.min(y0,y1)-4).toFixed(1)+'" text-anchor="middle">'+o.lab[i]+"</text>"})});
+  B.filter(function(b){return b[3]==="line"}).forEach(function(b){var pts=[];b[2].forEach(function(v,i){if(v!=null&&isFinite(v)){var x=(L+i*slot+slot/2).toFixed(1),y=Y(v).toFixed(1);pts.push(x+","+y);g+='<circle class="'+b[1]+'" cx="'+x+'" cy="'+y+'" r="3"/>'}});if(pts.length>1)g+='<polyline class="'+b[1]+'" points="'+pts.join(" ")+'"/>'});
+  lab.forEach(function(l,i){g+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(l)+"</text>"});
+  var leg=B.map(function(b){return'<span><i class="'+b[1]+(b[3]==="line"?" ln":"")+'"></i>'+esc(b[0])+"</span>"}).join("")+(o.est!=null?'<span><i class="ua es"></i>Schätzung</span>':"");
+  return'<svg class="fisvg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.aria||"")+'">'+g+'</svg><p class="filg">'+leg+"</p>"}
+function fiN(v){var a=Math.abs(v);return a<1e-9?"0":fmt(v,a>=100?0:a>=10?0:a>=1?1:2)}
+function fiU(v,cu){return v==null?"–":(Math.abs(v)>=1?fmt(v,Math.abs(v)>=100?0:1)+" Mrd. ":fmt(v*1000,0)+" Mio. ")+esc(cu)}
+function fiCagr(a,b,n){return a>0&&b>0&&n>0?Math.pow(b/a,1/n)-1:null}
+function fiBlock(x){try{var F=fvOf(x),h=F&&F.h;if(!h||!h.rev||h.rev.length<2)return"";var cu=F.fc||"",n=h.rev.length,ys=h.d.map(fiYr),out='<div class="fv fi"><p class="gbk">Finanzen in Bildern</p>';
+  var sc=Math.max.apply(null,h.rev.map(function(v){return Math.abs(v||0)}))<1?1000:1,un=sc===1000?"Mio. ":"Mrd. ",mul=function(a){return(a||[]).map(function(v){return v==null?null:v*sc})};
+  // 1 Umsatz und operativer Gewinn
+  var est=h.est||[],lab=ys.concat(est.map(function(_,i){return(+ys[n-1]+i+1)+"e"})),rv=mul(h.rev).concat(mul(est)),eb=mul(h.ebit);
+  var cg=fiCagr(h.rev[0],h.rev[n-1],n-1),cge=fiCagr(h.ebit[0],h.ebit[n-1],n-1),m0=h.ebit[0]!=null&&h.rev[0]?h.ebit[0]/h.rev[0]:null,m1=h.ebit[n-1]!=null&&h.rev[n-1]?h.ebit[n-1]/h.rev[n-1]:null,t1=[];
+  t1.push("Der Umsatz ging von "+fiU(h.rev[0],cu)+" ("+ys[0]+") auf "+fiU(h.rev[n-1],cu)+" ("+ys[n-1]+")"+(cg!=null?", im Schnitt "+sgp(cg*100,1)+" pro Jahr":"")+".");
+  if(m0!=null&&m1!=null)t1.push(m1>m0+0.02?"Der operative Gewinn wuchs schneller als der Umsatz: Vom Umsatz bleibt mehr als Gewinn übrig ("+pct(m0*100,0)+" → "+pct(m1*100,0)+" operative Marge).":m1<m0-0.02?"Der operative Gewinn hielt nicht mit: Die operative Marge sank von "+pct(m0*100,0)+" auf "+pct(m1*100,0)+".":"Der operative Gewinn wuchs etwa im Gleichschritt, die operative Marge blieb bei rund "+pct(m1*100,0)+".");
+  if(est.length)t1.push("Die Analysten erwarten "+(est.length>1?"für die nächsten zwei Geschäftsjahre ":"für das laufende Geschäftsjahr ")+est.map(function(v){return fiU(v,cu)}).join(" und ")+" Umsatz.");
+  out+='<h3 class="fvh3">Umsatz und operativer Gewinn</h3>'+fiChart(lab,[["Umsatz","ua",rv],["operativer Gewinn (EBIT)","ub",eb]],{est:est.length?n:null,aria:"Umsatz und operativer Gewinn je Geschäftsjahr"})+'<p class="fit"><b>Einordnung:</b> '+esc(t1.join(" "))+"</p>";
+  // 2 Free Cashflow
+  if(h.fcf&&h.fcf.filter(function(v){return v!=null}).length>=2){var fm=h.fcf.map(function(v,i){return v!=null&&h.rev[i]?v/h.rev[i]:null}),pos=h.fcf.filter(function(v){return v!=null&&v>0}).length,cnt=h.fcf.filter(function(v){return v!=null}).length,fl=fm[n-1],fmed=fm.filter(function(v){return v!=null}).slice().sort(function(a,b){return a-b}),md=fmed[Math.floor(fmed.length/2)],t2=[];
+    t2.push("Free Cashflow ist das Geld, das nach allen Investitionen übrig bleibt. Er war in "+pos+" von "+cnt+" Jahren positiv"+(h.fcf[n-1]!=null?", zuletzt "+fiU(h.fcf[n-1],cu)+(fl!=null?" oder "+pct(fl*100,0)+" vom Umsatz":""):"")+".");
+    if(fl!=null&&md!=null&&fl<md-0.05)t2.push("Das ist deutlich weniger als in den Jahren davor. Meist steckt dahinter ein Investitionsschub oder eine Einmalzahlung; der faire Wert rechnet deshalb mit einem Mittelwert.");else if(fl!=null&&md!=null&&fl>md+0.05)t2.push("Das ist deutlich mehr als in den Jahren davor.");
+    out+='<h3 class="fvh3">Free Cashflow</h3>'+fiChart(ys,[["Free Cashflow","ua",mul(h.fcf)]],{lab:fm.map(function(v){return v==null?null:fmt(v*100,0)+" %"}),aria:"Free Cashflow je Geschäftsjahr"})+'<p class="fit"><b>Einordnung:</b> '+esc(t2.join(" "))+"</p>"}
+  // 3 Margen und Kapitalrendite
+  var om=h.rev.map(function(v,i){return h.ebit[i]!=null&&v?h.ebit[i]/v:null}),nm=h.rev.map(function(v,i){return h.ni[i]!=null&&v?h.ni[i]/v:null}),ro=h.roic||[];
+  if(om.filter(function(v){return v!=null}).length>=2&&!x.fin){var rl=ro[n-1],t3=[];
+    t3.push("Die operative Marge zeigt, wie viel vom Umsatz als operativer Gewinn bleibt, die Kapitalrendite, wie viel Gewinn das eingesetzte Kapital abwirft.");
+    if(rl!=null)t3.push("Zuletzt "+pct(rl*100,0)+" Kapitalrendite: "+(rl>=0.2?"sehr hoch, ein Zeichen für einen starken Wettbewerbsvorteil.":rl>=0.12?"gut, die Firma verdient mehr als ihre Kapitalkosten.":rl>=0.07?"mittel, etwa auf Höhe der üblichen Kapitalkosten.":"niedrig, das Kapital wirft wenig ab."));
+    out+='<h3 class="fvh3">Margen und Kapitalrendite</h3>'+fiChart(ys,[["operative Marge","la",om,"line"],["Nettomarge","lb",nm,"line"],["Kapitalrendite (ROIC)","lc",ro,"line"]],{pct:1,aria:"Margen und Kapitalrendite je Geschäftsjahr"})+'<p class="fit"><b>Einordnung:</b> '+esc(t3.join(" "))+"</p>"}
+  // 4 Quartale
+  var Q=h.q;if(Q&&Q.rev&&Q.rev.length>=3){var qn=Q.rev.length,a=Q.rev[qn-2],b=Q.rev[qn-1],t4=[];
+    if(a&&b)t4.push("Im letzten Quartal ("+fiQ(Q.d[qn-1])+") "+fiU(b,cu)+" Umsatz, "+sgp((b/a-1)*100,1)+" zum Vorquartal.");
+    if(qn>=5&&Q.rev[qn-5]&&b)t4.push("Zum Vorjahresquartal "+sgp((b/Q.rev[qn-5]-1)*100,1)+".");
+    out+='<h3 class="fvh3">Die letzten Quartale</h3>'+fiChart(Q.d.map(fiQ),[["Umsatz","ua",mul(Q.rev)],["operativer Gewinn","ub",mul(Q.ebit)]],{aria:"Umsatz und operativer Gewinn je Quartal"})+'<p class="fit"><b>Einordnung:</b> '+esc(t4.join(" "))+"</p>"}
+  out+='<p class="abn">Werte in '+un+esc(cu)+" (Berichtswährung), Geschäftsjahre nach dem Jahr ihres Endes ("+(h.d[n-1]?"zuletzt "+dat(h.d[n-1]):"")+"). Quelle: Jahres- und Quartalsabschlüsse laut Yahoo Finance; Kapitalrendite wie im Regelwerk (EBIT × 0,75 ÷ Eigenkapital und Schulden).</p>";
+  return out+"</div>"}catch(e){return""}}
 function abBlock(x){try{if(!S.prog&&!S.progState)loadProg();var K=kfull(x),kx=K.kx||{},an=kx.an,cu=esc(x.cur),o=abLv(x),P=S.prog&&S.prog[x.s];if(!o.sup&&!o.res&&!an)return"";
   var mk=S.d&&S.d.mx&&S.d.mx.light,weakMk=mk&&(mk.c==="red"||mk.c==="orange")||(kx.mx&&(kx.mx.c==="red"||kx.mx.c==="orange")),A=an&&an.all&&an.all.n>=8?an.all:null,Wk=weakMk&&an&&an.weak&&an.weak.n>=5?an.weak:null;
   var E=abEdge(P),h60=A&&A["60"]?A["60"][1]:null,lean=E?(E.d>=8?1:E.d<=-8?-1:0):(h60==null?0:h60>=60?1:h60<=40?-1:0);
@@ -2125,7 +2282,7 @@ function renderDetail(){
   (function(){var raw=WK.map(function(k){return[k,w[k]/ws*100]}),sum=0;raw.forEach(function(e){WP[e[0]]=Math.floor(e[1]);sum+=WP[e[0]]});raw.sort(function(a,b){return(b[1]-Math.floor(b[1]))-(a[1]-Math.floor(a[1]))});for(var i=0;i<100-sum&&i<raw.length;i++)WP[raw[i][0]]++})();
   function wp(k){return(WP[k]==null?fmt(w[k]/ws*100,0):WP[k])+" %"}
   var chart=S.chartsState===2?chartSvg(S.charts[x.s],x):S.chartsState===3?'<p class="muted">Der Kursverlauf konnte nicht geladen werden.</p>':'<p class="muted">Kursverlauf wird geladen …</p>';
-  var h='<div class="dwrap"><div class="dhead"><div><h2>'+esc(x.n)+' <button class="star'+(S.watch[x.s]?" on":"")+'" data-star="'+esc(x.s)+'" aria-label="Watchlist" aria-pressed="'+(S.watch[x.s]?"true":"false")+'">★</button></h2><p class="muted">'+esc(x.s)+", "+esc(land(x.c))+", "+esc(sek(x.sec))+(x.ind?", "+esc(x.ind):"")+'</p><p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"><span class="pill '+(SUC[x.su]||"neutral")+'">'+x.su+'</span><span class="pill neutral">'+x.cat+'</span><span class="pill neutral">'+x.strat+"</span>"+(x.fin?'<span class="pill neutral">'+FINL[x.fin]+"</span>":"")+'</p></div>'+dhScore(x,b)+"</div>";
+  var h='<div class="dwrap"><div class="dhead"><div><h2>'+esc(x.n)+' <button class="star'+(S.watch[x.s]?" on":"")+'" data-star="'+esc(x.s)+'" aria-label="Watchlist" aria-pressed="'+(S.watch[x.s]?"true":"false")+'">★</button></h2><p class="muted">'+esc(x.s)+", "+esc(land(x.c))+", "+esc(sek(x.sec))+(x.ind?", "+esc(x.ind):"")+'</p><p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"><span class="pill '+(SUC[x.su]||"neutral")+'">'+x.su+'</span><span class="pill neutral">'+x.cat+'</span><span class="pill neutral">'+x.strat+"</span>"+(x.fin?'<span class="pill neutral">'+FINL[x.fin]+"</span>":"")+'</p></div>'+dhScore(x,b)+fvHead(x)+"</div>";
   var C={ov:"",pro:"",fu:"",an:"",dq:"",kv:"",ca:"",ph:"",ck:"",k:"",i:"",nw:""};
   function sb(v){if(v==null)return"";v=Math.max(0,Math.min(100,v));return'<i class="sbar"><i class="'+(v>=75?"g":v>=50?"m":"b")+'" style="width:'+v.toFixed(0)+'%"></i></i>'}
   var ABX=abBlock(x);C.ov+=gesamtBild(x,!!ABX)+ABX;var OVT=ampel(x);
@@ -2186,7 +2343,7 @@ function renderDetail(){
   C.dq+='<details class="fold"'+((x.qn||[]).length?" open":"")+'><summary>Daten · Qualität '+x.q+'</summary><div class="kv"><span>Risikoklasse (1 defensiv, 5 offensiv)</span><span>'+dots(x.risk,5)+' <span class="num">'+x.risk+'</span></span><span>Kursschwankung pro Jahr</span><span class="num">'+pct(x.vo,0)+'</span><span>Börsenwert</span><span class="num">'+(x.mc==null?"–":fmt(x.mc,1)+" Mrd. $")+'</span><span>Fundamentaldaten vom</span><span class="num">'+dat(x.fd)+"</span></div>"+((x.qn||[]).length?'<ul class="notes" style="margin-top:6px">'+x.qn.map(function(n){return"<li>"+esc(n)+"</li>"}).join("")+"</ul>":"")+"</details>";
   /* Steckbrief in sechs Abschnitten (23.11.2026, nur Anordnung; Inhalte unverändert) */
   var CH=[["dch-ov","Überblick","Das Gesamtbild in sechs Fragen, darunter die Einzelheiten",C.ov,"Überblick"],
-    ["dch-fu","Unternehmen und Bewertung","Kennzahlen, Fundamental, Burggraben, Bewertung, Analysten, Branche",dFold("pro","Profi-Kennzahlen","Stärke-Rang, Kaufdruck, Risiko und weitere Kennzahlen",C.pro)+C.fu+dFold("an","Analysten und Branche","Konsens, Kursziele, Auf- und Abstufungen, Vergleich mit der Branche",C.an)+C.dq,"Bewertung"],
+    ["dch-fu","Unternehmen und Bewertung","Kennzahlen, Fundamental, Burggraben, Bewertung, Analysten, Branche",fvBlock(x)+fiBlock(x)+dFold("pro","Profi-Kennzahlen","Stärke-Rang, Kaufdruck, Risiko und weitere Kennzahlen",C.pro)+C.fu+dFold("an","Analysten und Branche","Konsens, Kursziele, Auf- und Abstufungen, Vergleich mit der Branche",C.an)+C.dq,"Bewertung"],
     ["dch-ch","Chart langfristig","Kursverlauf, Trend, Unterstützungen und Prüfungen",C.kv+C.ca+C.ph+C.ck,"Chart"],
     ["dch-kf","Kurzfristige Analyse","Die letzten Wochen, ohne Einfluss auf den Gesamtscore",C.k,"Kurzfristig"],
     ["dch-in","Insider, Großinvestoren und Termine","Käufe und Verkäufe, Fondsbestände, Quartalszahlen",C.i,"Insider"],
