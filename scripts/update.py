@@ -979,6 +979,11 @@ def main():
         vorboerse.run()
     except Exception as e:  # noqa: BLE001
         print("Schnelle Kurse übersprungen:", type(e).__name__, e, flush=True)
+    try:                                           # Regel-Depot (Musterdepot Variante A), einmal je UTC-Tag, nur Anzeige
+        import musterdepot
+        print("Regel-Depot:", musterdepot.run(), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Regel-Depot übersprungen:", type(e).__name__, e, flush=True)
 
 
 if __name__ == "__main__":

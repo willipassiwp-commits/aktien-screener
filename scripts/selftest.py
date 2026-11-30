@@ -726,6 +726,47 @@ def main():
     except Exception as e:  # noqa: BLE001
         ok &= check("Segmente", False, repr(e))
 
+    try:                                           # Musterdepot (Variante A, nur Anzeige)
+        import musterdepot as MD_
+        xz = {"s": "AAA", "n": "Alpha", "p": 94.0, "pxe": 94.0, "cur": "EUR", "ql": 70, "tot": 72, "s200": 70.0,
+              "zs": [[90.0, 95.0, ["Tief"], 0], [80.0, 84.0, ["Volumen-Cluster"], -11]], "zr": [[120.0, 125.0, ["Hoch"], 28]]}
+        Fz = {"v": 120.0, "b": 60.0}
+        z = MD_.zones(xz, Fz)
+        ok &= check("Musterdepot: Kaufzone 1 = nächste Unterstützung unter dem fairen Wert", z["z1"] == (90.0, 95.0, "s"), z)
+        ok &= check("Musterdepot: Kaufzone 2 = höchste tiefere Marke (Volumen-Cluster vor 200-Tage-Linie und Szenario)",
+                    z["z2"] == (80.0, 84.0, "s"), z)
+        ok &= check("Musterdepot: Verkaufszone = nächster Widerstand über dem fairen Wert", z["zv"] == (120.0, 125.0, "r"), z)
+        z2 = MD_.zones(dict(xz, zs=[[125.0, 128.0, ["Tief"], 0]]), dict(Fz, v=110.0))
+        ok &= check("Musterdepot: keine Kaufzone 1, wenn die Unterstützung über dem fairen Wert liegt; Verkaufszone nur über dem fairen Wert",
+                    z2["z1"] is None and z2["zv"] == (120.0, 125.0, "r"), z2)
+        ok &= check("Musterdepot: Warnflag am fairen Wert → keine Zonen", MD_.zones(xz, dict(Fz, w=1))["z1"] is None)
+        st, tx = MD_.step(None, [xz], {"AAA": Fz}, 100.0, "2026-12-01")
+        ok &= check("Musterdepot: Kauf in Kaufzone 1 mit Depotwert ÷ 15 (666,67 €), Stopp 8 % unter Zone 2",
+                    len(tx) == 1 and tx[0]["a"] == "K" and abs(tx[0]["w"] - 666.67) < 0.01
+                    and abs(st["pos"]["AAA"]["stop"] - 73.6) < 1e-6 and abs(st["cash"] - 9333.33) < 0.01, tx)
+        st, tx = MD_.step(st, [dict(xz, p=121.0, pxe=121.0)], {"AAA": Fz}, 101.0, "2026-12-02")
+        ok &= check("Musterdepot: Verkauf in der Verkaufszone, Ergebnis +28,7 %",
+                    len(tx) == 1 and tx[0]["a"] == "V" and tx[0]["g"] == 28.7 and not st["pos"], tx)
+        st, tx = MD_.step(st, [xz], {"AAA": Fz}, 101.0, "2026-12-03")
+        ok &= check("Musterdepot: 30 Tage Sperre nach Verkauf", not tx and not st["pos"], tx)
+        st, tx = MD_.step(None, [xz], {"AAA": Fz}, 100.0, "2026-12-01")
+        st, tx = MD_.step(st, [dict(xz, p=73.0, pxe=73.0)], {"AAA": Fz}, 100.0, "2026-12-02")
+        ok &= check("Musterdepot: Stopp-Verkauf unter 73,6", len(tx) == 1 and "Stopp" in tx[0]["why"], tx)
+        st, tx = MD_.step(None, [xz], {"AAA": Fz}, 100.0, "2026-12-01")
+        st, tx = MD_.step(st, [dict(xz, ql=45)], {"AAA": Fz}, 100.0, "2026-12-02")
+        ok &= check("Musterdepot: Verkauf bei Qualität unter 48", len(tx) == 1 and "Qualität" in tx[0]["why"], tx)
+        st, tx = MD_.step(None, [dict(xz, ql=60)], {"AAA": Fz}, 100.0, "2026-12-01")
+        ok &= check("Musterdepot: kein Kauf bei Qualität unter 62", not tx, tx)
+        st, tx = MD_.step(None, [xz], {"AAA": dict(Fz, v=105.0)}, 100.0, "2026-12-01")
+        ok &= check("Musterdepot: kein Kauf, wenn der faire Wert weniger als 15 % über dem Kurs liegt", not tx, tx)
+        o = MD_.output(st, [xz])
+        json_ok = __import__("json").dumps(o)
+        ok &= check("Musterdepot: Ausgabe als JSON, Verlauf gegen MSCI World", o["days"][0][2] == 10000.0 and json_ok, o["days"])
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        ok &= check("Musterdepot", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])
