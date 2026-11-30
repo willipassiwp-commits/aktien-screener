@@ -35,6 +35,7 @@ OUT_PATH = os.path.join(DOCS, "data.json")
 CHART_PATH = os.path.join(DOCS, "charts.json")
 DAILY_PATH = os.path.join(DOCS, "daily.json")          # Tageskurse der letzten Monate für den Kurzfrist-Chart
 EXT_PATH = os.path.join(DATA, "ext.json")              # Cache der externen Chartanalysen
+FV_PATH = os.path.join(DOCS, "fv.json")                # Fairer Wert je Aktie (mehrere Bewertungsverfahren), nur Anzeige
 PROG_PATH = os.path.join(DOCS, "prog.json")            # Prognose-Bausteine je Aktie (Zonen-Bewährung, Korridor), nur Anzeige
 KURZ_PATH = os.path.join(DOCS, "kurz.json")            # ausführliche Kurzfristanalyse je Aktie (lädt die Seite erst beim Öffnen)
 MARKET_PATH = os.path.join(DATA, "market.json")        # Marktampel, Angst-/Gier-Index (Zustand und letzter Stand)
@@ -943,6 +944,11 @@ def main():
     if daily:
         with open(DAILY_PATH, "w") as f:
             json.dump(daily, f, separators=(",", ":"), default=plain)
+    try:                                           # Fairer Wert (DCF, KGV, EV/EBIT, FCF-Rendite; Banken eigene Verfahren), nur Anzeige
+        import fairvalue
+        print("Fairer Wert:", "%d von %d Aktien" % fairvalue.run(stocks, cache, rates, MD, FV_PATH), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Fairer Wert übersprungen:", type(e).__name__, e, flush=True)
     try:                                           # Prognosemodell auf alle heutigen Aktien anwenden (nur Anzeige)
         import prognose
         print("Prognosemodell angewendet:", prognose.finalize(prog), "Aktien", flush=True)

@@ -645,6 +645,61 @@ def main():
         ok &= check("Prognosemodell", False, repr(e))
         ok &= check("Prognosemodell", False, repr(e))
 
+    try:                                           # Fairer Wert (nur Anzeige), Rechenbeispiele
+        import fairvalue as FV
+        v = FV.dcf(20.0, 0.025, 0.10)
+        ok &= check("Fairer Wert: DCF mit Dauerwachstum = ewige Rente (20 × 1,025 ÷ 0,075 = 273,3)",
+                    abs(v - 273.333) < 0.01, v)
+        gi = FV.implied_growth(20.0, 0.10, 0.0, FV.dcf(20.0, 0.12, 0.10))
+        ok &= check("Fairer Wert: umgekehrter DCF findet das eingerechnete Wachstum (12 %)", abs(gi - 0.12) < 1e-4, gi)
+        rr, _ = FV.disc_rate(0.04, 1.0)
+        ok &= check("Fairer Wert: Zinssatz = sicherer Zins + Beta × 5 %, begrenzt 7–12 %",
+                    abs(rr - 0.09) < 1e-9 and FV.disc_rate(0.04, 3.0)[0] == 0.12 and FV.disc_rate(0.01, 0.5)[0] == 0.07)
+        fv_, used_, dr_ = FV.combine({"a": 100, "b": 110, "c": 120, "d": 400})
+        ok &= check("Fairer Wert: Ausreißer fällt raus, Median der übrigen", fv_ == 110 and dr_ == ["d"], (fv_, dr_))
+        ok &= check("Fairer Wert: weniger als zwei Verfahren → kein Wert", FV.combine({"a": 100, "b": None})[0] is None)
+        ok &= check("Fairer Wert: zwei Verfahren, die sich um mehr als das 2,5-Fache widersprechen → kein Wert",
+                    FV.combine({"a": 30, "b": 210})[0] is None)
+        rates_ = {"USD": 1.0, "EUR": 1.1}
+        fu = {"finCurrency": "USD", "currency": "USD", "revenue": [100e9, 90e9, 80e9, 70e9], "fcf": [20e9, 18e9, 16e9, 14e9],
+              "netIncome": [20e9, 18e9, 16e9, 14e9], "ebit": [25e9, 22e9, 20e9, 17e9], "equity": [100e9, 90e9, 80e9, 70e9],
+              "revEstYrs": [0.1, 0.1], "y": {"totalRevenue": 100e9, "profitMargins": 0.2, "operatingMargins": 0.25,
+                                             "totalDebt": 10e9, "totalCash": 10e9, "beta": 1.0}}
+        xs = {"s": "A", "p": 50.0, "mc": 400.0, "pe": 20.0, "hpe": 20.0, "es": "t", "fin": "", "sec": "T", "cat": "Average Grower"}
+        I_ = FV.inputs(xs, fu, rates_)
+        ok &= check("Fairer Wert: Free-Cashflow-Marge normalisiert (Mittel aus FCF- und Nettomarge = 20 %)",
+                    abs(I_["fcfm"] - 0.2) < 1e-9 and abs(I_["g"] - 0.1) < 1e-9, (I_["fcfm"], I_["g"]))
+        look_ = lambda kind, I: ({"pe": 20.0, "evebit": 16.0, "fy": 0.05, "g": 0.10}.get(kind), "T", 10)  # noqa: E731
+        o_ = FV.one("A", xs, fu, rates_, look_, 0.04)
+        ok &= check("Fairer Wert: KGV wie Branche und eigener Schnitt → Gewinn-Ansatz = Kurs",
+                    abs(o_["m"]["pe"][0] - 50.0) < 0.01, o_["m"].get("pe"))
+        ok &= check("Fairer Wert: EV/EBIT 16 × 25 Mrd. = 400 Mrd. = Börsenwert → Kurs",
+                    abs(o_["m"]["evebit"][0] - 50.0) < 0.01, o_["m"].get("evebit"))
+        ok &= check("Fairer Wert: Szenarien umschließen den Basiswert", o_.get("b") and o_["b"] < o_["v"] < o_["u"],
+                    (o_.get("b"), o_["v"], o_.get("u")))
+        o_e = FV.one("A", dict(xs, mc=440.0), dict(fu, finCurrency="EUR"), rates_, look_, 0.04)
+        ok &= check("Fairer Wert: Bilanz in Euro, Kurs in Dollar wird umgerechnet (gleiches Ergebnis)",
+                    abs(o_e["m"]["pe"][0] - 50.0) < 0.01 and abs(o_e["m"]["evebit"][0] - 50.0) < 0.01,
+                    (o_e["m"]["pe"], o_e["m"]["evebit"]))
+        o_l = FV.one("A", dict(xs, es="loss", pe=None), dict(fu, fcf=[-1e9, -2e9, 1e9, -1e9],
+                     y=dict(fu["y"], operatingMargins=-0.05, profitMargins=-0.1)), rates_, look_, 0.04)
+        ok &= check("Fairer Wert: Verlustfirma mit negativem Free Cashflow → kein Wert", o_l["v"] is None, o_l.get("why"))
+        xb = dict(xs, fin="bank", pe=10.0, hpe=10.0)
+        fb = dict(fu, netIncome=[12e9, 12e9, 12e9], equity=[100e9, 100e9, 100e9])
+        Ib = FV.inputs(xb, fb, rates_)
+        vb, wb, _ = FV.methods(Ib, lambda kind, I: ({"pe": 10.0, "pb": 1.2, "roe": 0.12}.get(kind), "F:bank", 10), 0.04)
+        ok &= check("Fairer Wert: Bank mit 12 % Eigenkapitalrendite, Zins 9 % → KBV (12−3)/(9−3) = 1,5",
+                    abs(wb["pbj"]["pb"] - 1.5) < 1e-9 and "dcf" not in vb, wb.get("pbj"))
+        xd = dict(xs)
+        fd_ = dict(fu, y=dict(fu["y"], totalCash=400e9))
+        od = FV.one("A", xd, fd_, rates_, look_, 0.04)
+        ok &= check("Fairer Wert: Kundengelder in der Bilanz (Nettokasse > ½ Börsenwert) → kein DCF/EV-Verfahren",
+                    "dcf" not in od["m"] and "evebit" not in od["m"], od["m"])
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        ok &= check("Fairer Wert", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])
