@@ -1159,6 +1159,38 @@ a:hover{text-decoration-color:var(--fg)}
 /* Depot-Ringdiagramme (30.11.2026) */
 .dprw{display:flex;gap:14px;align-items:center}.dprw .dpw{color:var(--mid);font-weight:600}.dprw .sgsvg{width:104px;height:104px;flex:0 0 104px}.dprw .alloc{flex:1;min-width:0}
 @media (max-width:420px){.dprw{flex-direction:column;align-items:flex-start}}
+
+/* Kartenansicht auf dem Handy (30.11.2026): Rangliste und Depot-Tabelle unter 700 px als Karten, nur CSS */
+@media (max-width:700px){
+  #grid{min-width:0!important;width:100%!important}
+  #grid thead{display:none}
+  #grid tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n t" "s sp" "m f";gap:4px 12px;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
+  #grid tbody td{display:none;border:0!important;padding:0!important;position:static!important;width:auto!important;min-width:0!important;max-width:none!important;background:none!important;box-shadow:none!important;white-space:normal}
+  #grid tbody td:nth-child(3){display:block;grid-area:n}
+  #grid tbody td:nth-child(5){display:block;grid-area:t;align-self:start}
+  #grid tbody td:nth-child(6){display:block;grid-area:s}
+  #grid tbody td:nth-child(4){display:block;grid-area:sp;text-align:right}
+  #grid tbody td:nth-child(19){display:block;grid-area:m;text-align:left!important;font-size:12.5px}
+  #grid tbody td:nth-child(19)::before{content:"1 Monat ";color:var(--muted)}
+  #grid tbody td:nth-child(17){display:block;grid-area:f;text-align:right;font-size:12.5px}
+  #grid tbody td:nth-child(17):not(:empty)::before{content:"zum fairen Wert ";color:var(--muted)}
+  #grid tbody tr.sel{box-shadow:inset 3px 0 0 var(--brass)}
+  #dp-rows{display:block}
+  #dp-rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n w" "s t" "sp g" "x x";gap:4px 12px;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
+  #dp-rows td{display:none;border:0!important;padding:0!important;white-space:normal}
+  #dp-rows td:nth-child(1){display:block;grid-area:n}
+  #dp-rows td:nth-child(2){display:block;grid-area:w;text-align:right}
+  #dp-rows td:nth-child(9){display:block;grid-area:s}
+  #dp-rows td:nth-child(8){display:block;grid-area:t;text-align:right}
+  #dp-rows td:nth-child(11){display:block;grid-area:sp}
+  #dp-rows td:nth-child(6){display:block;grid-area:g;text-align:right;font-size:12.5px}
+  #dp-rows td:nth-child(6)::before{content:"seit Kauf ";color:var(--muted)}
+  #dp-rows td:nth-child(14){display:block;grid-area:x;text-align:right}
+  #dp-rows td[colspan]{display:block;grid-column:1/-1}
+  #dp-rows~*,#dp-rows{min-width:0}
+  table:has(> #dp-rows) thead{display:none}
+  table:has(> #dp-rows){min-width:0!important}
+}
 </style>
 </head>
 <body>
