@@ -231,3 +231,14 @@ button,input,select{font:inherit;color:inherit}
   .akcards{grid-template-columns:minmax(0,1fr);gap:10px}
   .tw{max-height:none}
 }
+
+/* Chancen (Paket D5) */
+.ktabs{display:flex;gap:6px;flex-wrap:wrap}
+.ktabs button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer}
+.ktabs button .n{color:var(--muted);margin-left:4px}
+.ktabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ktabs button[aria-pressed="true"] .n{color:var(--paper);opacity:.75}
+.sblogo.sm{width:36px;height:36px;font-size:12px}.sblogo.sm img{inset:6px;width:24px;height:24px}
+.chc .why{font-size:13px;color:var(--ink2)}
+a.cnt{display:block}a.cnt:hover{outline:2px solid var(--brass)}
+@media (max-width:900px){.ktabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.ktabs button{white-space:nowrap}}

@@ -1,4 +1,4 @@
-/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite. Paket D3: Aktien-Liste. Paket D4: Zonen heute.
+/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite. Paket D3: Aktien-Liste. Paket D4: Zonen heute. Paket D5: Chancen.
    Liest nur vorhandene Dateien (data.json mit Marktteil mx, changes.json) und den Browser-Speicher der alten Seite
    (Watchlist, Depot, Farbmodus). Schreibt nur den Farbmodus und (auf Klick) die Watchlist im selben Format wie index.html. index.html bleibt unverändert. */
 (function(){
@@ -58,6 +58,9 @@ function shell(){
     var s=e.target.closest("[data-sort]");if(s){var k=s.dataset.sort;if(AK.sort===k)AK.dir=-AK.dir;else{AK.sort=k;AK.dir=k==="name"||k==="pe"||k==="hpe"||k==="rsi"||k==="d52"||k==="zone"?1:-1}akSave();render();return}
     var u=e.target.closest("[data-unf]");if(u){var f=u.dataset.unf;if(f==="all"||f==="pre")AK.pre="all";if(f==="all"||f==="min")AK.min=0;if(f==="all"||f==="reg")AK.reg="";if(f==="all"||f==="sek")AK.sek="";if(f==="all"||f==="q")AK.q="";akSave();render();return}
     var mo=e.target.closest("[data-more]");if(mo){var y=window.scrollY;if(mo.dataset.more==="c")AK.cshown=(AK.cshown||25)+25;else AK.shown+=100;render();window.scrollTo(0,y);return}
+    var kg=e.target.closest("[data-katgo]");if(kg){CH.kat=kg.dataset.katgo;return}
+    var kt=e.target.closest("[data-kat]");if(kt){CH.kat=kt.dataset.kat;CH.shown=24;render();return}
+    var cm=e.target.closest("[data-chmore]");if(cm){var yy=window.scrollY;CH.shown=(CH.shown||24)+24;render();window.scrollTo(0,yy);return}
     var zp=e.target.closest("[data-akpre]");if(zp){AK.pre=zp.dataset.akpre;AK.min=0;AK.reg="";AK.sek="";AK.q="";AK.sort=zp.dataset.akpre==="fvu"?"fv":"zone";AK.dir=zp.dataset.akpre==="fvu"?-1:1;akSave();return}
     var tr=e.target.closest("tr[data-go]");if(tr&&!e.target.closest("a"))location.hash="#aktie="+encodeURIComponent(tr.dataset.go)});
   search();
@@ -90,6 +93,7 @@ function render(){var m=$("main");try{
   if(!D.all.length){m.innerHTML='<p class="empty">Daten werden geladen …</p>';return}
   if(AREA==="aktie"){m.innerHTML=steckbrief(SYM);return}
   if(AREA==="aktien"){m.innerHTML=aktien();akBind();document.title="Aktien · Screener";return}
+  if(AREA==="chancen"){m.innerHTML=chancenPage();document.title="Chancen · Screener";return}
   m.innerHTML=AREA==="heute"?heute():wip(AREA);
   document.title=(AREAS.filter(function(a){return a[0]===AREA})[0]||["","Screener"])[1]+" · Screener";
 }catch(e){m.innerHTML='<p class="empty">Dieser Bereich konnte nicht angezeigt werden.</p>';if(window.console)console.error(e)}}
@@ -136,7 +140,7 @@ function why(x){var m=/Einordnung: [^.]*\.\s*([^.]*\.)/.exec(x.txt||"");return m
 function chancen(){var K=["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer","Trendstark"],c={};
   D.all.forEach(function(x){if(K.indexOf(x.su)>=0)c[x.su]=(c[x.su]||0)+1});
   var h='<div class="ch"><h2>Chancen heute</h2><span class="sub">Einordnung aller '+D.all.length+' Aktien · keine Empfehlung</span><a class="act" href="#chancen">Zu den Chancen →</a></div><div class="cards4">';
-  ["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer"].forEach(function(k){h+='<div class="cnt"><div class="v n">'+(c[k]||0)+'</div><div style="font-size:13px">'+k+"</div></div>"});
+  ["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer"].forEach(function(k){h+='<a class="cnt" href="#chancen" data-katgo="'+esc(k)+'"><div class="v n">'+(c[k]||0)+'</div><div style="font-size:13px;color:var(--ink)">'+k+"</div></a>"});
   var top=D.all.filter(function(x){return K.indexOf(x.su)>=0}).sort(function(a,b){return b.tot-a.tot}).slice(0,5);
   h+='</div><div class="rows">'+top.map(function(x){return'<a href="'+stockHref(x.s)+'"><b>'+esc(x.n)+'</b><span class="pill '+(SUC[x.su]||"")+'" style="font-size:12px">'+esc(x.su)+'</span><span class="why">'+esc(why(x))+'</span><span class="n" style="text-align:right;font-weight:600">'+num(x.tot)+"</span></a>"}).join("")+"</div>";
   return h}
@@ -407,6 +411,46 @@ function heat(rows){var g={};rows.forEach(function(x){var k=SEK[x.sec]||x.sec||"
 function akBind(){var m=$("main");
   ["akpre","akmin","akreg","aksek","akcols"].forEach(function(id){var e=$(id);if(e)e.addEventListener("change",function(){var k={akpre:"pre",akmin:"min",akreg:"reg",aksek:"sek",akcols:"cols"}[id];AK[k]=k==="min"?+e.value:e.value;AK.shown=100;AK.cshown=25;akSave();render()})});
   var q=$("akq");if(q){q.addEventListener("input",function(){AK.q=q.value;AK.shown=100;AK.cshown=25;clearTimeout(AK.t);AK.t=setTimeout(function(){var pos=q.selectionStart;render();var n=$("akq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},200)})}}
+
+/* ===== Paket D5: Chancen als Karten, Insider als Kategorie, Regel-Depot ===== */
+var CH={kat:"Anlauf",md:null,mdS:0};
+var CHK=[["Anlauf","Anlauf","Mindestens sieben von acht Anlauf-Signalen und höchstens 10 % unter dem 52-Wochen-Hoch.",function(x){return x.su==="Anlauf"}],
+ ["Trendstark","Trendstark","Qualität ab 65 und intakter Aufwärtstrend.",function(x){return x.su==="Trendstark"}],
+ ["Qualitäts-Dip","Qualitäts-Dip","Qualität ab 85, Burggraben ab 20, 12 bis 35 % unter dem Hoch, Gewinnschätzungen nicht gesenkt, Kurs nicht im freien Fall.",function(x){return x.su==="Qualitäts-Dip"}],
+ ["Qualität im Rücksetzer","Rücksetzer","Qualität ab 70, 15 bis 40 % unter dem Hoch, Wende noch nicht bestätigt.",function(x){return x.su==="Qualität im Rücksetzer"}],
+ ["Turnaround-Kandidat","Turnaround","Mindestens fünf Turnaround-Prüfungen, 15 bis 50 % unter dem Hoch, die Wende hat begonnen (Phase 2 oder 3).",function(x){return x.su==="Turnaround-Kandidat"}],
+ ["ins","Insiderkäufe","Aktien, bei denen Insider in den letzten sechs Monaten am Markt gekauft haben. Aktienrückkäufe des Unternehmens zählen nicht.",function(x){return x.ins&&x.ins.nb>0}],
+ ["regel","Regel-Depot","Musterdepot nach festen Regeln, nur mit Screener-Aktien. Zeigt, wie die Regeln abschneiden. Keine Empfehlung.",null]];
+function chWhy(x){var t=sentences((x.txt||"").replace(/^.*?Einordnung: [^.]*\.\s*/,""),1);return t||sentences(x.txt,1)}
+function mon(v){return v>=1e9?num(v/1e9,1)+" Mrd.":v>=1e6?num(v/1e6,1)+" Mio.":v>=1e3?num(v/1e3,0)+" Tsd.":num(v,0)}
+function chCard(x,extra){var Z=SB.fvS>=2?kzStat(x):null;
+  return'<a class="sc chc" href="#aktie='+encodeURIComponent(x.s)+'"><div class="t" style="align-items:center;gap:10px">'+logoS(x).replace('class="sblogo"','class="sblogo sm"')+'<span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.n)+'</b><small class="muted">'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+"</small></span>"+ring(x.tot).replace('class="ring"','class="ring sm"')+'</div><div class="px n"><span>'+price(x)+'</span><span class="'+cls(x.pf&&x.pf[0])+'" style="font-weight:600">1 M '+pct(x.pf&&x.pf[0])+"</span></div>"+spark(x)+
+   '<div class="pills" style="font-size:12px">'+klPill(x)+(Z?'<span class="pill '+(Z.c||"")+'">'+esc(Z.t)+"</span>":"")+"</div>"+(extra||'<div class="why">'+esc(chWhy(x))+"</div>")+"</a>"}
+function insExtra(x){var i=x.ins,B=(i.top&&i.top.length?i.top:(i.last||[]).filter(function(r){return r[3]==="B"})).slice(0,3);
+  return'<div class="why"><b class="good">'+i.nb+(i.nb===1?" Kauf":" Käufe")+" · "+mon(i.vb)+" "+esc(x.cur)+"</b>"+(i.ns?' <span class="muted">· '+i.ns+" Verkäufe</span>":"")+"</div>"+
+   (B.length?'<ul class="cl" style="font-size:13px;gap:4px">'+B.map(function(r){return'<li class="ok"><span>✓</span><span>'+esc(r[1])+' <small class="muted">'+esc(r[2])+" · "+dat(r[0])+"</small> · "+mon(r[5])+"</span></li>"}).join("")+"</ul>":"")}
+function chancenPage(){fvLoad();var h='<div class="ch"><h1 class="serif" style="margin:0;font-size:32px">Chancen</h1><span class="sub">Einordnung nach festen Regeln · keine Kauf- oder Verkaufsempfehlung</span></div>';
+  h+='<nav class="ktabs" aria-label="Kategorien">'+CHK.map(function(k){var n=k[3]?D.all.filter(k[3]).length:(CH.md&&CH.md.pos?CH.md.pos.length:"");return'<button type="button" data-kat="'+esc(k[0])+'" aria-pressed="'+(CH.kat===k[0])+'">'+esc(k[1])+(n!==""?' <span class="n">'+n+"</span>":"")+"</button>"}).join("")+"</nav>";
+  var K=CHK.filter(function(k){return k[0]===CH.kat})[0]||CHK[0];
+  h+='<p class="muted" style="margin:0">'+esc(K[2])+"</p>";
+  if(K[0]==="regel")return h+regelDepot();
+  var L=D.all.filter(K[3]);
+  if(K[0]==="ins")L.sort(function(a,b){return(b.ins.vb||0)-(a.ins.vb||0)});else L.sort(function(a,b){return b.tot-a.tot});
+  if(!L.length)return h+'<section class="card"><p class="empty">Zurzeit erfüllt keine Aktie diese Regeln.</p></section>';
+  h+='<div class="akcards">'+L.slice(0,CH.shown||24).map(function(x){return chCard(x,K[0]==="ins"?insExtra(x):null)}).join("")+"</div>";
+  if(L.length>(CH.shown||24))h+='<p style="text-align:center"><button class="btn" type="button" data-chmore="1">Weitere anzeigen ('+(L.length-(CH.shown||24))+")</button></p>";
+  return h}
+function regelDepot(){if(!CH.mdS){CH.mdS=1;get("musterdepot.json").then(function(m){CH.md=m;CH.mdS=2;render()}).catch(function(){CH.mdS=3;render()})}
+  if(CH.mdS<2)return'<p class="empty">'+(CH.mdS===3?"Das Regel-Depot konnte nicht geladen werden.":"Wird geladen …")+"</p>";
+  var m=CH.md,dy=m.days||[],last=dy[dy.length-1]||[null,m.cap,m.cap],pv=(last[1]/m.cap-1)*100,pm=(last[2]/m.cap-1)*100;
+  var h='<div class="kpis4"><div class="kpi"><div class="l">Depotwert</div><div class="v n">'+num(last[1],0)+' €</div><div class="note n '+cls(pv)+'">'+pct(pv)+" seit "+dat(m.start)+'</div></div><div class="kpi"><div class="l">MSCI World, gleicher Betrag</div><div class="v n">'+num(last[2],0)+' €</div><div class="note n '+cls(pm)+'">'+pct(pm)+'</div></div><div class="kpi"><div class="l">Positionen</div><div class="v n">'+(m.pos||[]).length+" / "+((m.rules||{}).maxpos||15)+'</div><div class="note">Barbestand '+num(m.cash,0)+' €</div></div><div class="kpi"><div class="l">Abstand zum MSCI World</div><div class="v n '+cls(pv-pm)+'">'+pct(pv-pm).replace(" %"," Pp.")+'</div><div class="note">Prozentpunkte · Stand '+dat(last[0])+"</div></div></div>";
+  if(dy.length>=2){var W=720,H=160,all=[];dy.forEach(function(d){all.push(d[1],d[2])});var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(hi===lo){hi+=1;lo-=1}var X=function(i){return(i*W/(dy.length-1)).toFixed(1)},Y=function(v){return(H-4-(v-lo)/(hi-lo)*(H-8)).toFixed(1)};
+    h+='<section class="card"><div class="ch"><h2>Wertentwicklung</h2><span class="sub"><span style="color:var(--brass)">━</span> Regel-Depot · <span style="color:var(--blue)">━</span> MSCI World</span></div><svg class="sbchart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Regel-Depot gegen MSCI World"><polyline fill="none" stroke="var(--blue)" stroke-width="1.8" points="'+dy.map(function(d,i){return X(i)+","+Y(d[2])}).join(" ")+'"/><polyline fill="none" stroke="var(--brass)" stroke-width="2.2" points="'+dy.map(function(d,i){return X(i)+","+Y(d[1])}).join(" ")+'"/></svg>'+(dy.length<10?'<p class="note">Erst '+dy.length+" Tageswerte. Aussagekräftig wird der Vergleich nach einigen Monaten.</p>":"")+"</section>"}
+  h+='<section class="card"><div class="ch"><h2>Positionen</h2></div><div class="tw" style="max-height:none;border:0"><table class="akt"><thead><tr><th class="firm">Unternehmen</th><th>Gekauft</th><th class="r">Kaufkurs</th><th class="r">Kurs</th><th class="r">Ergebnis</th><th class="r">Wert</th><th>Warum</th></tr></thead><tbody>'+
+   (m.pos||[]).map(function(p){return'<tr data-go="'+esc(p.s)+'"><td class="firm"><a href="#aktie='+encodeURIComponent(p.s)+'"><b>'+esc(p.nm)+"</b><small>"+esc(p.s)+'</small></a></td><td class="n">'+dat(p.kd)+'</td><td class="r n">'+num(p.kp,p.kp>=1000?0:2)+" "+esc(p.cur)+'</td><td class="r n">'+num(p.p,p.p>=1000?0:2)+'</td><td class="r n '+cls(p.g)+'">'+pct(p.g)+'</td><td class="r n">'+num(p.w,0)+' €</td><td style="white-space:normal;min-width:280px;font-size:13px;color:var(--ink2)">'+esc(p.why)+"</td></tr>"}).join("")+"</tbody></table></div></section>";
+  var tx=m.tx||[];h+='<section class="card"><div class="ch"><h2>Käufe und Verkäufe</h2></div>'+(tx.length?'<div class="dl" style="grid-template-columns:64px auto 1fr">'+tx.slice(0,30).map(function(t){return'<span class="n muted">'+dat(t.d)+'</span><b class="'+(t.a==="K"?"good":"bad")+'">'+(t.a==="K"?"Kauf":"Verkauf")+"</b><span>"+esc(t.nm)+' <small class="muted">'+esc(t.why||"")+"</small></span>"}).join("")+"</div>":'<p class="empty">Noch keine Transaktionen.</p>')+"</section>";
+  var r=m.rules||{};h+='<details class="card"><summary style="cursor:pointer;font-weight:600">Die Regeln</summary><p style="margin:0;font-size:13px;color:var(--ink2)">Startkapital '+num(m.cap,0)+" €, höchstens "+(r.maxpos||15)+" gleich große Positionen. Kauf: Qualität ab "+(r.qbuy||62)+", Kurs in Kaufzone 1 oder 2 und fairer Wert mindestens "+num(((r.fvmin||1.15)-1)*100,0)+" % über dem Kurs; freie Plätze nach Gesamtscore. Verkauf: Kurs erreicht die Verkaufszone, Kurs fällt "+num((1-(r.stop||0.92))*100,0)+" % unter die Unterkante der Kaufzone beim Kauf (Stopp), Qualität unter "+(r.qsell||48)+" oder die Aktie fällt aus dem Screener. Nach einem Verkauf wird dieselbe Aktie "+(r.cool||30)+" Tage nicht wieder gekauft. Gerechnet wird einmal am Tag mit dem Schlusskurs in Euro.</p></details>";
+  return h}
 
 function stand(){var u=D.updated,el=$("stand");if(!u||!el)return;var t=new Date(u),age=(Date.now()-t)/36e5;
   el.innerHTML='<span class="dot '+(age<=72?"green":"yellow")+'"></span><span class="tx">Stand '+t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+", "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+"</span>";
