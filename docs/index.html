@@ -1164,16 +1164,18 @@ a:hover{text-decoration-color:var(--fg)}
 @media (max-width:700px){
   #grid{min-width:0!important;width:100%!important}
   #grid thead{display:none}
-  #grid tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n t" "s sp" "m f";gap:4px 12px;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
+  #grid tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n t" "s sp" "m f" "z z";gap:4px 12px;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
   #grid tbody td{display:none;border:0!important;padding:0!important;position:static!important;width:auto!important;min-width:0!important;max-width:none!important;background:none!important;box-shadow:none!important;white-space:normal}
   #grid tbody td:nth-child(3){display:block;grid-area:n}
   #grid tbody td:nth-child(5){display:block;grid-area:t;align-self:start}
   #grid tbody td:nth-child(6){display:block;grid-area:s}
   #grid tbody td:nth-child(4){display:block;grid-area:sp;text-align:right}
-  #grid tbody td:nth-child(19){display:block;grid-area:m;text-align:left!important;font-size:12.5px}
-  #grid tbody td:nth-child(19)::before{content:"1 Monat ";color:var(--muted)}
+  #grid tbody td:nth-child(20){display:block;grid-area:m;text-align:left!important;font-size:12.5px}
+  #grid tbody td:nth-child(20)::before{content:"1 Monat ";color:var(--muted)}
   #grid tbody td:nth-child(17){display:block;grid-area:f;text-align:right;font-size:12.5px}
   #grid tbody td:nth-child(17):not(:empty)::before{content:"zum fairen Wert ";color:var(--muted)}
+  #grid tbody td.kzc{display:flex!important;grid-area:z;align-items:center;gap:10px;font-size:12.5px}
+  #grid tbody td.kzc .kzb{margin-top:0;flex:0 0 112px}
   #grid tbody tr.sel{box-shadow:inset 3px 0 0 var(--brass)}
   #dp-rows{display:block}
   #dp-rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n w" "s t" "sp g" "x x";gap:4px 12px;padding:10px 2px 12px;border-bottom:1px solid var(--line)}
@@ -1191,6 +1193,20 @@ a:hover{text-decoration-color:var(--fg)}
   table:has(> #dp-rows) thead{display:none}
   table:has(> #dp-rows){min-width:0!important}
 }
+
+.tnkz{margin:28px 0 8px}.tnkzr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.tnkzr button{font:inherit;color:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tnkzr button:hover{border-color:var(--brass)}.tnkzr b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}.tnkzr span{font-size:12.5px;color:var(--muted);line-height:1.35}
+@media (max-width:700px){.tnkzr{grid-template-columns:repeat(2,minmax(0,1fr))}.tnkzr b{font-size:19px}}
+/* Zonen-Status in der Rangliste (05.12.) */
+td.kzc{white-space:nowrap;min-width:128px}
+td.kzc .pill{font-size:12px}
+.kzb{position:relative;display:block;height:5px;width:112px;margin-top:5px;background:var(--sunken);border-radius:3px}
+.kzb i{position:absolute;top:0;height:5px;border-radius:2px}
+.kzb .kzb-k{background:var(--good);opacity:.55}
+.kzb .kzb-v{background:var(--bad);opacity:.5}
+.kzb .kzb-f{width:2px;height:9px;top:-2px;margin-left:-1px;background:var(--brass,var(--accent));border-radius:0}
+.kzb .kzb-p{width:7px;height:7px;top:-1px;margin-left:-3.5px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 1.5px var(--surface)}
 </style>
 </head>
 <body>
@@ -1320,6 +1336,7 @@ a:hover{text-decoration-color:var(--fg)}
                 <th data-s="pxe" class="r" title="Letzter Kurs in Euro umgerechnet">Kurs €</th>
                 <th data-s="d1" class="r" title="Kursveränderung am letzten Handelstag">Tag</th>
                 <th data-s="fvd" class="r" title="Abstand des eigenen fairen Werts zum Kurs (eigene Rechnung, keine Empfehlung). Kursiv: unsichere Rechnung">zum fairen Wert</th>
+                <th data-s="kz" title="Wo der Kurs zu den eigenen Kauf- und Verkaufszonen steht (Rechenwerte, keine Empfehlung). Balken: grün = Kaufzonen, rot = Verkaufszone, Strich = fairer Wert, Punkt = Kurs">Zone</th>
                 <th data-s="w1" class="r" title="Kursveränderung über fünf Handelstage">Woche</th>
                 <th data-s="p1" class="r" title="Kursentwicklung 1 Monat">1 M.</th>
                 <th data-s="p6" class="r" title="Kursentwicklung 6 Monate">6 M.</th>
@@ -1573,13 +1590,15 @@ var PRE=[
  ["short","Kurzfristig stark","Kurzfrist-Note ab 7 von 10: Trend, Momentum, Volumen und Kursmuster der letzten Tage und Wochen überwiegend positiv. Reines Chartbild, unabhängig von der Qualität des Unternehmens.",function(x){return x.ka&&x.ka.n>=7}],
  ["rise","Aufsteiger der Woche","Gesamtscore in sieben Tagen um mindestens 3 Punkte gestiegen.",function(x){return x.c7!=null&&x.c7>=3}],
  ["fvu","Unter fairem Wert","Eigener fairer Wert mindestens 15 % über dem Kurs, ohne unsichere Rechnungen. Eigene Rechnung, keine Empfehlung.",function(x){var F=fvOf(x);return!!(F&&F.v&&!F.w&&x.p&&F.v>=1.15*x.p)}],
+ ["kzin","In Kaufzone","Kurs liegt in Kaufzone 1 oder 2 (eigene Zonen aus Unterstützungen, 200-Tage-Linie und fairem Wert, Details im Steckbrief unter Chart). Rechenwerte, keine Empfehlung.",function(x){var Z=kzStat(x);return!!(Z&&Z.k==="kz")}],
+ ["kzv","Nahe Verkaufszone","Kurs höchstens 3 % unter der Verkaufszone oder schon darin (Widerstand über dem fairen Wert). Rechenwerte, keine Empfehlung.",function(x){var Z=kzStat(x);return!!(Z&&(Z.k==="vz"||Z.k==="nv"))}],
  ["watch","Watchlist","Deine mit Stern markierten Aktien.",function(x){return !!S.watch[x.s]}]
 ];
 function comb(x,chart){var w=S.w,p=[[w.f,x.f*10],[w.m,x.m*4],[w.r,x.rs]];if(chart)p.push([w.t,x.t*10]);if(x.a!=null)p.push([w.a,x.a*10]);if(x.ns!=null)p.push([w.n,x.ns*10]);var ws=0,t=0;p.forEach(function(q){ws+=q[0];t+=q[0]*q[1]});return ws?t/ws:0}
 function band(t){t=Math.round(t);return t>=75?4:t>=62?3:t>=48?2:1}
 function dots(r,max,c){var h='<span class="'+(c||"risk")+'" role="img" aria-label="'+r+" von "+max+'">';for(var i=1;i<=max;i++)h+='<i class="'+(i<=r?"on":"")+'"></i>';return h+"</span>"}
 function stale(x){if(!S.updated||!x.d)return false;return (new Date(S.updated)-new Date(x.d))/864e5>6}
-function val(x,k){switch(k){case"fvd":return fvd(x);case"n":return x.n.toLowerCase();case"w":return S.watch[x.s]?1:0;case"p1":return x.pf?x.pf[0]:null;case"pxe":return x.pxe;case"d1":return x.p1d;case"w1":return x.p1w;case"p6":return x.pf?x.pf[2]:null;case"p12":return x.pf?x.pf[3]:null;case"q":return{A:3,B:2,C:1}[x.q]||0;case"ka":return x.ka?x.ka.n:null;case"total":return x.hzv;default:return x[k]}}
+function val(x,k){switch(k){case"fvd":return fvd(x);case"kz":var Z=kzStat(x);return Z?Z.s:null;case"n":return x.n.toLowerCase();case"w":return S.watch[x.s]?1:0;case"p1":return x.pf?x.pf[0]:null;case"pxe":return x.pxe;case"d1":return x.p1d;case"w1":return x.p1w;case"p6":return x.pf?x.pf[2]:null;case"p12":return x.pf?x.pf[3]:null;case"q":return{A:3,B:2,C:1}[x.q]||0;case"ka":return x.ka?x.ka.n:null;case"total":return x.hzv;default:return x[k]}}
 function logo(x){var t=(x.n||x.s).replace(/[^A-Za-zÄÖÜäöü0-9 ]/g,"").trim().split(/\s+/),ini=((t[0]||"")[0]||"")+((t[1]||"")[0]||"");var hsh=0;for(var i=0;i<(x.sec||"").length;i++)hsh=(hsh*31+x.sec.charCodeAt(i))%360;
   return'<span class="logo" style="background:hsl('+hsh+',45%,'+(isDark()?"32%":"88%")+')">'+esc(ini.toUpperCase())+(x.web?'<img src="https://icons.duckduckgo.com/ip3/'+esc(x.web)+'.ico" alt="" loading="lazy" onerror="this.remove()">':"")+"</span>"}
 function spark(x){var v=x.sp;if(!v||v.length<8)return'<span class="muted">–</span>';var W=72,H=22,n=v.length,p=v.map(function(y,i){return(i*(W-2)/(n-1)+1).toFixed(1)+","+(H-2-y/99*(H-4)).toFixed(1)}).join(" ");return'<svg class="spark '+(x.spc>=0?"up":"down")+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+" "+H+'" aria-label="Verlauf 6 Monate '+sgp((x.spc||0)*100,0)+'"><polyline points="'+p+'"/></svg>'}
@@ -1628,7 +1647,7 @@ function renderTable(){
     '<td class="r num">'+fmt(x.qual,0)+'</td><td class="r num">'+fmt(x.f,1)+'</td><td class="r num">'+fmt(x.m,1)+'</td><td class="r num">'+fmt(x.t,1)+'</td><td class="r num">'+(x.a==null?"–":fmt(x.a,0))+"</td>"+
     '<td class="r num">'+rTxt(x)+"</td>"+
     '<td><span class="pill '+(STC[x.st]||"neutral")+'">'+x.st+"</span>"+(stale(x)?' <span class="pill bad">veraltet</span>':"")+"</td>"+'<td class="r num">'+(x.ka?'<span class="'+(x.ka.n>=5.8?"up":x.ka.n<=4.2?"down":"")+'">'+fmt(x.ka.n,1)+"</span>":"–")+"</td>"+
-    (vbOf(x.s)?vbCells(x):'<td class="r num">'+eurPx(x.pxe)+'</td><td class="r num '+cls(x.p1d)+'">'+sgp(x.p1d,1)+'</td>')+fvCell(x)+'<td class="r num '+cls(x.p1w)+'">'+sgp(x.p1w,1)+"</td>"+
+    (vbOf(x.s)?vbCells(x):'<td class="r num">'+eurPx(x.pxe)+'</td><td class="r num '+cls(x.p1d)+'">'+sgp(x.p1d,1)+'</td>')+fvCell(x)+kzCell(x)+'<td class="r num '+cls(x.p1w)+'">'+sgp(x.p1w,1)+"</td>"+
     '<td class="r num '+cls(pf[0])+'">'+sgp(pf[0])+'</td><td class="r num '+cls(pf[2])+'">'+sgp(pf[2])+'</td><td class="r num '+cls(pf[3])+'">'+sgp(pf[3])+"</td>"+
     '<td class="r num">'+pct(x.dy)+'</td><td class="r num">'+(x.mc==null?"–":fmt(x.mc,0)+" Mrd. $")+"</td>"+
     '<td><span class="q '+x.q+'" title="Datenqualität '+x.q+'">'+x.q+"</span></td></tr>"}).join("");
@@ -2195,7 +2214,7 @@ function abCorr(x,P){var k=P&&P.k,v=P&&P.v;if(!k&&!v)return"";var p=x.p,cu=esc(x
   return'<p class="fzg">Erwartungs-Korridor</p>'+g+'<p class="abn">'+t+"</p>"}
 function abEdge(P){var k=P&&P.k&&P.k["60"],e=k&&k.e,b=k&&k.b;if(!e||!b||e.n<12)return null;return{d:e.hit-b[1],h:e.hit,b:b[1],m:e.q[2],bm:b[0],n:e.n}}
 /* Fairer Wert (30.11.2026): eigene Rechnung aus fv.json neben dem Kursziel der Analysten; nur Anzeige */
-function loadFv(){if(S.fvState)return;S.fvState=1;fetch("fv.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.fv=c;S.fvState=2;if(S.sel)renderDetail();if(S.tab==="start")renderStart();if(S.tab==="rangliste"){renderPresets();renderTable()}}).catch(function(){S.fvState=3;setTimeout(function(){S.fvState=0},120000)})}
+function loadFv(){if(S.fvState)return;S.fvState=1;fetch("fv.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.fv=c;S.fvState=2;S.kzc={};if(S.sel)renderDetail();if(S.tab==="start")renderStart();if(S.tab==="rangliste"){renderPresets();renderTable()}}).catch(function(){S.fvState=3;setTimeout(function(){S.fvState=0},120000)})}
 function fvOf(x){var F=S.fv&&S.fv.s&&S.fv.s[x.s];return F&&F.p?F:null}
 function fvE(x,v){return v==null||!x.pxe||!x.p||(CURN[x.cur]||x.cur)==="EUR"?"":"≈ "+eurPx(v*x.pxe/x.p)}
 function fvVerd(q){return q>=1.3?["deutlich unter dem fairen Wert","good"]:q>=1.1?["etwas unter dem fairen Wert","good"]:q>0.9?["im Bereich des fairen Werts","mid"]:q>=0.75?["etwas über dem fairen Wert","mid"]:["deutlich über dem fairen Wert","bad"]}
@@ -2398,6 +2417,26 @@ function qpMap(){var h='<section class="qpm"><div class="tnsh"><h3>Qualität und
 /* Rangliste: Abstand fairer Wert zum Kurs (30.11.2026, nur Anzeige) */
 function fvd(x){if(!S.fv)return null;var F=fvOf(x);return F&&F.v&&x.p?(F.v/x.p-1)*100:null}
 function fvCell(x){try{if(!S.fv&&!S.fvState)loadFv();var v=fvd(x),F=v==null?null:fvOf(x);if(v==null)return'<td class="r num muted"></td>';return'<td class="r num '+cls(v)+'"'+(F.w?' style="font-style:italic" title="Unsichere Rechnung: fairer Wert weicht sehr stark vom Kurs ab"':"")+">"+sgp(v,0)+"</td>"}catch(e){return'<td class="r"></td>'}}
+function kzStat(x){if(!S.fv||!x.p)return null;S.kzc=S.kzc||{};var ck=x.s+"|"+x.p+"|"+(S.fv.d||S.fv.updated||"");if(S.kzc[x.s]&&S.kzc[x.s].ck===ck)return S.kzc[x.s].r;
+  var o,r=null;try{o=kzCalc(x)}catch(e){o=null}
+  if(o&&!o.no){var p=x.p,b=[o.z1,o.z2].filter(Boolean),inz=0;r={o:o};
+    if(o.z1&&p>=o.z1.lo&&p<=o.z1.hi)inz=1;else if(o.z2&&p>=o.z2.lo&&p<=o.z2.hi)inz=2;
+    if(o.zv&&p>=o.zv.lo){r.k="vz";r.t="In Verkaufszone";r.c="bad";r.s=900}
+    else if(inz){r.k="kz";r.t="In Kaufzone "+inz;r.c="good";r.s=inz===1?0:0.5}
+    else if(o.zv&&p>=o.zv.lo*0.97){r.k="nv";r.d=(o.zv.lo/p-1)*100;r.t="Nahe Verkaufszone";r.c="mid";r.s=800}
+    else if(b.length){var top=Math.max.apply(null,b.map(function(z){return z.hi})),low=Math.min.apply(null,b.map(function(z){return z.lo}));
+      if(p>top){r.d=(p/top-1)*100;r.k="ue";r.t=r.d<0.5?"Knapp über Kaufzone":fmt(r.d,r.d<10?1:0)+" % über Kaufzone";r.c=r.d<=5?"accent":"neutral";r.s=1+r.d}
+      else if(p<low){r.d=(p/low-1)*100;r.k="un";r.t=fmt(-r.d,r.d>-10?1:0)+" % unter Kaufzone";r.c="mid";r.s=300-r.d}
+      else{r.k="zw";r.t="Zwischen Kaufzone 1 und 2";r.c="neutral";r.s=1}}
+    else{r.k="nk";r.t="Keine Kaufzone";r.c="neutral";r.s=600}
+    var lo=b.length?Math.min.apply(null,b.map(function(z){return z.lo})):null,hi=o.zv?o.zv.hi:o.v;
+    if(lo!=null&&hi!=null&&hi>lo){var L=Math.min(lo,p),H=Math.max(hi,p),w=H-L;function q(v){return Math.max(0,Math.min(100,(v-L)/w*100))}
+      r.bar={b:b.map(function(z){return[q(z.lo),q(z.hi)]}),v:o.zv?[q(o.zv.lo),q(o.zv.hi)]:null,f:q(o.v),p:q(p)}}}
+  S.kzc[x.s]={ck:ck,r:r};return r}
+function kzCell(x){try{if(!S.fv&&!S.fvState)loadFv();var Z=kzStat(x);if(!Z)return'<td class="muted" title="Keine Zonen: kein eigener fairer Wert oder unsichere Rechnung">–</td>';
+  var tip=esc(Z.t)+(Z.o.z1?" · Kaufzone 1: "+px(Z.o.z1.lo)+"–"+px(Z.o.z1.hi):"")+(Z.o.z2?" · Kaufzone 2: "+px(Z.o.z2.lo)+"–"+px(Z.o.z2.hi):"")+(Z.o.zv?" · Verkaufszone: "+px(Z.o.zv.lo)+"–"+px(Z.o.zv.hi):"")+" · fairer Wert: "+px(Z.o.v)+" "+esc(x.cur)+". Balken: grün = Kaufzonen, rot = Verkaufszone, Strich = fairer Wert, Punkt = Kurs";
+  var bar="";if(Z.bar){bar='<span class="kzb" aria-hidden="true">'+Z.bar.b.map(function(z){return'<i class="kzb-k" style="left:'+z[0].toFixed(1)+"%;width:"+Math.max(2,z[1]-z[0]).toFixed(1)+'%"></i>'}).join("")+(Z.bar.v?'<i class="kzb-v" style="left:'+Z.bar.v[0].toFixed(1)+"%;width:"+Math.max(2,Z.bar.v[1]-Z.bar.v[0]).toFixed(1)+'%"></i>':"")+'<i class="kzb-f" style="left:'+Z.bar.f.toFixed(1)+'%"></i><i class="kzb-p" style="left:'+Z.bar.p.toFixed(1)+'%"></i></span>'}
+  return'<td class="kzc" title="'+tip+'"><span class="pill '+Z.c+'">'+esc(Z.t)+"</span>"+bar+"</td>"}catch(e){return"<td></td>"}}
 /* Werte beim Darüberfahren (F) und Erklärungen (E), 30.11.2026, nur Anzeige */
 var FIU="";
 function fiTip(lab,b,i,pc,es){var v=b[2][i],pv=i>0?b[2][i-1]:null,t=lab[i]+(es?" (Schätzung)":"")+" · "+b[0]+": "+(pc?fmt(v*100,1)+" %":fiN(v)+(FIU?" "+FIU:""));
@@ -3184,12 +3223,13 @@ function showTheme(){var t=curTheme();$("themeico").innerHTML=TICO[t];$("themelb
 document.addEventListener("click",function(e){
   if(e.target.closest("#pmore")){S.pmore=!S.pmore;renderPresets();return}
   if(e.target.closest("#hk-chancen")){setTab("chancen");return}
+  var hp=e.target.closest("[data-hkpre]");if(hp){S.pre=hp.dataset.kzsort?"all":hp.dataset.hkpre;S.shown=100;S.sort=S.pre==="fvu"?"fvd":"kz";S.dir=S.pre==="fvu"?-1:1;setTab("rangliste");renderPresets();renderTable();return}
   if(e.target.closest("#themebtn")){var t=THEMES[(THEMES.indexOf(curTheme())+1)%3];if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{if(t==="auto")localStorage.removeItem("theme");else localStorage.setItem("theme",t)}catch(e2){}showTheme();if(S.all&&S.all.length)renderAll();return}
 });
 showTheme();
 // ---------------------------------------------------------------- Allgemein
 function renderWeights(){var w=S.w,ws=w.f+w.m+w.t+w.r+w.a+w.n||1;["f","m","t","r","a","n"].forEach(function(k){$("w-"+k).value=w[k];$("wv-"+k).textContent=fmt(w[k]/ws*100,0)+" %"})}
-var PGRP=[["","all"],["Qualität","qual,val,fvu,an,div,grow"],["Timing","turn,pullb,capit,short,relst"],["Trend","trend,hot,qdip,dip,rise"],["Meine","watch"]];
+var PGRP=[["","all"],["Qualität","qual,val,fvu,an,div,grow"],["Timing","kzin,kzv,turn,pullb,capit,short,relst"],["Trend","trend,hot,qdip,dip,rise"],["Meine","watch"]];
 function renderPresets(){
   var by={};PRE.forEach(function(p){by[p[0]]=p});
   function cnt(p){if(!p[3]||!S.all)return"";var n=0;S.all.forEach(function(x){if(p[3](x))n++});return' <span class="pc">'+n+"</span>"}
@@ -3234,7 +3274,7 @@ document.addEventListener("click",function(e){
   if(e.target.closest("#mstrip")&&!e.target.closest("a")){setTab("markt");window.scrollTo(0,0);return}
   var st=e.target.closest("[data-star]");if(st){e.stopPropagation();toggleStar(st.dataset.star);return}
   var del=e.target.closest("[data-del]");if(del){e.stopPropagation();S.depot.pos=S.depot.pos.filter(function(p){return p.id!==del.dataset.del});saveDepot();renderDepot();return}
-  var pr=e.target.closest("[data-pre]");if(pr){S.pre=pr.dataset.pre;S.shown=100;S.sort={turn:"ql",pullb:"ql",relst:"ql",capit:"ql",short:"ka",rise:"c7",hot:"hot",div:"dy",an:"a",qual:"qual",dip:"qual",qdip:"qual"}[S.pre]||"total";S.dir=-1;renderPresets();renderTable();return}
+  var pr=e.target.closest("[data-pre]");if(pr){S.pre=pr.dataset.pre;S.shown=100;S.sort={turn:"ql",pullb:"ql",relst:"ql",capit:"ql",short:"ka",kzin:"kz",kzv:"kz",rise:"c7",hot:"hot",div:"dy",an:"a",qual:"qual",dip:"qual",qdip:"qual"}[S.pre]||"total";S.dir=S.sort==="kz"?1:-1;renderPresets();renderTable();return}
   var dk=e.target.closest("[data-dphk]");if(dk){S.dphk=dk.dataset.dphk;dpHeatDraw();return}
   var mw_=e.target.closest("[data-mdw],[data-mdk]");if(mw_&&S.trk){if(mw_.dataset.mdw)S.mdW=mw_.dataset.mdw;else{var mk=mw_.dataset.mdk,ms=S.mdSel||(S.mdSel=MD_DEF.slice()),mi=ms.indexOf(mk);if(mi>=0)ms.splice(mi,1);else ms.push(mk)}trkMdRender(S.trk);return}
   var tw=e.target.closest("[data-tw],[data-th]");if(tw){S.tc=S.tc||{w:"all",h:"7",ex:false,dm:"alle",dv:"alle"};if(tw.dataset.tw)S.tc.w=tw.dataset.tw;else S.tc.h=tw.dataset.th;renderTrack();return}
@@ -3244,7 +3284,7 @@ document.addEventListener("click",function(e){
   var tr=e.target.closest("tr[data-id]");if(tr){S.sel=tr.dataset.id;renderAll();if(window.matchMedia("(max-width:1199px)").matches)$("detail").scrollIntoView({behavior:"smooth",block:"start"})}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="TR"&&e.target.dataset.id){S.sel=e.target.dataset.id;renderAll()}});
 document.querySelector("#grid thead").addEventListener("click",function(e){var th=e.target.closest("th");if(!th)return;var k=th.dataset.s;
-  if(S.sort===k)S.dir=-S.dir;else{S.sort=k;S.dir=(k==="n"||k==="su"||k==="st"||k==="rank")?1:-1}renderTable()});
+  if(S.sort===k)S.dir=-S.dir;else{S.sort=k;S.dir=(k==="n"||k==="su"||k==="st"||k==="rank"||k==="kz")?1:-1}renderTable()});
 $("hm-reg").addEventListener("change",heatmap);var hmT;window.addEventListener("resize",function(){clearTimeout(hmT);hmT=setTimeout(function(){if(S.tab==="markt")heatmap()},200)});
 ["q","f-reg","f-land","f-sec","f-cat","f-strat","f-min","f-risk","f-q","f-up"].forEach(function(id){$(id).addEventListener("input",function(){S.shown=100;renderFsum();renderTable()})});
 ["f","m","t","r","a","n"].forEach(function(k){$("w-"+k).addEventListener("input",function(){S.w[k]=+this.value;store(KEY,S.w);renderWeights();recompute();renderAll()})});
@@ -3313,6 +3353,13 @@ function renderStart(){var box=$("st-body");if(!box)return;
   var ann='<div class="tnann"><p>Ganz oben</p>'+tops.map(function(x){return"<div>"+nm(x)+' <b class="'+BC[band(x.total)]+'">'+fmt(x.total,0)+"</b></div>"}).join("")+"</div>";
   var scale='<div class="tnscale">'+[1,2,3,4].map(function(k){return cnt[k]?'<span style="flex-grow:'+cnt[k]+'"><i class="'+BC[k]+'"></i><b>'+cnt[k]+"</b> "+BN[k]+"</span>":""}).join("")+"</div>";
   h+='<section class="tnfieldw"><div class="tnsh"><h3>Das Feld heute</h3><p>Alle '+n+" Unternehmen, sortiert nach Gesamtscore. Die Hälfte liegt über "+fmt(med,0)+'. Ein Klick auf einen Balken öffnet den Steckbrief.</p></div><div class="tnfbox">'+g+lab+ann+"</div>"+scale+"</section>";
+  // Zonen heute (05.12.2026): Zähler zum Zonen-Status, Klick öffnet die Rangliste mit der Auswahl
+  try{if(!S.fv&&!S.fvState)loadFv();if(S.fv){var zk=0,zv=0,zu=0,zf=0;S.all.forEach(function(x){var Z=kzStat(x);if(Z){if(Z.k==="kz")zk++;else if(Z.k==="vz"||Z.k==="nv")zv++;else if(Z.k==="ue"&&Z.d<=5)zu++}var F=fvOf(x);if(F&&F.v&&!F.w&&x.p&&F.v>=1.15*x.p)zf++});
+    h+='<section class="tnkz"><div class="tnsh"><h3>Zonen heute</h3><p>Wo die Kurse zu den eigenen Kauf- und Verkaufszonen stehen. Rechenwerte aus Chart und fairem Wert, keine Empfehlung. Ein Klick öffnet die Rangliste.</p></div><div class="tnkzr">'+
+      '<button type="button" data-hkpre="kzin"><b>'+zk+'</b><span>in einer Kaufzone</span></button>'+
+      '<button type="button" data-hkpre="kzin" data-kzsort="1"><b>'+zu+'</b><span>höchstens 5 % über einer Kaufzone</span></button>'+
+      '<button type="button" data-hkpre="fvu"><b>'+zf+'</b><span>mindestens 15 % unter fairem Wert</span></button>'+
+      '<button type="button" data-hkpre="kzv"><b>'+zv+'</b><span>an oder in der Verkaufszone</span></button></div></section>'}}catch(e){}
   // Gesamtbild über alle Aktien (23.11.2026): Zusammentreffen und gute Firmen zum günstigen Preis
   try{var GL=S.all.map(function(x){var R=gbRows(x),H=gbHead(R,x);return{x:x,R:R,H:H}});
     var GS={u:"Unternehmen",p:"Preis",t:"Trend",k:"letzte Wochen",g:"Geldfluss",m:"Umfeld"};
