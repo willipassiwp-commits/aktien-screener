@@ -1,4 +1,4 @@
-/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite.
+/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite. Paket D3: Aktien-Liste.
    Liest nur vorhandene Dateien (data.json mit Marktteil mx, changes.json) und den Browser-Speicher der alten Seite
    (Watchlist, Depot, Farbmodus). Schreibt nur den Farbmodus und (auf Klick) die Watchlist im selben Format wie index.html. index.html bleibt unverändert. */
 (function(){
@@ -53,7 +53,12 @@ function shell(){
   document.addEventListener("click",function(e){if(!e.target.closest(".menu"))$("pop").classList.remove("on");if(!e.target.closest(".search"))$("sres").classList.remove("on")});
   $("mk").addEventListener("click",function(){location.hash="#markt"});
   $("main").addEventListener("click",function(e){var w=e.target.closest("[data-watch]");if(w){watchToggle(w.dataset.watch);render();return}
-    var p=e.target.closest("[data-per]");if(p){SB.per=+p.dataset.per;render()}});
+    var p=e.target.closest("[data-per]");if(p){SB.per=+p.dataset.per;render();return}
+    var v=e.target.closest("[data-view]");if(v){if(window.matchMedia&&matchMedia("(max-width:900px)").matches)AK.mview=v.dataset.view;else{AK.view=v.dataset.view;akSave()}render();return}
+    var s=e.target.closest("[data-sort]");if(s){var k=s.dataset.sort;if(AK.sort===k)AK.dir=-AK.dir;else{AK.sort=k;AK.dir=k==="name"||k==="pe"||k==="hpe"||k==="rsi"||k==="d52"?1:-1}akSave();render();return}
+    var u=e.target.closest("[data-unf]");if(u){var f=u.dataset.unf;if(f==="all"||f==="pre")AK.pre="all";if(f==="all"||f==="min")AK.min=0;if(f==="all"||f==="reg")AK.reg="";if(f==="all"||f==="sek")AK.sek="";if(f==="all"||f==="q")AK.q="";akSave();render();return}
+    var mo=e.target.closest("[data-more]");if(mo){var y=window.scrollY;if(mo.dataset.more==="c")AK.cshown=(AK.cshown||25)+25;else AK.shown+=100;render();window.scrollTo(0,y);return}
+    var tr=e.target.closest("tr[data-go]");if(tr&&!e.target.closest("a"))location.hash="#aktie="+encodeURIComponent(tr.dataset.go)});
   search();
 }
 
@@ -83,6 +88,7 @@ function setArea(){var h=(location.hash||"").slice(1),m=/^aktie=([^&]+)(?:&r=(\w
 function render(){var m=$("main");try{
   if(!D.all.length){m.innerHTML='<p class="empty">Daten werden geladen …</p>';return}
   if(AREA==="aktie"){m.innerHTML=steckbrief(SYM);return}
+  if(AREA==="aktien"){m.innerHTML=aktien();akBind();document.title="Aktien · Screener";return}
   m.innerHTML=AREA==="heute"?heute():wip(AREA);
   document.title=(AREAS.filter(function(a){return a[0]===AREA})[0]||["","Screener"])[1]+" · Screener";
 }catch(e){m.innerHTML='<p class="empty">Dieser Bereich konnte nicht angezeigt werden.</p>';if(window.console)console.error(e)}}
@@ -182,9 +188,9 @@ function kzCalc(x){var F=fvOf(x),px=function(v){return pxS(x,v)};if(!F||!F.v)ret
   else o.nv="Der nächste Widerstand ("+px(zr[0][0])+" – "+px(zr[0][1])+") liegt unter dem fairen Wert.";
   return o}
 function sbLoad(){
-  if(!SB.fvS){SB.fvS=1;get("fv.json").then(function(f){SB.fv=f;SB.fvS=2;if(AREA==="aktie")render()}).catch(function(){SB.fvS=3;if(AREA==="aktie")render()})}
+  if(!SB.fvS){SB.fvS=1;get("fv.json").then(function(f){SB.fv=f;SB.fvS=2;if(AREA==="aktie"||AREA==="aktien")render()}).catch(function(){SB.fvS=3;if(AREA==="aktie")render()})}
   if(!SB.chS){SB.chS=1;get("charts.json").then(function(c){SB.ch=c;SB.chS=2;if(AREA==="aktie")render()}).catch(function(){SB.chS=3;if(AREA==="aktie")render()})}}
-function sbList(){return D.all.slice().sort(function(a,b){return b.tot-a.tot})}
+function sbList(){var L=D.akList&&D.akList.length?D.akList:null;if(L&&SYM&&L.indexOf(D.by[SYM])>=0)return L;return D.all.slice().sort(function(a,b){return b.tot-a.tot})}
 function watchOn(s){var w=load("screener-watch-v1",[]);return Array.isArray(w)&&w.indexOf(s)>=0}
 function watchToggle(s){var w=load("screener-watch-v1",[]);if(!Array.isArray(w))w=[];var i=w.indexOf(s);if(i>=0)w.splice(i,1);else w.push(s);try{localStorage.setItem("screener-watch-v1",JSON.stringify(w))}catch(e){}}
 function ring(v){v=Math.max(0,Math.min(100,v||0));return'<span class="ring" style="--v:'+v+'" title="Gesamtscore"><span class="n">'+num(v)+"</span></span>"}
@@ -210,7 +216,7 @@ function zoneList(x){var K=kzCalc(x);if(SB.fvS<2)return'<p class="empty">Wird ge
   return'<div class="zones">'+z(K.z1,"Kaufzone 1","good",K.n1)+z(K.z2,"Kaufzone 2","good",K.n2)+z(K.zv,"Verkaufszone","bad",K.nv)+'</div><p class="note">Zonen aus Unterstützungen, 200-Tage-Linie und eigenem fairem Wert. Orientierung, keine Kauf- oder Verkaufsempfehlung.</p>'}
 
 function sbHead(x,list){var i=list.indexOf(x),pv=list[i-1],nx=list[i+1],on=watchOn(x.s);
-  return'<div class="sbhead"><div class="sbtop"><a href="#aktien">← Zur Liste</a><span class="sp"></span><span class="muted n" style="font-size:13px">Platz '+(i+1)+" von "+list.length+"</span>"+
+  return'<div class="sbhead"><div class="sbtop"><a href="#aktien">← Zur Liste</a><span class="sp"></span><span class="muted n" style="font-size:13px">'+(i+1)+" von "+list.length+" in der Liste</span>"+
    (pv?'<a class="btn" href="#aktie='+encodeURIComponent(pv.s)+'" aria-label="Vorherige Aktie: '+esc(pv.n)+'">◀</a>':'<span class="btn" aria-disabled="true">◀</span>')+
    (nx?'<a class="btn" href="#aktie='+encodeURIComponent(nx.s)+'" aria-label="Nächste Aktie: '+esc(nx.n)+'">▶</a>':'<span class="btn" aria-disabled="true">▶</span>')+"</div>"+
    '<div class="sbid">'+logoS(x)+'<div class="sbname"><h1>'+esc(x.n)+'</h1><span class="muted">'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+" · "+esc(x.ind||x.sec||"")+'</span></div>'+
@@ -296,6 +302,85 @@ function steckbrief(sym){var x=D.by[sym];if(!x)return'<section class="card wip">
   catch(e){b='<p class="empty">Dieser Reiter konnte nicht angezeigt werden.</p>';if(window.console)console.error(e)}
   document.title=x.n+" · Screener";
   return sbHead(x,list)+'<div class="sbbody">'+b+"</div>"}
+
+/* ===== Paket D3: Bereich Aktien (Liste, Spaltensätze, Karten, Heatmap) ===== */
+var SEK={"Technology":"Technologie","Financial Services":"Finanzen","Financials":"Finanzen","Industrials":"Industrie","Healthcare":"Gesundheit","Consumer Cyclical":"Zyklischer Konsum","Energy":"Energie","Consumer Defensive":"Basiskonsum","Communication Services":"Kommunikation","Basic Materials":"Grundstoffe","Utilities":"Versorger","Real Estate":"Immobilien"};
+var APAC={"Japan":1,"China":1,"India":1,"Taiwan":1,"Australia":1,"South Korea":1,"Singapore":1,"Hong Kong":1,"New Zealand":1};
+function region(x){return x.c==="United States"||x.c==="Canada"?"Nordamerika":APAC[x.c]?"Asien-Pazifik":"Europa"}
+var AKKEY="neu-aktien-v1";
+var AK=(function(){var s=load(AKKEY,{})||{};return{q:"",pre:s.pre||"all",min:s.min||0,reg:s.reg||"",sek:s.sek||"",view:s.view||"tabelle",cols:s.cols||"standard",sort:s.sort||"tot",dir:s.dir||-1,shown:100}})();
+function akSave(){try{localStorage.setItem(AKKEY,JSON.stringify({pre:AK.pre,min:AK.min,reg:AK.reg,sek:AK.sek,view:AK.view,cols:AK.cols,sort:AK.sort,dir:AK.dir}))}catch(e){}}
+function fvd(x){var F=fvOf(x);return F&&F.v&&!F.w?(F.v/x.p-1)*100:null}
+function akPresets(){var w=load("screener-watch-v1",[]),dp=load("screener-depot-v1",null),ws={},ds={};
+  (Array.isArray(w)?w:[]).forEach(function(s){ws[s]=1});(dp&&Array.isArray(dp.pos)?dp.pos:[]).forEach(function(p){if(p&&p.s)ds[p.s]=1});
+  return[["all","Alle",function(){return true}],["watch","Watchlist",function(x){return ws[x.s]}],["depot","Mein Depot",function(x){return ds[x.s]}],
+   ["Anlauf","Anlauf",function(x){return x.su==="Anlauf"}],["Trendstark","Trendstark",function(x){return x.su==="Trendstark"}],["Qualitäts-Dip","Qualitäts-Dip",function(x){return x.su==="Qualitäts-Dip"}],
+   ["Qualität im Rücksetzer","Qualität im Rücksetzer",function(x){return x.su==="Qualität im Rücksetzer"}],["Turnaround-Kandidat","Turnaround-Kandidat",function(x){return x.su==="Turnaround-Kandidat"}],
+   ["ins","Mit Insiderkäufen",function(x){return x.ins&&x.ins.nb>0}],["fin","Banken und Versicherer",function(x){return!!x.fin}]]}
+function akRows(){var P=akPresets(),pf=(P.filter(function(p){return p[0]===AK.pre})[0]||P[0])[2],q=AK.q.trim().toLowerCase();
+  return D.all.filter(function(x){return pf(x)&&(x.tot||0)>=AK.min&&(!AK.reg||region(x)===AK.reg)&&(!AK.sek||(SEK[x.sec]||x.sec)===AK.sek)&&(!q||x.s.toLowerCase().indexOf(q)===0||(x.n||"").toLowerCase().indexOf(q)>=0)})}
+function cell(v,d,suf,c){return v==null||isNaN(v)?'<span class="muted">–</span>':'<span class="n'+(c?" "+cls(v):"")+'">'+(c?pct(v,d):num(v,d)+(suf||""))+"</span>"}
+var COLS={
+ tot:["Gesamt",function(x){return x.tot},function(x){return'<b class="n serif" style="font-size:16px">'+num(x.tot,1)+"</b>"},1],
+ su:["Einordnung",function(x){return x.su||""},function(x){return x.su&&x.su!=="Neutral"?'<span class="pill '+(SUC[x.su]||"")+'" style="font-size:12px">'+esc(x.su)+"</span>":'<span class="muted">neutral</span>'}],
+ kl:["Kurzfristig",function(x){return x.ka?x.ka.n:null},function(x){return x.kl?'<span class="lamp"><span class="dot '+({S:"green",D:"yellow",F:"red"}[x.kl[0]]||"")+'"></span>'+esc(x.kl[1])+"</span>":"–"}],
+ d1:["Heute",function(x){return x.p1d},function(x){return cell(x.p1d,1,"",1)},1],
+ m1:["1 Monat",function(x){return x.pf?x.pf[0]:null},function(x){return cell(x.pf&&x.pf[0],1,"",1)},1],
+ m6:["6 Monate",function(x){return x.pf?x.pf[2]:null},function(x){return cell(x.pf&&x.pf[2],1,"",1)},1],
+ y1:["1 Jahr",function(x){return x.pf?x.pf[3]:null},function(x){return cell(x.pf&&x.pf[3],1,"",1)},1],
+ fv:["Fairer Wert zum Kurs",fvd,function(x){return SB.fvS<2?'<span class="muted">…</span>':cell(fvd(x),0,"",1)},1],
+ an:["Kursziel zum Kurs",function(x){return x.an&&x.an.tgt?x.an.up:null},function(x){return cell(x.an&&x.an.tgt?x.an.up:null,0,"",1)},1],
+ pe:["KGV",function(x){return x.pe},function(x){return cell(x.pe,1)},1],
+ hpe:["KGV-Schnitt",function(x){return x.hpe},function(x){return cell(x.hpe,1)},1],
+ dy:["Dividende",function(x){return x.dy},function(x){return cell(x.dy,1," %")},1],
+ mc:["Börsenwert",function(x){return x.mc},function(x){return x.mc==null?"–":'<span class="n">'+num(x.mc,0)+" Mrd. $</span>"},1],
+ f:["Kennzahlen",function(x){return x.f},function(x){return cell(x.f,1," / 10")},1],
+ m:["Burggraben",function(x){return x.m},function(x){return cell(x.m,0," / 25")},1],
+ st:["Trend",function(x){return x.st||""},function(x){return'<span class="lamp"><span class="dot '+({good:"green",bad:"red",mid:"yellow"}[STC[x.st]]||"")+'"></span>'+esc(x.st||"–")+"</span>"}],
+ rsi:["RSI",function(x){return x.rsi},function(x){return cell(x.rsi,0)},1],
+ d52:["Unter Hoch",function(x){return x.d52},function(x){return x.d52==null?"–":'<span class="n">−'+num(x.d52,0)+" %</span>"},1],
+ sp:["60 Tage",null,function(x){return'<span class="spk">'+spark(x)+"</span>"}]};
+var SETS={standard:["tot","su","kl","m1","fv","sp"],bewertung:["tot","pe","hpe","fv","an","dy","mc"],technik:["tot","st","kl","rsi","d52","m1","m6","y1"],qualitaet:["tot","f","m","su","fv"],alle:["tot","su","kl","d1","m1","m6","y1","fv","an","pe","hpe","dy","f","m","st","rsi","d52","mc"]};
+var SETN={standard:"Standard",bewertung:"Bewertung",technik:"Technik",qualitaet:"Qualität",alle:"Alle Spalten"};
+function sel(id,val,opts,lab){return'<label class="selw"><span class="vh">'+lab+'</span><select id="'+id+'" aria-label="'+lab+'">'+opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select></label>"}
+function aktien(){sbLoad();var rows=akRows(),P=akPresets();
+  var gs=COLS[AK.sort]&&COLS[AK.sort][1]||COLS.tot[1];
+  rows.sort(function(a,b){var u=gs(a),v=gs(b);if(u==null&&v==null)return 0;if(u==null)return 1;if(v==null)return-1;return(typeof u==="string"?u.localeCompare(v):u-v)*AK.dir});
+  D.akList=rows;
+  var cnt={};P.forEach(function(p){cnt[p[0]]=D.all.filter(p[2]).length});
+  var mob=window.matchMedia&&matchMedia("(max-width:900px)").matches,view=mob?(AK.mview||"karten"):AK.view;
+  var h='<div class="ch"><h1 class="serif" style="margin:0;font-size:32px">Aktien</h1><span class="sub n">'+rows.length+" von "+D.all.length+" Aktien</span></div>";
+  h+='<div class="tb"><label class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="akq" type="search" placeholder="In der Liste suchen" aria-label="In der Liste suchen" value="'+esc(AK.q)+'"></label>'+
+   sel("akpre",AK.pre,P.map(function(p){return[p[0],p[1]+" ("+cnt[p[0]]+")"]}),"Auswahl")+
+   sel("akmin",AK.min,[[0,"Score: alle"],[60,"Score ab 60"],[70,"Score ab 70"],[80,"Score ab 80"]],"Mindest-Score")+
+   sel("akreg",AK.reg,[["","Region: alle"],["Nordamerika","Nordamerika"],["Europa","Europa"],["Asien-Pazifik","Asien-Pazifik"]],"Region")+
+   sel("aksek",AK.sek,[["","Branche: alle"]].concat(Object.keys(SEK).filter(function(k){return k!=="Financials"}).map(function(k){return[SEK[k],SEK[k]]})),"Branche")+
+   '<div class="seg" role="group" aria-label="Ansicht">'+[["tabelle","Tabelle"],["kompakt","Kompakt"],["karten","Karten"],["heatmap","Heatmap"]].map(function(v){return'<button type="button" data-view="'+v[0]+'" aria-pressed="'+(view===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"+
+   (view==="tabelle"||view==="kompakt"?sel("akcols",AK.cols,Object.keys(SETS).map(function(k){return[k,"Spalten: "+SETN[k]]}),"Spaltensatz"):"")+"</div>";
+  var chips=[];if(AK.pre!=="all")chips.push(["pre",(P.filter(function(p){return p[0]===AK.pre})[0]||["",""])[1]]);if(AK.min)chips.push(["min","Score ab "+AK.min]);if(AK.reg)chips.push(["reg",AK.reg]);if(AK.sek)chips.push(["sek",AK.sek]);if(AK.q)chips.push(["q","Suche: "+AK.q]);
+  if(chips.length)h+='<div class="chips"><span class="muted">Aktive Filter:</span>'+chips.map(function(c){return'<span class="chip">'+esc(c[1])+'<button type="button" data-unf="'+c[0]+'" aria-label="Filter '+esc(c[1])+' entfernen">×</button></span>'}).join("")+'<button type="button" class="linkb" data-unf="all">Alle zurücksetzen</button></div>';
+  if(!rows.length)return h+'<section class="card"><p class="empty">Keine Aktie passt zu diesen Filtern.</p></section>';
+  if(view==="heatmap")return h+heat(rows);
+  if(view==="karten"){var n=Math.min(rows.length,AK.shown<100?AK.shown:25*Math.ceil(AK.shown/25));
+    h+='<div class="akcards">'+rows.slice(0,AK.cshown||25).map(akCard).join("")+"</div>";
+    if(rows.length>(AK.cshown||25))h+='<p style="text-align:center"><button class="btn" type="button" data-more="c">Weitere 25 laden ('+(rows.length-(AK.cshown||25))+" übrig)</button></p>";return h}
+  var cs=SETS[AK.cols]||SETS.standard;
+  h+='<div class="tw"><table class="akt'+(view==="kompakt"?" komp":"")+'"><thead><tr><th class="nr">#</th><th class="firm"><button type="button" data-sort="name">Unternehmen'+(AK.sort==="name"?(AK.dir<0?" ▾":" ▴"):"")+"</button></th>"+cs.map(function(k){var c=COLS[k];return"<th"+(c[3]?' class="r"':"")+">"+(c[1]?'<button type="button" data-sort="'+k+'">'+c[0]+(AK.sort===k?(AK.dir<0?" ▾":" ▴"):"")+"</button>":c[0])+"</th>"}).join("")+"</tr></thead><tbody>";
+  rows.slice(0,AK.shown).forEach(function(x,i){h+='<tr data-go="'+esc(x.s)+'"><td class="nr n muted">'+(i+1)+'</td><td class="firm"><a href="#aktie='+encodeURIComponent(x.s)+'"><b>'+esc(x.n)+'</b><small>'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+"</small></a></td>"+cs.map(function(k){return"<td"+(COLS[k][3]?' class="r"':"")+">"+COLS[k][2](x)+"</td>"}).join("")+"</tr>"});
+  h+="</tbody></table></div>";
+  if(rows.length>AK.shown)h+='<p style="text-align:center"><button class="btn" type="button" data-more="t">Weitere 100 laden ('+(rows.length-AK.shown)+" übrig)</button></p>";
+  return h}
+COLS.name=["Unternehmen",function(x){return x.n||""}];
+function akCard(x){return'<a class="sc" href="#aktie='+encodeURIComponent(x.s)+'"><div class="t"><b>'+esc(x.n)+'</b>'+ring(x.tot).replace('class="ring"','class="ring sm"')+'</div><div class="muted" style="font-size:12px">'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+'</div><div class="px n"><span>'+price(x)+'</span><span class="'+cls(x.p1d)+'" style="font-weight:600">'+pct(x.p1d)+"</span></div>"+spark(x)+'<div class="pills" style="font-size:12px">'+(x.su&&x.su!=="Neutral"?'<span class="pill '+(SUC[x.su]||"")+'">'+esc(x.su)+"</span>":"")+klPill(x)+'</div><div class="why" style="font-size:13px;color:var(--ink2)">'+esc(sentences(x.txt,1))+"</div></a>"}
+function heat(rows){var g={};rows.forEach(function(x){var k=SEK[x.sec]||x.sec||"Sonstige";(g[k]=g[k]||[]).push(x)});
+  function col(v){if(v==null)return"var(--sunken)";var a=Math.min(1,Math.abs(v)/4);return v>=0?"color-mix(in srgb, var(--good) "+Math.round(20+a*70)+"%, var(--surface))":"color-mix(in srgb, var(--bad) "+Math.round(20+a*70)+"%, var(--surface))"}
+  var h='<p class="note">Kachelgröße nach Börsenwert, Farbe nach Kursänderung am letzten Handelstag.</p><div class="heat">';
+  Object.keys(g).sort(function(a,b){return g[b].length-g[a].length}).forEach(function(k){var L=g[k].sort(function(a,b){return(b.mc||0)-(a.mc||0)});
+    h+='<section class="hsec"><h3>'+esc(k)+' <span class="muted n">'+L.length+'</span></h3><div class="htiles">'+L.map(function(x){var s=Math.max(1,Math.min(6,Math.round(Math.sqrt((x.mc||10)/40))));return'<a href="#aktie='+encodeURIComponent(x.s)+'" style="flex-grow:'+s+';flex-basis:'+(40+s*18)+'px;background:'+col(x.p1d)+'" title="'+esc(x.n)+'"><b>'+esc(x.s.split(".")[0])+'</b><span class="n">'+pct(x.p1d)+"</span></a>"}).join("")+"</div></section>"});
+  return h+"</div>"}
+function akBind(){var m=$("main");
+  ["akpre","akmin","akreg","aksek","akcols"].forEach(function(id){var e=$(id);if(e)e.addEventListener("change",function(){var k={akpre:"pre",akmin:"min",akreg:"reg",aksek:"sek",akcols:"cols"}[id];AK[k]=k==="min"?+e.value:e.value;AK.shown=100;AK.cshown=25;akSave();render()})});
+  var q=$("akq");if(q){q.addEventListener("input",function(){AK.q=q.value;AK.shown=100;AK.cshown=25;clearTimeout(AK.t);AK.t=setTimeout(function(){var pos=q.selectionStart;render();var n=$("akq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},200)})}}
 
 function stand(){var u=D.updated,el=$("stand");if(!u||!el)return;var t=new Date(u),age=(Date.now()-t)/36e5;
   el.innerHTML='<span class="dot '+(age<=72?"green":"yellow")+'"></span><span class="tx">Stand '+t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+", "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+"</span>";

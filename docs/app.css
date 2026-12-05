@@ -184,3 +184,50 @@ button,input,select{font:inherit;color:inherit}
   .lamps{grid-template-columns:minmax(0,1fr)}
   .seg{margin-left:0}
 }
+
+/* Aktien (Paket D3) */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tb .seg{margin-left:0}
+.srch{display:flex;align-items:center;gap:8px;width:240px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted)}
+.srch input{border:0;outline:0;flex:1;min-width:0;width:100%;background:transparent;color:var(--ink)}
+.selw select{height:40px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;max-width:240px}
+.tb .seg button{min-height:38px;padding:0 12px}
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border-radius:999px;background:var(--sand)}
+.chip button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:16px}
+.chip button:hover{background:var(--line2)}
+.linkb{border:0;background:none;color:var(--brass-ink);font-weight:600;cursor:pointer;padding:6px}
+.tw{overflow:auto;max-height:calc(100vh - 120px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.akt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.akt th,.akt td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap;vertical-align:middle}
+.akt th{position:sticky;top:0;z-index:2;background:var(--sunken);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.akt th button{border:0;background:none;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;padding:0}
+.akt th.r,.akt td.r{text-align:right}
+.akt .firm{position:sticky;left:0;z-index:1;background:var(--surface);min-width:200px;max-width:280px}
+.akt th.firm{z-index:3;background:var(--sunken)}
+.akt .firm a{display:flex;flex-direction:column;color:var(--ink)}
+.akt .firm b{overflow:hidden;text-overflow:ellipsis}
+.akt .firm small{color:var(--muted);font-size:12px}
+.akt tbody tr{cursor:pointer}
+.akt tbody tr:hover td{background:var(--sunken)}
+.akt .nr{width:36px;color:var(--muted)}
+.akt.komp th,.akt.komp td{padding:5px 10px}
+.akt.komp .firm small{display:none}
+.spk{display:inline-block;width:100px}.spk .spark{height:24px}
+.akcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.akcards .t{align-items:flex-start}
+.ring.sm{width:40px;height:40px}.ring.sm span{width:32px;height:32px;font-size:13px;background:var(--surface)}
+.heat{display:flex;flex-direction:column;gap:16px}
+.hsec h3{margin:0 0 6px;font-family:var(--serif);font-size:17px}
+.htiles{display:flex;flex-wrap:wrap;gap:3px}
+.htiles a{min-height:52px;padding:6px;border-radius:4px;color:var(--ink);display:flex;flex-direction:column;justify-content:center;font-size:12px;overflow:hidden}
+.htiles a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htiles a:hover{outline:2px solid var(--brass)}
+@media (max-width:900px){
+  .srch{width:100%}
+  .tb .selw{flex:1 1 45%}.selw select{width:100%;max-width:none}
+  .tb .seg{width:100%}.tb .seg button{flex:1}
+  .akcards{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tw{max-height:none}
+}
