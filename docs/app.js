@@ -1,4 +1,4 @@
-/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite. Paket D3: Aktien-Liste.
+/* Neue Oberfläche (neu.html), Paket D1: Gerüst, Navigation, Suche, Farbmodus, Bereich „Heute“. Paket D2: Steckbrief als eigene Seite. Paket D3: Aktien-Liste. Paket D4: Zonen heute.
    Liest nur vorhandene Dateien (data.json mit Marktteil mx, changes.json) und den Browser-Speicher der alten Seite
    (Watchlist, Depot, Farbmodus). Schreibt nur den Farbmodus und (auf Klick) die Watchlist im selben Format wie index.html. index.html bleibt unverändert. */
 (function(){
@@ -55,9 +55,10 @@ function shell(){
   $("main").addEventListener("click",function(e){var w=e.target.closest("[data-watch]");if(w){watchToggle(w.dataset.watch);render();return}
     var p=e.target.closest("[data-per]");if(p){SB.per=+p.dataset.per;render();return}
     var v=e.target.closest("[data-view]");if(v){if(window.matchMedia&&matchMedia("(max-width:900px)").matches)AK.mview=v.dataset.view;else{AK.view=v.dataset.view;akSave()}render();return}
-    var s=e.target.closest("[data-sort]");if(s){var k=s.dataset.sort;if(AK.sort===k)AK.dir=-AK.dir;else{AK.sort=k;AK.dir=k==="name"||k==="pe"||k==="hpe"||k==="rsi"||k==="d52"?1:-1}akSave();render();return}
+    var s=e.target.closest("[data-sort]");if(s){var k=s.dataset.sort;if(AK.sort===k)AK.dir=-AK.dir;else{AK.sort=k;AK.dir=k==="name"||k==="pe"||k==="hpe"||k==="rsi"||k==="d52"||k==="zone"?1:-1}akSave();render();return}
     var u=e.target.closest("[data-unf]");if(u){var f=u.dataset.unf;if(f==="all"||f==="pre")AK.pre="all";if(f==="all"||f==="min")AK.min=0;if(f==="all"||f==="reg")AK.reg="";if(f==="all"||f==="sek")AK.sek="";if(f==="all"||f==="q")AK.q="";akSave();render();return}
     var mo=e.target.closest("[data-more]");if(mo){var y=window.scrollY;if(mo.dataset.more==="c")AK.cshown=(AK.cshown||25)+25;else AK.shown+=100;render();window.scrollTo(0,y);return}
+    var zp=e.target.closest("[data-akpre]");if(zp){AK.pre=zp.dataset.akpre;AK.min=0;AK.reg="";AK.sek="";AK.q="";AK.sort=zp.dataset.akpre==="fvu"?"fv":"zone";AK.dir=zp.dataset.akpre==="fvu"?-1:1;akSave();return}
     var tr=e.target.closest("tr[data-go]");if(tr&&!e.target.closest("a"))location.hash="#aktie="+encodeURIComponent(tr.dataset.go)});
   search();
 }
@@ -113,6 +114,7 @@ function heute(){var y=D.daily||{},L=y.light||{},fg=y.fg||{},br=y.br||{};
     h+='<div class="kpi"><div class="l">'+esc(r.n)+'</div><div class="v n">'+num(v.p,v.p<100?2:0)+'</div><div class="d n '+cls(v.d1)+'">'+pct(v.d1*100)+' <span class="muted" style="font-weight:400">· 1 M '+pct(v.m1*100)+"</span></div></div>"});
   h+="</div></section>";
   h+=deine();
+  h+=zonenHeute();
   h+='<section class="grid"><div class="s8 card">'+chancen()+'</div><div class="s4" style="display:flex;flex-direction:column;gap:24px">'+termine()+aenderungen()+"</div></section>";
   h+=news();
   return h}
@@ -303,6 +305,28 @@ function steckbrief(sym){var x=D.by[sym];if(!x)return'<section class="card wip">
   document.title=x.n+" · Screener";
   return sbHead(x,list)+'<div class="sbbody">'+b+"</div>"}
 
+/* ===== Paket D4 (Rest): Zonen-Status wie kzStat in index.html (gleiche Regeln, ohne Balken) ===== */
+var KZC={};
+function kzStat(x){if(!SB.fv||!x.p)return null;var ck=x.s+"|"+x.p;if(KZC[x.s]&&KZC[x.s].ck===ck)return KZC[x.s].r;
+  var o,r=null;try{o=kzCalc(x)}catch(e){o=null}
+  if(o&&!o.no){var p=x.p,b=[o.z1,o.z2].filter(Boolean),inz=0;r={o:o};
+    if(o.z1&&p>=o.z1.lo&&p<=o.z1.hi)inz=1;else if(o.z2&&p>=o.z2.lo&&p<=o.z2.hi)inz=2;
+    if(o.zv&&p>=o.zv.lo){r.k="vz";r.t="In Verkaufszone";r.c="bad";r.s=900}
+    else if(inz){r.k="kz";r.t="In Kaufzone "+inz;r.c="good";r.s=inz===1?0:0.5}
+    else if(o.zv&&p>=o.zv.lo*0.97){r.k="nv";r.d=(o.zv.lo/p-1)*100;r.t="Nahe Verkaufszone";r.c="mid";r.s=800}
+    else if(b.length){var top=Math.max.apply(null,b.map(function(z){return z.hi})),low=Math.min.apply(null,b.map(function(z){return z.lo}));
+      if(p>top){r.d=(p/top-1)*100;r.k="ue";r.t=r.d<0.5?"Knapp über Kaufzone":num(r.d,r.d<10?1:0)+" % über Kaufzone";r.c=r.d<=5?"blue":"";r.s=1+r.d}
+      else if(p<low){r.d=(p/low-1)*100;r.k="un";r.t=num(-r.d,r.d>-10?1:0)+" % unter Kaufzone";r.c="mid";r.s=300-r.d}
+      else{r.k="zw";r.t="Zwischen Kaufzone 1 und 2";r.c="";r.s=1}}
+    else{r.k="nk";r.t="Keine Kaufzone";r.c="";r.s=600}}
+  KZC[x.s]={ck:ck,r:r};return r}
+function fvLoad(){if(!SB.fvS){SB.fvS=1;get("fv.json").then(function(f){SB.fv=f;SB.fvS=2;render()}).catch(function(){SB.fvS=3;render()})}}
+function zonenHeute(){fvLoad();var h='<section class="card"><div class="ch"><h2>Zonen heute</h2><span class="sub">Wo die Kurse zu den eigenen Kauf- und Verkaufszonen stehen · Rechenwerte, keine Empfehlung</span></div>';
+  if(SB.fvS<2)return h+'<p class="empty">'+(SB.fvS===3?"Fairer Wert konnte nicht geladen werden.":"Wird berechnet …")+"</p></section>";
+  var zk=0,zv=0,zu=0,zf=0;D.all.forEach(function(x){var Z=kzStat(x);if(Z){if(Z.k==="kz")zk++;else if(Z.k==="vz"||Z.k==="nv")zv++;else if(Z.k==="ue"&&Z.d<=5)zu++}var F=fvOf(x);if(F&&F.v&&!F.w&&x.p&&F.v>=1.15*x.p)zf++});
+  function c(n,t,pre){return'<a class="cnt" href="#aktien" data-akpre="'+pre+'"><div class="v n">'+n+'</div><div style="font-size:13px;color:var(--ink)">'+t+"</div></a>"}
+  return h+'<div class="cards4">'+c(zk,"in einer Kaufzone","kzin")+c(zu,"höchstens 5 % über einer Kaufzone","kznah")+c(zf,"mindestens 15 % unter fairem Wert","fvu")+c(zv,"an oder in der Verkaufszone","kzv")+"</div></section>"}
+
 /* ===== Paket D3: Bereich Aktien (Liste, Spaltensätze, Karten, Heatmap) ===== */
 var SEK={"Technology":"Technologie","Financial Services":"Finanzen","Financials":"Finanzen","Industrials":"Industrie","Healthcare":"Gesundheit","Consumer Cyclical":"Zyklischer Konsum","Energy":"Energie","Consumer Defensive":"Basiskonsum","Communication Services":"Kommunikation","Basic Materials":"Grundstoffe","Utilities":"Versorger","Real Estate":"Immobilien"};
 var APAC={"Japan":1,"China":1,"India":1,"Taiwan":1,"Australia":1,"South Korea":1,"Singapore":1,"Hong Kong":1,"New Zealand":1};
@@ -316,6 +340,7 @@ function akPresets(){var w=load("screener-watch-v1",[]),dp=load("screener-depot-
   return[["all","Alle",function(){return true}],["watch","Watchlist",function(x){return ws[x.s]}],["depot","Mein Depot",function(x){return ds[x.s]}],
    ["Anlauf","Anlauf",function(x){return x.su==="Anlauf"}],["Trendstark","Trendstark",function(x){return x.su==="Trendstark"}],["Qualitäts-Dip","Qualitäts-Dip",function(x){return x.su==="Qualitäts-Dip"}],
    ["Qualität im Rücksetzer","Qualität im Rücksetzer",function(x){return x.su==="Qualität im Rücksetzer"}],["Turnaround-Kandidat","Turnaround-Kandidat",function(x){return x.su==="Turnaround-Kandidat"}],
+   ["kzin","In Kaufzone",function(x){var Z=kzStat(x);return!!(Z&&Z.k==="kz")}],["kznah","Bis 5 % über Kaufzone",function(x){var Z=kzStat(x);return!!(Z&&Z.k==="ue"&&Z.d<=5)}],["fvu","Mind. 15 % unter fairem Wert",function(x){var F=fvOf(x);return!!(F&&F.v&&!F.w&&x.p&&F.v>=1.15*x.p)}],["kzv","Nahe Verkaufszone",function(x){var Z=kzStat(x);return!!(Z&&(Z.k==="vz"||Z.k==="nv"))}],
    ["ins","Mit Insiderkäufen",function(x){return x.ins&&x.ins.nb>0}],["fin","Banken und Versicherer",function(x){return!!x.fin}]]}
 function akRows(){var P=akPresets(),pf=(P.filter(function(p){return p[0]===AK.pre})[0]||P[0])[2],q=AK.q.trim().toLowerCase();
   return D.all.filter(function(x){return pf(x)&&(x.tot||0)>=AK.min&&(!AK.reg||region(x)===AK.reg)&&(!AK.sek||(SEK[x.sec]||x.sec)===AK.sek)&&(!q||x.s.toLowerCase().indexOf(q)===0||(x.n||"").toLowerCase().indexOf(q)>=0)})}
@@ -328,6 +353,7 @@ var COLS={
  m1:["1 Monat",function(x){return x.pf?x.pf[0]:null},function(x){return cell(x.pf&&x.pf[0],1,"",1)},1],
  m6:["6 Monate",function(x){return x.pf?x.pf[2]:null},function(x){return cell(x.pf&&x.pf[2],1,"",1)},1],
  y1:["1 Jahr",function(x){return x.pf?x.pf[3]:null},function(x){return cell(x.pf&&x.pf[3],1,"",1)},1],
+ zone:["Zone",function(x){var Z=kzStat(x);return Z?Z.s:null},function(x){if(SB.fvS<2)return'<span class="muted">…</span>';var Z=kzStat(x);return Z?'<span class="pill '+(Z.c||"")+'" style="font-size:12px">'+esc(Z.t)+"</span>":'<span class="muted">–</span>'}],
  fv:["Fairer Wert zum Kurs",fvd,function(x){return SB.fvS<2?'<span class="muted">…</span>':cell(fvd(x),0,"",1)},1],
  an:["Kursziel zum Kurs",function(x){return x.an&&x.an.tgt?x.an.up:null},function(x){return cell(x.an&&x.an.tgt?x.an.up:null,0,"",1)},1],
  pe:["KGV",function(x){return x.pe},function(x){return cell(x.pe,1)},1],
@@ -340,7 +366,7 @@ var COLS={
  rsi:["RSI",function(x){return x.rsi},function(x){return cell(x.rsi,0)},1],
  d52:["Unter Hoch",function(x){return x.d52},function(x){return x.d52==null?"–":'<span class="n">−'+num(x.d52,0)+" %</span>"},1],
  sp:["60 Tage",null,function(x){return'<span class="spk">'+spark(x)+"</span>"}]};
-var SETS={standard:["tot","su","kl","m1","fv","sp"],bewertung:["tot","pe","hpe","fv","an","dy","mc"],technik:["tot","st","kl","rsi","d52","m1","m6","y1"],qualitaet:["tot","f","m","su","fv"],alle:["tot","su","kl","d1","m1","m6","y1","fv","an","pe","hpe","dy","f","m","st","rsi","d52","mc"]};
+var SETS={standard:["tot","su","zone","kl","m1","fv","sp"],bewertung:["tot","zone","pe","hpe","fv","an","dy","mc"],technik:["tot","st","kl","rsi","d52","m1","m6","y1"],qualitaet:["tot","f","m","su","fv"],alle:["tot","su","zone","kl","d1","m1","m6","y1","fv","an","pe","hpe","dy","f","m","st","rsi","d52","mc"]};
 var SETN={standard:"Standard",bewertung:"Bewertung",technik:"Technik",qualitaet:"Qualität",alle:"Alle Spalten"};
 function sel(id,val,opts,lab){return'<label class="selw"><span class="vh">'+lab+'</span><select id="'+id+'" aria-label="'+lab+'">'+opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select></label>"}
 function aktien(){sbLoad();var rows=akRows(),P=akPresets();
@@ -371,7 +397,7 @@ function aktien(){sbLoad();var rows=akRows(),P=akPresets();
   if(rows.length>AK.shown)h+='<p style="text-align:center"><button class="btn" type="button" data-more="t">Weitere 100 laden ('+(rows.length-AK.shown)+" übrig)</button></p>";
   return h}
 COLS.name=["Unternehmen",function(x){return x.n||""}];
-function akCard(x){return'<a class="sc" href="#aktie='+encodeURIComponent(x.s)+'"><div class="t"><b>'+esc(x.n)+'</b>'+ring(x.tot).replace('class="ring"','class="ring sm"')+'</div><div class="muted" style="font-size:12px">'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+'</div><div class="px n"><span>'+price(x)+'</span><span class="'+cls(x.p1d)+'" style="font-weight:600">'+pct(x.p1d)+"</span></div>"+spark(x)+'<div class="pills" style="font-size:12px">'+(x.su&&x.su!=="Neutral"?'<span class="pill '+(SUC[x.su]||"")+'">'+esc(x.su)+"</span>":"")+klPill(x)+'</div><div class="why" style="font-size:13px;color:var(--ink2)">'+esc(sentences(x.txt,1))+"</div></a>"}
+function akCard(x){var Z=SB.fvS>=2?kzStat(x):null;return'<a class="sc" href="#aktie='+encodeURIComponent(x.s)+'"><div class="t"><b>'+esc(x.n)+'</b>'+ring(x.tot).replace('class="ring"','class="ring sm"')+'</div><div class="muted" style="font-size:12px">'+esc(x.s)+" · "+esc(LAND[x.c]||x.c||"")+'</div><div class="px n"><span>'+price(x)+'</span><span class="'+cls(x.p1d)+'" style="font-weight:600">'+pct(x.p1d)+"</span></div>"+spark(x)+'<div class="pills" style="font-size:12px">'+(x.su&&x.su!=="Neutral"?'<span class="pill '+(SUC[x.su]||"")+'">'+esc(x.su)+"</span>":"")+klPill(x)+(Z?'<span class="pill '+(Z.c||"")+'">'+esc(Z.t)+'</span>':"")+'</div><div class="why" style="font-size:13px;color:var(--ink2)">'+esc(sentences(x.txt,1))+"</div></a>"}
 function heat(rows){var g={};rows.forEach(function(x){var k=SEK[x.sec]||x.sec||"Sonstige";(g[k]=g[k]||[]).push(x)});
   function col(v){if(v==null)return"var(--sunken)";var a=Math.min(1,Math.abs(v)/4);return v>=0?"color-mix(in srgb, var(--good) "+Math.round(20+a*70)+"%, var(--surface))":"color-mix(in srgb, var(--bad) "+Math.round(20+a*70)+"%, var(--surface))"}
   var h='<p class="note">Kachelgröße nach Börsenwert, Farbe nach Kursänderung am letzten Handelstag.</p><div class="heat">';
