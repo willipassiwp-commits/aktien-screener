@@ -25,8 +25,14 @@ OTHER = [["^VIX", "VIX (Angstbarometer)"], ["^VIX3M", "VIX 3 Monate"], ["^VIX9D"
          ["GLD", "Gold"], ["^TNX", "Rendite 10-jährige US-Anleihe"], ["DX-Y.NYB", "Dollar-Index"],
          ["EURUSD=X", "Euro in Dollar"], ["SPY", "S&P-500-ETF"], ["RSP", "S&P 500 gleichgewichtet"],
          ["CL=F", "Öl (WTI)"]]
+# Anlageklassen mit Momentum-Ampel (05.12.2026, nur Anzeige): Symbol, Name, Art
+ASSETS = [["URTH", "MSCI World (ETF)", "Index"], ["^GSPC", "S&P 500", "Index"], ["^NDX", "Nasdaq 100", "Index"],
+          ["^GDAXI", "DAX", "Index"], ["^STOXX50E", "Euro Stoxx 50", "Index"], ["^N225", "Nikkei 225", "Index"],
+          ["GC=F", "Gold", "Edelmetall"], ["SI=F", "Silber", "Edelmetall"], ["HG=F", "Kupfer", "Rohstoff"],
+          ["CL=F", "Öl (WTI)", "Rohstoff"], ["BTC-USD", "Bitcoin", "Krypto"], ["ETH-USD", "Ethereum", "Krypto"]]
 HOME = ["^GSPTSE", "^FTSE", "^N225", "^HSI", "^TWII", "^KS11", "^NSEI", "^AXJO", "000001.SS", "^STI"]
 ALL = [s for s, _ in US_IDX + EU_IDX + SECTORS + OTHER] + HOME
+ALL += [a[0] for a in ASSETS if a[0] not in ALL]
 # Börsenendung -> Vergleichsindex (Name, Symbol)
 HOME_IDX = {"": ("S&P 500", "^GSPC"), "TO": ("TSX", "^GSPTSE"), "L": ("FTSE 100", "^FTSE"), "T": ("Nikkei 225", "^N225"),
             "HK": ("Hang Seng", "^HSI"), "TW": ("Taiwan-Index", "^TWII"), "KS": ("KOSPI", "^KS11"),
@@ -523,6 +529,36 @@ def update_text(D, iv, br, trig, ev_recent, eur):
     return {"txt": " ".join(parts), "trig": trig_txt, "eu": eu_txt}
 
 
+def asset_momentum(df):
+    """Momentum 0–100 wie in der Aktien-Ampel, ohne Gewinnrevisionen (Gewichte 40/40/20):
+    200-Tage-Linie (Kurs darüber 50 %, Linie steigt 50 %), Rendite 12 Monate ohne den letzten Monat
+    (−30 % = 0, +30 % = 100) und Abstand zum 52-Wochen-Hoch (0 % = 100, −50 % = 0)."""
+    c = df["Close"].astype(float).dropna()
+    if len(c) < 230:
+        return None
+    last = float(c.iloc[-1])
+    s200 = c.rolling(200).mean()
+    ma = (50 if last > s200.iloc[-1] else 0) + (50 if s200.iloc[-1] > s200.iloc[-21] else 0)
+    # Kalendertage statt Handelstage, damit Krypto (7 Tage die Woche) vergleichbar bleibt
+    t = c.index[-1]
+    def at(days):
+        sub = c[c.index <= t - pd.Timedelta(days=days)]
+        return float(sub.iloc[-1]) if len(sub) else None
+    a1, a12 = at(30), at(365)
+    r12 = (a1 / a12 - 1) if a1 and a12 else None
+    hi = float(c[c.index > t - pd.Timedelta(days=365)].max())
+    d52 = last / hi - 1 if hi else None
+    parts = [[0.4, ma]]
+    if r12 is not None:
+        parts.append([0.4, max(0.0, min(100.0, 50 + r12 * 100 * 50 / 30))])
+    if d52 is not None:
+        parts.append([0.2, max(0.0, min(100.0, 100 + d52 * 200))])
+    w = sum(q[0] for q in parts)
+    v = sum(q[0] * q[1] for q in parts) / w
+    return {"v": round(v), "ma": [bool(last > s200.iloc[-1]), bool(s200.iloc[-1] > s200.iloc[-21])],
+            "r12": _sig(r12 * 100, 3) if r12 is not None else None, "h": _sig(d52 * 100, 3) if d52 is not None else None}
+
+
 def fetch():
     try:
         return download(ALL)
@@ -551,6 +587,16 @@ def run(us_closes, path, mega_earn=None, D=None):
         out["eu"] = [[s, NAMES[s], iv[s]] for s, _ in EU_IDX if s in iv]
         out["sec"] = [[s, NAMES[s], iv[s]] for s, _ in SECTORS if s in iv]
         out["oth"] = [[s, NAMES[s], iv[s]] for s, _ in OTHER if s in iv and s not in ("SPY", "^VIX9D")]
+        try:                                       # Anlageklassen mit Momentum-Ampel (nur Anzeige)
+            al = []
+            for s, n, k in ASSETS:
+                if s in D and s in iv:
+                    mo = asset_momentum(D[s])
+                    if mo:
+                        al.append([s, n, k, iv[s], mo])
+            out["as"] = al
+        except Exception as e:  # noqa: BLE001
+            print("Anlageklassen übersprungen:", type(e).__name__, flush=True)
         br = breadth(us_closes)
         if br is not None:
             out["br"] = {"o50": round(float(br["o50"].iloc[-1]) * 100), "o200": round(float(br["o200"].iloc[-1]) * 100),

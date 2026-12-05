@@ -767,6 +767,36 @@ def main():
         traceback.print_exc()
         ok &= check("Musterdepot", False, repr(e))
 
+    try:                                           # Zusatzanzeigen nach dem Black-Oak-Vergleich (extras.py, market.py)
+        import extras
+        import market as mkt_
+        import numpy as np_
+        idx = pd.date_range("2026-01-01", periods=40, freq="B")
+        H, L = np_.full(40, 101.0), np_.full(40, 99.0)
+        H[20:], L[20:] = 111.0, 108.0
+        ok &= check("Kurslücke nach oben erkannt", extras.gaps(pd.DataFrame({"High": H, "Low": L}, index=idx)) == [[19, 101.0, 108.0, 1]])
+        L2 = L.copy(); L2[30] = 104.0
+        ok &= check("Kurslücke teilweise gefüllt", extras.gaps(pd.DataFrame({"High": H, "Low": L2}, index=idx)) == [[19, 101.0, 104.0, 1]])
+        L3 = L.copy(); L3[30] = 100.5
+        ok &= check("Kurslücke geschlossen", extras.gaps(pd.DataFrame({"High": H, "Low": L3}, index=idx)) == [])
+        prev = {"A": [60, "Neutral", None, "ue", 100, 1.0, 50, 0, "A AG"]}
+        cur = {"A": [67, "Trendstark", None, "kz", 115, -6.0, 48, 1, "A AG"]}
+        ev = extras.events(prev, cur, "2026-12-05")
+        kinds = sorted(e[2] for e in ev)
+        ok &= check("Änderungen: Zone, Score, Einordnung, fairer Wert, Schätzung, Golden Cross",
+                    kinds == ["cx", "fv", "rev", "score", "su", "zone"], ev)
+        ok &= check("Änderungen: deutsche Zahlen", any("+7 auf 67" in e[3] for e in ev) and any("−6,0 %" in e[3] for e in ev), ev)
+        ok &= check("Änderungen: nichts bei gleichem Stand", extras.events(prev, prev, "2026-12-05") == [])
+        ci = pd.date_range("2024-01-01", periods=600, freq="B")
+        up_ = mkt_.asset_momentum(pd.DataFrame({"Close": pd.Series(np_.linspace(100, 200, 600), index=ci)}))
+        dn_ = mkt_.asset_momentum(pd.DataFrame({"Close": pd.Series(np_.linspace(200, 100, 600), index=ci)}))
+        ok &= check("Momentum Anlageklassen: Aufwärtstrend stark, Abwärtstrend schwach",
+                    up_["v"] >= 66 and dn_["v"] < 33, (up_, dn_))
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        ok &= check("Zusatzanzeigen (extras/market)", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])

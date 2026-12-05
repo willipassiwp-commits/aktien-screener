@@ -25,6 +25,7 @@ from scoring import (consensus_refs, horizon_scores,  # noqa: E402
                      FIN_PE_FACTOR, FIN_TH, G_CAP, HOT_MIN, TH, TH_ALL, VERSION, WEIGHTS, finalize, num, pct,  # noqa: E402
                      price_metrics, score, short_analysis)
 import external  # noqa: E402
+import extras  # noqa: E402
 import market  # noqa: E402
 import shortplus  # noqa: E402
 
@@ -792,6 +793,12 @@ def main():
             sa = None
         if sa:
             rec["ka"], daily[s] = sa
+            try:                                   # offene Kurslücken aus Tageshoch und -tief, nur Anzeige
+                gp = extras.gaps(df)
+                if gp:
+                    daily[s]["gp"] = gp
+            except Exception:
+                pass
         try:                                       # Erweiterte Kurzfristanalyse (Markt, Wende-Treppe, frühere Fälle)
             hname, hsym = market.home_index(s)
             secname = rec.get("sec") or fund.get("sector") or ""
@@ -984,6 +991,10 @@ def main():
         print("Regel-Depot:", musterdepot.run(), flush=True)
     except Exception as e:  # noqa: BLE001
         print("Regel-Depot übersprungen:", type(e).__name__, e, flush=True)
+    try:                                           # Was hat sich geändert (Vergleich mit dem Vortag), nur Anzeige
+        print("Änderungen:", extras.changes_run(), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Änderungen übersprungen:", type(e).__name__, e, flush=True)
 
 
 if __name__ == "__main__":
