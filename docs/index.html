@@ -1347,8 +1347,41 @@ body[data-tab="start"] .nfmk,body[data-tab="markt"] .nfmk{display:none}
 .nfdpm>section.panel{border:0!important;border-top:1px solid var(--line2)!important;border-radius:0 0 var(--r8) var(--r8)!important;margin:0}
 .nfdpm.leer>summary b::after{content:" (hier fängst du an)";font-weight:400;color:var(--muted)}
 #tab-depot>#dp-head:not(:empty){background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px;margin-bottom:14px}
-@media (max-width:900px){.nfmk{font-size:12px;padding:4px 10px}}
+@media (max-width:900px){.nfmk{font-size:12px;padding:4px 10px;margin-right:auto}.topr{flex-wrap:wrap;row-gap:6px}.topr .stand{flex:1 1 100%;order:-1}}
 @media print{.nfmk,.nfdpm{display:none}}
+/* ===== Neue Oberfläche, Schritt D (06.12.2026): Steckbrief-Kopf ===== */
+#detail .dwbar{gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line2);margin-bottom:16px}
+#detail .dwbar .link{text-decoration:none!important;border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);padding:7px 12px;color:var(--fg)!important;font-size:13px}
+#detail .dwbar .link:hover{border-color:var(--brass)}
+#detail .dwbar .backlist{border-color:transparent;background:none;padding-left:0;font-weight:600}
+.nfpn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.nfpb{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);cursor:pointer;color:var(--fg)}
+.nfpb:disabled{opacity:.35;cursor:default}.nfpb:not(:disabled):hover{border-color:var(--brass)}
+#detail .nfhd{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+#detail .nfhd>*:not(.nfring){grid-column:2}
+.nfring{--v:0;grid-column:1;grid-row:1 / span 3;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--brass) calc(var(--v)*1%),var(--line2) 0);display:flex;align-items:center;justify-content:center;margin-top:4px}
+.nfring.b4{background:conic-gradient(var(--good) calc(var(--v)*1%),var(--line2) 0)}.nfring.b1{background:conic-gradient(var(--bad) calc(var(--v)*1%),var(--line2) 0)}
+.nfring span{width:50px;height:50px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px;font-weight:600}
+#detail .dhead h2{font-family:var(--serif);font-size:30px;line-height:1.2}
+#detail .dhead .star{border:1px solid var(--line);border-radius:var(--r8);padding:2px 8px;font-size:16px;vertical-align:middle;background:var(--surface)}
+#detail .dhead .star.on{background:var(--sand);border-color:var(--brass)}
+@media (max-width:900px){.nfring{width:52px;height:52px}.nfring span{width:40px;height:40px;font-size:16px}#detail .dhead h2{font-size:23px}#detail .nfhd{column-gap:12px}.dwsrch{display:none!important}}
+@media print{.nfpn{display:none}}
+/* ===== Neue Oberfläche, Schritte F und G2 (06.12.2026) ===== */
+.pgrp>span{flex:none;white-space:nowrap}
+#nf-mk{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.nfmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nfmc{background:var(--sunken);border-radius:var(--r8);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.nfk{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass-ink);font-weight:600}
+.nfbig{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.2}
+.nfs{font-size:13px}
+.nfg{width:100%;max-width:230px;margin:0 auto;display:block}
+.nfl{width:100%;height:44px;display:block}
+.nfbl{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px;display:flex;flex-direction:column;gap:2px;color:var(--muted)}.nfbl li.ok{color:var(--good)}
+.nfas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nfa{border:1px solid var(--line);border-radius:var(--r8);padding:12px 14px;background:var(--surface)}
+@media (max-width:900px){.nfmg{grid-template-columns:minmax(0,1fr)}.nfas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){.nfas{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -3846,6 +3879,39 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.id==="nf-dpm"&&String(t.open)!==t.dataset.want)t.dataset.user="1"},true);
   var ra=renderAll;renderAll=function(){ra.apply(this,arguments);try{mkText()}catch(e){}};
   try{dpWrap()}catch(e){}
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt D (06.12.2026): Steckbrief-Kopf mit Score-Ring und ◀ ▶ zur vorherigen/nächsten Aktie der aktuellen Liste. Öffnen über das vorhandene data-gostock. Inhalte unverändert. */
+(function(){try{
+  function lst(){try{if(S.tab==="rangliste"&&typeof filtered==="function")return filtered()}catch(e){}return(S.all||[]).slice().sort(function(a,b){return b.total-a.total})}
+  var rd=renderDetail;renderDetail=function(){rd.apply(this,arguments);try{
+    var x=S.sel&&S.by&&S.by[S.sel],d=$("detail");if(!x||!d)return;
+    var hd=d.querySelector(".dhead");if(hd&&!hd.querySelector(".nfring")){var t=Math.max(0,Math.min(100,x.total||0));var r=document.createElement("div");r.className="nfring b"+band(x.total);r.title="Gesamtscore";r.style.setProperty("--v",t.toFixed(0));r.innerHTML='<span class="num">'+fmt(x.total,0)+"</span>";var nb=hd.querySelector(":scope > div");if(nb){nb.classList.add("nfhd");nb.insertBefore(r,nb.firstChild)}else hd.insertBefore(r,hd.firstChild)}
+    var bar=d.querySelector(".dwbar");if(bar&&!bar.querySelector(".nfpn")){var L=lst(),i=L.indexOf(x),pv=i>0?L[i-1]:null,nx=i>=0&&i<L.length-1?L[i+1]:null;
+      var w=document.createElement("span");w.className="nfpn";
+      w.innerHTML=(i>=0?'<span class="muted">'+(i+1)+" von "+L.length+"</span>":"")+'<button type="button" class="nfpb"'+(pv?' data-gostock="'+esc(pv.s)+'" title="'+esc(pv.n)+'"':" disabled")+' aria-label="Vorherige Aktie">◀</button><button type="button" class="nfpb"'+(nx?' data-gostock="'+esc(nx.s)+'" title="'+esc(nx.n)+'"':" disabled")+' aria-label="Nächste Aktie">▶</button>';
+      bar.appendChild(w)}
+  }catch(e){}};
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritte F und G2 (06.12.2026): Aktien-Überschrift, Markt-Übersicht oben im Reiter Markt (Tacho, Marktbreite, Anlageklassen als Karten).
+   Die Übersicht liest nur S.d.mx; der bisherige Markt-Inhalt und die Heatmap bleiben vollständig darunter. */
+(function(){try{
+  try{var pt=document.querySelector("#tab-rangliste .tbar .ptitle");if(pt&&pt.textContent.trim()==="Rangliste")pt.textContent="Aktien"}catch(e){}
+  function gauge(v,lb){v=Math.max(0,Math.min(100,v||0));var a=Math.PI*(1-v/100),x=(100+80*Math.cos(a)).toFixed(1),y=(100-80*Math.sin(a)).toFixed(1);
+    return'<svg viewBox="0 0 200 116" class="nfg" role="img" aria-label="Angst und Gier '+v+' von 100"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="14"/><path d="M20 100 A80 80 0 0 1 '+x+" "+y+'" fill="none" stroke="'+(v<45?"var(--bad)":v>55?"var(--good)":"var(--mid)")+'" stroke-width="14"/><text x="100" y="92" text-anchor="middle" font-size="30" font-weight="600" fill="var(--fg)" font-family="Source Serif 4,serif">'+v+'</text><text x="100" y="112" text-anchor="middle" font-size="12" fill="var(--muted)">'+esc(lb||"")+"</text></svg>"}
+  function line(v,col){if(!v||v.length<2)return"";var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);if(hi===lo)hi+=1;return'<svg viewBox="0 0 200 50" class="nfl" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" points="'+v.map(function(y,i){return(i*200/(v.length-1)).toFixed(1)+","+(48-(y-lo)/(hi-lo)*46).toFixed(1)}).join(" ")+'"/></svg>'}
+  function build(){var m=S.d&&S.d.mx;if(!m)return"";var fg=m.fg||{},br=m.br||{},bot=m.bot||[],A=m.as||[];
+    var h='<div class="nfmg"><div class="nfmc"><div class="nfk">Angst und Gier</div>'+gauge(fg.v,fg.lb)+'<div class="nfs muted">vor einer Woche '+fmt(fg.w1,0)+" · vor einem Monat "+fmt(fg.m1,0)+'</div></div>'+
+     '<div class="nfmc"><div class="nfk">Marktbreite USA</div><div class="nfbig num">'+fmt(br.o50,0)+' %</div><div class="nfs">über der 50-Tage-Linie · '+fmt(br.o200,0)+" % über der 200-Tage-Linie</div>"+line(br.o50h,"var(--brass)")+'<div class="nfs muted">gestiegen '+fmt(br.adv,0)+" %, gefallen "+fmt(br.dec,0)+" % am letzten Tag</div></div>"+
+     '<div class="nfmc"><div class="nfk">Bodensignale</div><div class="nfbig num">'+bot.filter(function(b){return b[1]}).length+" von "+bot.length+'</div><div class="nfs">erfüllt</div><ul class="nfbl">'+bot.map(function(b){return'<li class="'+(b[1]?"ok":"")+'">'+(b[1]?"✓ ":"· ")+esc(b[0])+"</li>"}).join("")+"</ul></div></div>";
+    if(A.length)h+='<div class="nfh" style="margin-top:4px"><h2>Indizes und Anlageklassen</h2><span class="muted">Momentum 0–100: ab 66 stark, unter 33 schwach</span></div><div class="nfas">'+A.map(function(q){var v=q[3]||{},k=q[4]||{},w=k.v>=66?"good":k.v<33?"bad":"mid";
+      return'<div class="nfa"><div class="nfs">'+esc(q[1])+' <span class="muted">'+esc(q[2])+'</span></div><div class="nfbig num" style="font-size:22px">'+fmt(v.p,v.p<10?2:v.p<1000?1:0)+'</div><div class="nfs num"><span class="'+cls(v.d1)+'">'+sgp((v.d1||0)*100,1)+'</span> <span class="muted">· 1 M '+sgp((v.m1||0)*100,1)+'</span></div><div class="nfpills" style="margin-top:6px"><span class="nfp '+w+'">Momentum '+k.v+"</span>"+(k.h!=null?'<span class="nfp">'+sgp(k.h,0)+" zum Hoch</span>":"")+"</div></div>"}).join("")+"</div>";
+    return h}
+  function put(){try{if(S.tab!=="markt")return;var t=$("tab-markt");if(!t)return;var s=$("nf-mk");if(!s){s=document.createElement("section");s.id="nf-mk";s.className="panel pad";t.insertBefore(s,t.firstChild)}var c=build();s.innerHTML=c;s.hidden=!c}catch(e){}}
+  var st=setTab;setTab=function(){st.apply(this,arguments);put()};
+  var ra=renderAll;renderAll=function(){ra.apply(this,arguments);put()};
+  put();
 }catch(e){}})();
 })();
 
