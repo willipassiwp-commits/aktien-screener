@@ -1337,6 +1337,18 @@ nav.tabs[data-cur=insider] button[data-tab=chancen]{background:var(--sand);color
 @media (max-width:360px){.nfgrid{grid-template-columns:minmax(0,1fr)!important}}
 
 @media print{#nf-start{display:none}}
+/* ===== Neue Oberfläche, Schritte G und H (06.12.2026): Marktleiste und Depot ===== */
+body:not([data-tab="start"]):not([data-tab="markt"]) #mstrip{display:none!important}
+.nfmk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:5px 12px;cursor:pointer;color:var(--fg);font:inherit;font-size:13px;white-space:nowrap}
+body[data-tab="start"] .nfmk,body[data-tab="markt"] .nfmk{display:none}
+.nfmkd{width:8px;height:8px;border-radius:50%;background:var(--muted)}.nfmkd.green{background:var(--good)}.nfmkd.yellow{background:var(--mid)}.nfmkd.red{background:var(--bad)}.nfmkd.blue{background:#1d4f91}
+.nfdpm{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);margin:14px 0}
+.nfdpm>summary{cursor:pointer;padding:14px 20px;font-size:15px;list-style-position:inside}
+.nfdpm>section.panel{border:0!important;border-top:1px solid var(--line2)!important;border-radius:0 0 var(--r8) var(--r8)!important;margin:0}
+.nfdpm.leer>summary b::after{content:" (hier fängst du an)";font-weight:400;color:var(--muted)}
+#tab-depot>#dp-head:not(:empty){background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px;margin-bottom:14px}
+@media (max-width:900px){.nfmk{font-size:12px;padding:4px 10px}}
+@media print{.nfmk,.nfdpm{display:none}}
 </style>
 </head>
 <body>
@@ -3813,6 +3825,27 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   var rs=renderStart;renderStart=function(){rs.apply(this,arguments);try{var box=$("st-body");if(!box||!S.all||!S.all.length)return;var old=$("nf-start");if(old)old.remove();
     var d=document.createElement("div");d.id="nf-start";d.innerHTML=block();var ld=box.querySelector(".tnlead");if(ld&&ld.parentNode)ld.parentNode.insertBefore(d,ld.nextSibling);else box.insertBefore(d,box.firstChild)}catch(e){}};
   if(S.tab==="start")renderStart();
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritte G und H (06.12.2026): Marktleiste nur auf Heute und Markt, sonst ein kleiner Markt-Knopf im Kopf.
+   Depot: zuerst das Ergebnis, „Positionen verwalten“ aufklappbar am Ende (bei leerem Depot offen oben). Elemente werden nur umgehängt, IDs und Funktionen bleiben. */
+(function(){try{
+  function tabMark(){try{document.body.setAttribute("data-tab",S.tab||"")}catch(e){}}
+  var st=setTab;setTab=function(){st.apply(this,arguments);tabMark()};tabMark();
+  var mk=document.createElement("button");mk.type="button";mk.className="nfmk";mk.id="nfmk";mk.setAttribute("data-tab-go","markt");
+  function mkText(){try{var L=S.d&&S.d.mx&&S.d.mx.light;mk.innerHTML=L?'<span class="nfmkd '+esc(L.c||"")+'"></span>Markt: '+esc(L.lb):"Markt";mk.hidden=!L}catch(e){}}
+  var tr=document.querySelector("header.top .topr");if(tr)tr.insertBefore(mk,tr.firstChild);mkText();
+  var dpm=null;
+  function dpWrap(){var tab=$("tab-depot");if(!tab)return;
+    if(!dpm){var pn=tab.querySelector(":scope > section.panel.pad");if(!pn)return;dpm=document.createElement("details");dpm.id="nf-dpm";dpm.className="nfdpm";
+      dpm.innerHTML='<summary><b>Positionen verwalten</b><span class="muted"> · eintragen, Datei einlesen, Risikoprofil, Depot leeren</span></summary>';tab.insertBefore(dpm,pn);dpm.appendChild(pn)}
+    var n=(S.depot&&S.depot.pos||[]).length;
+    if(n){tab.appendChild(dpm);if(!dpm.dataset.user){dpm.dataset.want="false";dpm.open=false}}else{tab.insertBefore(dpm,tab.firstChild);dpm.dataset.want="true";dpm.open=true}
+    dpm.classList.toggle("leer",!n)}
+  var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);try{dpWrap();mkText()}catch(e){}};
+  document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.id==="nf-dpm"&&String(t.open)!==t.dataset.want)t.dataset.user="1"},true);
+  var ra=renderAll;renderAll=function(){ra.apply(this,arguments);try{mkText()}catch(e){}};
+  try{dpWrap()}catch(e){}
 }catch(e){}})();
 })();
 
