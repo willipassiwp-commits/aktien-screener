@@ -1382,6 +1382,159 @@ body[data-tab="start"] .nfmk,body[data-tab="markt"] .nfmk{display:none}
 .nfa{border:1px solid var(--line);border-radius:var(--r8);padding:12px 14px;background:var(--surface)}
 @media (max-width:900px){.nfmg{grid-template-columns:minmax(0,1fr)}.nfas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:380px){.nfas{grid-template-columns:minmax(0,1fr)}}
+/* ===== Neue Oberfläche, Schritt I (06.12.2026): Kopf in einer Zeile und Heute wie im Entwurf D0. Nur Darstellung. ===== */
+header.top{position:sticky;top:0;z-index:30;background:none;border:0;border-image:linear-gradient(var(--surface) calc(100% - 1px),var(--line) 0) fill 0 / 0 / 0 100vmax;display:flex;align-items:center;gap:20px;padding:10px 0;margin-bottom:24px;flex-wrap:nowrap}
+header.top .brand .mark{display:none}
+header.top .brand h1{font-family:var(--serif);font-size:21px;font-weight:600;white-space:nowrap;margin:0}
+header.top nav.tabs{margin:0;padding:0;border:0;flex-wrap:nowrap}
+header.top .topr{margin-left:0;flex-wrap:nowrap}
+header.top>.nfmk{margin-left:auto}header.top>.nfsrch{margin-left:auto}header.top>.nfmk+.nfsrch{margin-left:0}
+header.top .topr>.stand{display:none}
+#mstrip{display:none!important}
+.nfsrch{position:relative}
+.nfsrch label{display:flex;align-items:center;gap:8px;width:240px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);color:var(--muted);cursor:text}
+.nfsrch input{border:0;outline:0;flex:1;min-width:0;width:100%;background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:0}
+.nfsrch .kbd{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+.nfsres{position:absolute;top:42px;right:0;width:340px;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px;z-index:60}
+.nfsres button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;color:var(--fg);font:inherit;cursor:pointer}
+.nfsres button.act,.nfsres button:hover{background:var(--sand)}
+.nfsres small{color:var(--muted)}.nfsres .sc{margin-left:auto;font-weight:600}
+.nfstand{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.nfstand i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.mehrpop .stand{display:block;font-size:12px;line-height:1.5;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2);margin-bottom:4px;text-align:left}
+.mehrpop .themebtn{display:flex!important;width:100%;border:0!important;background:none!important;padding:10px!important;justify-content:flex-start;gap:6px}
+.mehrpop .themebtn:hover{background:var(--sand)!important}
+.mehrpop{min-width:260px}
+/* Heute */
+#tab-start article.tn{max-width:none!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:24px}
+#tab-start article.tn>header.tnmast,#tab-start article.tn>section.tnlead{display:none!important}
+#tab-start article.tn>section:not(#nf-lead):not(.nfchw){background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:20px!important;margin:0!important;border-top:1px solid var(--line)!important}
+#tab-start #nf-start{margin:0}#tab-start #nf-start .nfsec{background:var(--surface)}
+#tab-start .tnsh h3{font-family:var(--serif);font-size:22px;font-weight:600}
+.nflead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.nflt{display:flex;flex-direction:column;gap:12px}
+.nfkick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-ink);font-weight:600}
+.nflt h2{margin:0;font-family:var(--serif);font-size:40px;line-height:1.15;font-weight:600}
+.nflt .nfsub{margin:0;font-size:16px;line-height:1.55}
+.nflt .nftx{margin:0;font-size:14px;line-height:1.6}
+.nfpl{display:flex;gap:8px;flex-wrap:wrap}
+.nfpl>span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--sand);font-size:13px}
+.nfpl>span.blue{background:#dde6f3;color:#1d4f91;font-weight:600}.nfpl>span.green{background:var(--good-soft);color:var(--good);font-weight:600}.nfpl>span.yellow{background:var(--mid-soft);color:var(--mid);font-weight:600}.nfpl>span.red{background:var(--bad-soft);color:var(--bad);font-weight:600}
+:root[data-theme="dark"] .nfpl>span.blue{background:#1b2738;color:#8fb3e6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nfpl>span.blue{background:#1b2738;color:#8fb3e6}}
+.nfpl .nfmkd{flex:none}
+.nflt .nfmore{align-self:flex-start;border:0;background:none;padding:0;color:var(--brass-ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.nfkp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nfkpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:14px 16px;min-width:0}
+.nfkpi .l{font-size:13px;color:var(--muted)}
+.nfkpi .v{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.3}
+.nfkpi .d{font-weight:600;font-size:14px}.nfkpi .d2{font-size:12.5px;color:var(--muted);margin-top:2px}
+.nflr{display:flex;flex-direction:column;gap:12px}
+.nflr .tnfg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:12px 16px;margin:0}
+.nfchw{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start;margin:0}
+.nfcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.nfcard .nfact{margin-left:auto;border:0;background:none;padding:0;color:var(--brass-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.nfcnts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nfcnt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:var(--r8);background:var(--sunken);padding:12px;cursor:pointer;color:var(--fg);font:inherit;text-align:left}
+.nfcnt:hover{outline:2px solid var(--brass)}.nfcnt b{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--brass-ink)}.nfcnt span{font-size:13px}
+.nfrows{display:flex;flex-direction:column}
+.nfrows button{display:grid;grid-template-columns:minmax(0,200px) auto minmax(0,1fr) 40px;gap:12px;align-items:center;padding:10px 4px;border:0;border-top:1px solid var(--line2);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.nfrows button:hover{background:var(--sunken)}
+.nfrows b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfrows .why{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfrows .sc{text-align:right;font-weight:600}
+.nfdl{display:grid;grid-template-columns:56px 1fr;gap:8px 12px;font-size:13px}
+.tnkz .tnkzr button{background:var(--sunken)!important;border:0!important;border-radius:var(--r8)!important}
+@media (max-width:1100px){header.top .nfsrch label{width:180px}header.top .nfstand{display:none}}
+@media (max-width:900px){
+  header.top{flex-wrap:wrap;gap:8px 12px;padding:8px 0;margin-bottom:16px;border-image:none;background:var(--bg);position:relative}
+  header.top .topr{width:auto;flex:1;justify-content:flex-end;gap:8px}
+  header.top .nfsrch{order:5;flex:1 1 100%}
+  header.top .nfsrch label{width:100%}
+  header.top>.nfmk{margin-left:auto}
+  .nfsres{left:0;right:0;width:auto}
+  .nflead,.nfchw{grid-template-columns:minmax(0,1fr)}
+  .nflt h2{font-size:28px}
+  .nfcnts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nfrows button{grid-template-columns:minmax(0,1fr) auto 36px}.nfrows .why{display:none}
+}
+@media print{header.top{position:static}.nfsrch,.nfstand{display:none}}
+header.top{margin-top:-20px}
+#tab-start .tnkzr button>:first-child{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--brass-ink)}
+@media (max-width:900px){header.top{margin-top:-20px}#tab-start .tnkzr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mehrpop .themebtn #themelbl::before{content:"Farbmodus: "}
+/* ===== Neue Oberfläche, Schritt J (06.12.2026): Steckbrief wie im Entwurf. Nur Anordnung und Aussehen, alle Inhalte bleiben. ===== */
+.main.with-detail.dwide #detail{background:none!important;border:0!important;padding:0!important}
+#detail .dwbar{border-bottom:0;margin-bottom:8px;padding-bottom:4px}
+#detail .dwrap{display:flex;flex-direction:column;gap:20px}
+#detail .dhead{display:flex;flex-direction:column;gap:20px;border:0!important;padding:0!important;margin:0!important}
+#detail .nfhd{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:16px!important;align-items:center}
+#detail .nfhd>.nflogo{grid-column:1;grid-row:1 / span 3;align-self:start;margin-top:6px}
+#detail .nfhd>.nflogo .logo,#detail .nfhd>.nflogo img,#detail .nfhd>.nflogo>*{width:48px!important;height:48px!important;font-size:15px}
+#detail .nfhd>*:not(.nfring):not(.nflogo):not(.nfhr){grid-column:2!important}
+#detail .nfhd>.nfhr{grid-column:3;grid-row:1 / span 3;display:flex;align-items:center;gap:12px}
+#detail .nfhd .nfring{grid-column:auto;grid-row:auto;margin:0}
+#detail .nfhd h2{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0}
+.nfpx{font-family:var(--serif);font-size:26px;font-weight:600;white-space:nowrap}.nfpx small{font-family:var(--text);font-size:15px;font-weight:600;margin-left:8px}
+#detail .dhead .star{font-size:14px!important;padding:8px 14px!important;cursor:pointer}
+#detail .nfhr .star::after{content:" Watchlist"}
+#detail .nftiles{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+#detail .nftiles>*{background:var(--surface);border:1px solid var(--line)!important;border-radius:var(--r8);padding:16px 18px!important;margin:0!important;min-width:0}
+#detail .nftiles .fvh{display:contents}
+#detail .nftiles .fvh>div{background:var(--surface);border:1px solid var(--line)!important;border-radius:var(--r8);padding:16px 18px!important;margin:0!important;min-width:0}
+#detail .dhs svg{max-width:100%}
+#detail p.dline{margin:0;font-size:12px}
+#detail nav.dnav{justify-content:flex-start!important;gap:4px!important;border-bottom:1px solid var(--line)!important;position:sticky;top:57px;z-index:5;background:var(--bg)!important;margin:0!important;padding:0!important}
+#detail nav.dnav button{flex:none!important;padding:10px 14px!important;border:0!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;color:var(--muted);font-weight:500;background:none!important}
+#detail nav.dnav button[aria-selected=true],#detail nav.dnav button.on,#detail nav.dnav button[aria-current]{border-bottom-color:var(--brass)!important;color:var(--fg)!important;font-weight:600}
+#detail section.dch{background:none!important;border:0!important;padding:0!important}
+#detail section.dch>.dchh{margin-bottom:12px}
+#detail .nfov{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start;margin-bottom:20px}
+#detail .nfov>div{display:flex;flex-direction:column;gap:20px;min-width:0}
+#detail .nfov>div>*,#detail section.dch>.sec,#detail section.dch>details.dfold,#detail section.dch>.kpis,#detail section.dch>div:not(.dchh):not(.nfov){background:var(--surface);border:1px solid var(--line)!important;border-radius:var(--r8);padding:18px 20px!important;margin:0 0 20px!important;min-width:0}
+#detail .nfov>div>*{margin:0!important}
+#detail .nfov .gb .gbk,#detail .nfov .ab .gbk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-ink);font-weight:600}
+#detail .nfov .gb .gbh{font-family:var(--serif);font-size:21px;line-height:1.35}
+#detail .nfov .srb .two{grid-template-columns:minmax(0,1fr)!important}
+@media (max-width:900px){
+  #detail .nfhd{grid-template-columns:auto minmax(0,1fr)!important}
+  #detail .nfhd>.nfhr{grid-column:1 / -1;grid-row:auto;margin-top:10px}
+  #detail .nfhd>.nflogo{display:none}
+  #detail .nfhd>*:not(.nfring):not(.nflogo):not(.nfhr){grid-column:1 / -1!important}
+  #detail .nftiles,#detail .nfov{grid-template-columns:minmax(0,1fr)}
+  #detail nav.dnav{overflow-x:auto;flex-wrap:nowrap!important;top:0}
+  .nfpx{font-size:20px}
+}
+@media print{#detail nav.dnav{position:static}}
+#detail .nfhr .star{color:var(--fg)!important;opacity:1!important;background:var(--surface)}
+#detail .nfhr .star[aria-pressed=true]{background:var(--sand);border-color:var(--brass)}
+#detail .nfov .b3g{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important}
+#detail .nfov>div>*{overflow-x:auto}
+/* ===== Neue Oberfläche, Schritt K (06.12.2026): Markt und Depot wie im Entwurf. Nur Darstellung. ===== */
+#nf-mk{background:none!important;border:0!important;padding:0!important;gap:20px}
+#nf-mk .nftt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}#nf-mk .nftt h2{font-family:var(--serif);font-size:34px;font-weight:600;margin:0}
+#nf-mk .nfmg{grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:20px}
+#nf-mk .nfmc{background:var(--surface);border:1px solid var(--line);padding:18px 20px;gap:8px}
+#nf-mk .nfmc.nfbot{grid-column:1 / -1}
+#nf-mk .nfbot .nfbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 20px}
+#nf-mk .nfamp h3{font-family:var(--serif);font-size:26px;font-weight:600;margin:4px 0 0;display:flex;align-items:center;gap:10px}
+#nf-mk .nfamp h3 .nfmkd{width:14px;height:14px}
+#nf-mk .nfamp ul{margin:4px 0 0;padding-left:16px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.nfhist{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}.nfhist .nfmkd{width:12px;height:12px}
+#nf-mk .nfaw{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+#nf-mk .nfa{background:var(--surface)}
+#tab-markt>#nf-mk~*{margin-top:0}
+@media (max-width:900px){#nf-mk .nfmg{grid-template-columns:minmax(0,1fr)}#nf-mk .nftt h2{font-size:28px}}
+/* Depot */
+.nfdph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.nfdph h2{font-family:var(--serif);font-size:34px;font-weight:600;margin:0}
+.nfdph .nfbtn{margin-left:auto;align-self:center}
+.nfbtn{border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);padding:8px 14px;cursor:pointer;color:var(--fg);font:inherit;font-size:14px}
+.nfbtn:hover{border-color:var(--brass)}
+.nfdpe{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:40px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:16px}
+.nfdpe h3{font-family:var(--serif);font-size:22px;font-weight:600;margin:0}.nfdpe p{margin:0}
+.nfdpe .nfbr{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (max-width:900px){.nfdph h2{font-size:28px}}
+@media print{.nfdph .nfbtn,.nfdpe{display:none}}
+#tab-depot.nfleer #dp-analysis{display:none}
 </style>
 </head>
 <body>
@@ -3912,6 +4065,136 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   var st=setTab;setTab=function(){st.apply(this,arguments);put()};
   var ra=renderAll;renderAll=function(){ra.apply(this,arguments);put()};
   put();
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt I (06.12.2026): Kopf in einer Zeile (Name, Reiter, Suche, Stand, Mehr) und Heute wie im Entwurf.
+   Elemente werden nur umgehängt (IDs bleiben); neue Teile lesen nur vorhandene Daten (S.d.mx, S.all). Die Tagesnotiz bleibt vollständig erhalten. */
+(function(){try{
+  var hd=document.querySelector("header.top"),nav=$("tabs");
+  try{var h1=hd&&hd.querySelector(".brand h1");if(h1){h1.title=h1.textContent;h1.textContent="Screener"}}catch(e){}
+  if(hd&&nav){var br=hd.querySelector(".brand");hd.insertBefore(nav,br.nextSibling)}
+  var mk=$("nfmk"),tr=hd&&hd.querySelector(".topr");
+  var sw=document.createElement("div");sw.className="nfsrch";
+  sw.innerHTML='<label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nfq" type="search" placeholder="Aktie suchen" aria-label="Aktie suchen" autocomplete="off"><span class="kbd">/</span></label><div class="nfsres" id="nfsres" role="listbox" hidden></div>';
+  if(hd&&tr){hd.insertBefore(sw,tr);if(mk)hd.insertBefore(mk,sw)}
+  var ns=document.createElement("span");ns.className="nfstand";ns.id="nfstand";if(tr)tr.insertBefore(ns,tr.firstChild);
+  function standKurz(){try{var u=S.updated?new Date(S.updated):null;ns.innerHTML=u&&!isNaN(u)?'<i></i>Stand '+u.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+", "+u.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}catch(e){}}
+  var mp=$("mehrpop"),stEl=$("stand"),th=$("themebtn");
+  if(mp&&stEl)mp.insertBefore(stEl,mp.firstChild);
+  if(mp&&th)mp.appendChild(th);
+  /* Suche über alle Aktien; Öffnen über das vorhandene data-gostock */
+  var q=$("nfq"),box=$("nfsres"),act=0,hits=[];
+  function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+  function draw(){var t=norm(q.value).trim();if(!t||!S.all){box.hidden=true;hits=[];return}
+    var A=[],B=[];S.all.forEach(function(x){var s=norm(x.s),n=norm(x.n);if(s===t||s.split(".")[0]===t)A.unshift(x);else if(s.indexOf(t)===0||n.indexOf(t)===0)A.push(x);else if(n.indexOf(t)>=0||(x.isin&&norm(x.isin)===t))B.push(x)});
+    hits=A.concat(B).slice(0,8);act=0;
+    box.innerHTML=hits.length?hits.map(function(x,i){return'<button type="button" role="option" data-gostock="'+esc(x.s)+'"'+(i===act?' class="act"':"")+">"+logo(x)+"<span><b>"+esc(x.n)+"</b><br><small>"+esc(x.s)+" · "+esc(x.c||"")+'</small></span><span class="sc num">'+fmt(x.total,0)+"</span></button>"}).join(""):'<p class="muted" style="padding:8px 10px;margin:0">Keine Aktie gefunden.</p>';
+    box.hidden=false}
+  if(q){q.addEventListener("input",draw);q.addEventListener("focus",draw);
+    q.addEventListener("keydown",function(e){if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!hits.length)return;e.preventDefault();act=(act+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;[].forEach.call(box.querySelectorAll("button"),function(b,i){b.classList.toggle("act",i===act)})}
+      else if(e.key==="Enter"){var b=box.querySelectorAll("button")[act];if(b){e.preventDefault();b.click()}}else if(e.key==="Escape"){box.hidden=true;q.blur()}})}
+  document.addEventListener("click",function(e){if(!e.target.closest(".nfsrch")&&box)box.hidden=true;if(e.target.closest(".nfsres [data-gostock]")){setTimeout(function(){q.value="";box.hidden=true;q.blur()},0)}});
+  document.addEventListener("keydown",function(e){if(e.key==="/"&&q&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")){e.preventDefault();q.focus()}});
+
+  /* Heute */
+  var KAT=["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer","Trendstark"],SUK={"Anlauf":"good","Trendstark":"good","Qualitäts-Dip":"mid","Qualität im Rücksetzer":"mid","Turnaround-Kandidat":"blue"};
+  function fd(d){try{var t=new Date(d+"T12:00:00");return isNaN(t)?esc(d):t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}catch(e){return esc(d)}}
+  function idx(list,sym){var r=(list||[]).filter(function(x){return x[0]===sym})[0];if(!r)return null;return{n:r[1],v:r.length>4?r[3]:r[2]}}
+  function why(x){var m=/Einordnung: [^.]*\.\s*([^.]*\.)/.exec(x.txt||"");return m?m[1]:""}
+  function lead(box){var m=S.d&&S.d.mx||{},L=m.light||{},fg=m.fg||{},br=m.br||{},up=m.upd||{};
+    var mast=box.querySelector(".tnmast"),md=mast&&mast.querySelector(".tnmd"),mi=mast&&mast.querySelector(".tnmi");
+    var tt=box.querySelector(".tntitle"),vix=idx(m.oth,"^VIX");
+    var h='<div class="nflead"><div class="nflt"><div class="nfkick">'+esc(md?md.textContent:"")+(mi?" · Tagesnotiz, "+esc(mi.textContent.replace(/,.*$/,"")):"")+(m.d?" · Marktdaten vom "+fd(m.d):"")+"</div>";
+    if(L.lb)h+="<h2>Marktampel: "+esc(L.lb)+'</h2><p class="nfsub">'+esc(L.t||"")+"</p>";else h+='<h2>Markt heute</h2><p class="nfsub muted">Keine Marktdaten vorhanden.</p>';
+    h+='<div class="nfpl">'+(L.lb?'<span class="'+esc(L.c||"")+'"><span class="nfmkd '+esc(L.c||"")+'"></span>'+esc(L.lb)+(L.since?" seit "+fd(L.since):"")+"</span>":"")+
+      (fg.v!=null?"<span>Angst/Gier "+fmt(fg.v,0)+" · "+esc(fg.lb||"")+"</span>":"")+
+      (br.o50!=null?"<span>"+fmt(br.o50,0)+" % der US-Aktien über der 50-Tage-Linie</span>":"")+
+      (vix&&vix.v&&vix.v.p!=null?"<span>VIX "+fmt(vix.v.p,1)+"</span>":"")+"</div>";
+    if(tt)h+='<p class="nftx"><b>'+esc(tt.textContent.replace(/\.(?=\S)/g,'. '))+"</b></p>";
+    if(up.txt)h+='<p class="nftx">'+esc(up.txt)+"</p>";else{var dk=box.querySelector(".tndeck");if(dk)h+='<p class="nftx">'+esc(dk.textContent)+"</p>"}
+    h+='<button type="button" class="nfmore" data-tab-go="markt">Mehr zum Markt →</button></div><div class="nflr"><div class="nfkp">';
+    [["us","^GSPC"],["us","^NDX"],["eu","^STOXX50E"],["eu","^GDAXI"]].forEach(function(k){var r=idx(m[k[0]],k[1]);if(!r||!r.v)return;var v=r.v;
+      h+='<div class="nfkpi"><div class="l">'+esc(r.n)+'</div><div class="v num">'+fmt(v.p,v.p<100?2:0)+'</div><div class="d num"><span class="'+cls(v.d1)+'">'+sgp((v.d1||0)*100,1)+' heute</span></div><div class="d2 num">Woche '+sgp((v.w1||0)*100,1)+" · 1 M "+sgp((v.m1||0)*100,1)+"</div></div>"});
+    return h+"</div></div></div>"}
+  function chancen(){var c={};(S.all||[]).forEach(function(x){if(KAT.indexOf(x.su)>=0)c[x.su]=(c[x.su]||0)+1});
+    var h='<div class="nfcard"><div class="nfh"><h2>Chancen heute</h2><span class="muted">Einordnung aller '+(S.all||[]).length+' Aktien · keine Empfehlung</span><button type="button" class="nfact" data-tab-go="chancen">Zu den Chancen →</button></div><div class="nfcnts">';
+    ["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer"].forEach(function(k){h+='<button type="button" class="nfcnt" data-nfkat="'+esc(k)+'"><b class="num">'+(c[k]||0)+"</b><span>"+esc(k)+"</span></button>"});
+    var top=(S.all||[]).filter(function(x){return KAT.indexOf(x.su)>=0}).sort(function(a,b){return b.total-a.total}).slice(0,5);
+    h+='</div><div class="nfrows">'+top.map(function(x){return'<button type="button" data-gostock="'+esc(x.s)+'"><b>'+esc(x.n)+'</b><span class="nfp '+(SUK[x.su]||"")+'">'+esc(x.su)+'</span><span class="why">'+esc(why(x))+'</span><span class="sc num">'+fmt(x.total,0)+"</span></button>"}).join("")+"</div></div>";
+    return h}
+  function termine(){var ev=(S.d&&S.d.mx&&S.d.mx.ev||[]).filter(function(e){return e[3]>=0}).slice(0,6);
+    return'<div class="nfcard"><div class="nfh"><h2>Termine</h2></div>'+(ev.length?'<div class="nfdl">'+ev.map(function(e){return'<span class="num muted">'+fd(e[0])+'</span><span title="'+esc(e[4]||"")+'">'+esc(e[1])+"</span>"}).join("")+"</div>":'<p class="muted">Keine Termine.</p>')+"</div>"}
+  var rs=renderStart;renderStart=function(){rs.apply(this,arguments);try{var box=$("st-body");if(!box||!S.all||!S.all.length)return;var art=box.querySelector("article.tn");if(!art)return;
+    var o=$("nf-lead");if(o)o.remove();o=$("nf-ch");if(o)o.remove();
+    var ld=document.createElement("section");ld.id="nf-lead";ld.innerHTML=lead(art);
+    var fgb=art.querySelector(".tnlead .tnfg");if(fgb)ld.querySelector(".nflr").appendChild(fgb);
+    art.insertBefore(ld,art.firstChild);
+    var ds=$("nf-start"),after=ds||ld;
+    function put(n){if(n&&after.parentNode===art){art.insertBefore(n,after.nextSibling);after=n}}
+    put(art.querySelector(":scope > .tnkz"));
+    var cw=document.createElement("section");cw.id="nf-ch";cw.className="nfchw";cw.innerHTML=chancen()+termine();put(cw);
+    put(art.querySelector(":scope > .tnchg"));
+    put(art.querySelector(":scope > .tnnews"));
+  }catch(e){}};
+  document.addEventListener("click",function(e){var k=e.target.closest("[data-nfkat]");if(!k)return;var kat=k.dataset.nfkat;setTab("chancen");
+    setTimeout(function(){try{var hs=document.querySelectorAll("#tab-chancen section.panel h2");for(var i=0;i<hs.length;i++){if(hs[i].textContent.indexOf(kat)===0){hs[i].scrollIntoView({block:"start"});window.scrollBy(0,-80);return}}}catch(_){}},60)});
+  var ra=renderAll;renderAll=function(){ra.apply(this,arguments);standKurz()};
+  standKurz();if(S.tab==="start")renderStart();
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt J (06.12.2026): Steckbrief wie im Entwurf. Kopf mit Logo, Kurs, Ring und Watchlist-Knopf; Score, Kursziel und fairer Wert als Kacheln;
+   Überblick zweispaltig. Vorhandene Elemente werden nur umgehängt, nichts wird entfernt oder neu berechnet. */
+(function(){try{
+  var rd=renderDetail;renderDetail=function(){rd.apply(this,arguments);try{
+    var x=S.sel&&S.by&&S.by[S.sel],d=$("detail");if(!x||!d)return;
+    var hd=d.querySelector(".dhead"),nb=hd&&hd.querySelector(".nfhd");
+    if(nb&&!nb.querySelector(".nfhr")){
+      var lg=document.createElement("div");lg.className="nflogo";lg.innerHTML=logo(x);nb.insertBefore(lg,nb.firstChild);
+      var h2=nb.querySelector("h2");if(h2&&x.p!=null){var px1=document.createElement("span");px1.className="nfpx num";px1.innerHTML=px(x.p)+" "+esc(x.cur||"")+(x.p1d!=null?'<small class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+" heute</small>":"");h2.appendChild(px1)}
+      var hr=document.createElement("div");hr.className="nfhr";var rg=nb.querySelector(".nfring");if(rg)hr.appendChild(rg);var stb=h2&&h2.querySelector(".star");if(stb)hr.appendChild(stb);nb.appendChild(hr)}
+    if(hd&&!hd.querySelector(".nftiles")){var dhs=hd.querySelector(":scope > .dhs"),fvh=hd.querySelector(":scope > .fvh");
+      if(dhs||fvh){var t=document.createElement("div");t.className="nftiles";var dl=hd.querySelector(":scope > .dline");hd.insertBefore(t,dhs||fvh);if(dhs)t.appendChild(dhs);if(fvh)t.appendChild(fvh)}}
+    var ov=$("dch-ov");if(ov&&!ov.querySelector(".nfov")){
+      var g=document.createElement("div");g.className="nfov";var l=document.createElement("div"),r=document.createElement("div");g.appendChild(l);g.appendChild(r);
+      var L=[":scope > .gb",":scope > .sec.srb",":scope > .sec.pst"],R=[":scope > .sec.b3",":scope > .ab",":scope > .kpis"];
+      var first=ov.querySelector(":scope > .dchh");ov.insertBefore(g,first?first.nextSibling:ov.firstChild);
+      L.forEach(function(q){var n=ov.querySelector(q);if(n)l.appendChild(n)});R.forEach(function(q){var n=ov.querySelector(q);if(n)r.appendChild(n)});
+      if(!l.children.length||!r.children.length){[].slice.call(g.querySelectorAll(":scope > div > *")).forEach(function(n){ov.insertBefore(n,g)});g.remove()}}
+  }catch(e){}};
+  if(S.sel)renderDetail();
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt K (06.12.2026): Markt mit Marktampel-Karte und Überschrift; Depot mit Überschrift, Knopf „Positionen verwalten“ und Leer-Ansicht.
+   Liest nur S.d.mx und S.depot; Formular, Einlesen und Auswertung des Depots bleiben unverändert (Knöpfe öffnen nur das vorhandene Panel). */
+(function(){try{
+  function fd(d){try{var t=new Date(d+"T12:00:00");return isNaN(t)?esc(d):t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}catch(e){return esc(d)}}
+  var LBC={green:"grün",yellow:"gelb",red:"rot",blue:"blau"};
+  function mk(){try{var s=$("nf-mk"),m=S.d&&S.d.mx;if(!s||!m||s.querySelector(".nfamp"))return;var L=m.light||{};
+    var t=document.createElement("div");t.className="nftt";t.innerHTML='<h2>Markt</h2><span class="muted">'+(m.d?"Stand "+fd(m.d)+" · ":"")+"nur Anzeige, keine Vorhersage</span>";s.insertBefore(t,s.firstChild);
+    var g=s.querySelector(".nfmg");if(!g)return;
+    if(L.lb){var c=document.createElement("div");c.className="nfmc nfamp";var H=(L.hist||[]).slice(-10);
+      c.innerHTML='<div class="nfk">Marktampel</div><h3><span class="nfmkd '+esc(L.c||"")+'"></span>'+esc(L.lb)+'</h3><p class="nfs" style="margin:0">'+esc(L.t||"")+"</p>"+((L.ev||[]).length?"<ul>"+L.ev.map(function(e){return"<li>"+esc(e)+"</li>"}).join("")+"</ul>":"")+
+       (H.length?'<div class="nfhist">'+H.map(function(h){return'<span class="nfmkd '+esc(h[1])+'" title="'+fd(h[0])+": "+esc(LBC[h[1]]||h[1])+'"></span>'}).join("")+"<span>letzte "+H.length+" Handelstage"+(L.since?" · seit "+fd(L.since):"")+"</span></div>":"");
+      g.insertBefore(c,g.firstChild)}
+    var cs=g.querySelectorAll(":scope > .nfmc");if(cs.length===4)cs[3].classList.add("nfbot");
+    var h=s.querySelector(":scope > .nfh");if(h){var w=document.createElement("div");w.className="nfaw";s.insertBefore(w,h);w.appendChild(h);var a=s.querySelector(":scope > .nfas");if(a)w.appendChild(a)}
+  }catch(e){}}
+  var st=setTab;setTab=function(){st.apply(this,arguments);mk()};
+  var ra=renderAll;renderAll=function(){ra.apply(this,arguments);mk()};mk();
+  /* Depot */
+  function dp(){try{var tab=$("tab-depot");if(!tab)return;var n=(S.depot&&S.depot.pos||[]).length;
+    var h=$("nf-dph");if(!h){h=document.createElement("div");h.id="nf-dph";h.className="nfdph";h.innerHTML='<h2>Depot</h2><span class="muted">Gespeichert nur in diesem Browser</span><button type="button" class="nfbtn" data-nfdp="v">Positionen verwalten</button>'}
+    tab.insertBefore(h,tab.firstChild);tab.classList.toggle("nfleer",!n);
+    var e=$("nf-dpe");if(!n){if(!e){e=document.createElement("div");e.id="nf-dpe";e.className="nfdpe";e.innerHTML='<h3>Noch keine Positionen</h3><p class="muted">Lade die CSV-Datei deines Brokers oder trage Aktien einzeln ein. Die Auswertung erscheint danach hier.</p><div class="nfbr"><button type="button" class="nfbtn" data-nfdp="csv">CSV vom Broker laden</button><button type="button" class="nfbtn" data-nfdp="add">Aktie hinzufügen</button></div><p class="muted" style="font-size:12px">PDF- und Excel-Dateien kann die Seite nicht lesen.</p>'}h.parentNode.insertBefore(e,h.nextSibling)}else if(e)e.remove();
+    var dm=$("nf-dpm");if(dm&&!n){dm.dataset.want="false";dm.open=false;h.parentNode.insertBefore(dm,(e||h).nextSibling)}
+  }catch(x){}}
+  var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);dp()};
+  document.addEventListener("click",function(ev){var b=ev.target.closest("[data-nfdp]");if(!b)return;var dm=$("nf-dpm");if(!dm)return;dm.dataset.want="true";dm.open=true;dm.dataset.user="1";
+    var k=b.dataset.nfdp,tgt=dm;
+    if(k==="csv"){var f=$("dp-file");if(f){var dd=f.closest("details");if(dd)dd.open=true;tgt=f;try{f.click()}catch(_){}}}
+    else if(k==="add"){var i=$("dp-name");if(i){tgt=i;setTimeout(function(){try{i.focus()}catch(_){}},300)}}
+    setTimeout(function(){try{tgt.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},50)});
+  if(S.tab==="depot")renderDepot();else dp();
 }catch(e){}})();
 })();
 
