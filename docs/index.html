@@ -1554,6 +1554,29 @@ header.top{margin-top:-20px}
 #tab-chancen .chc .chcn b{font-family:var(--text)!important;font-size:15px}
 #tab-rangliste table.grid thead th{text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;font-weight:600;color:var(--muted)}
 @media (max-width:900px){#tab-chancen .chcards{grid-template-columns:minmax(0,1fr)!important}}
+/* ===== Neue Oberfläche, Schritt N (06.12.2026): Depot als Grafik – Kuchendiagramm (Positionen, Sektoren, Regionen, Art) und Verlaufs-Chart oben. Nur Darstellung. ===== */
+.nfdpv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin:0 0 20px}
+.nfdpv>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px;min-width:0}
+.nfdpv h3{margin:0;font-family:var(--serif);font-size:20px;font-weight:600}
+.nfdpv .nfdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.nfseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
+.nfseg button{border:0;background:none;padding:5px 11px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.nfseg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.nfpie{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center}
+.nfpie svg{width:200px;height:200px;display:block}
+.nfpie svg .sl{cursor:pointer;transition:opacity .15s}.nfpie svg:hover .sl{opacity:.55}.nfpie svg .sl:hover{opacity:1}
+.nfpie .ctr1{font-family:var(--serif);font-size:20px;font-weight:600;fill:var(--fg)}.nfpie .ctr2{font-size:11px;fill:var(--muted)}
+.nflg{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nflg>*{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;text-align:left}
+.nflg>button{cursor:pointer}.nflg>button:hover{background:var(--sunken)}
+.nflg i{width:12px;height:12px;border-radius:3px;display:block}
+.nflg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nflg b{font-weight:600;text-align:right}.nflg small{color:var(--muted);text-align:right;min-width:58px}
+.nfdpv .nfch .sec{border:0!important;padding:0!important;margin:0!important;background:none!important}
+.nfdpv .nfch .sec>h3{display:none}
+.nfdpv .nfnote{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media (max-width:1100px){.nfpie{grid-template-columns:minmax(0,1fr);justify-items:center}.nflg{width:100%}}
+@media (max-width:900px){.nfdpv{grid-template-columns:minmax(0,1fr)}.nfseg{margin-left:0}}
+@media print{.nfseg{display:none}}
 </style>
 </head>
 <body>
@@ -4244,6 +4267,46 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   var dc=dpCsv;dpCsv=function(){var P=dc.apply(this,arguments);try{var hs=(P.head||[]).map(function(h){return String(h).toLowerCase().trim()}),i=hs.indexOf("status");
     if(i<0)i=hs.indexOf("orderstatus");
     if(i>=0)P.rows=P.rows.filter(function(r){return!/cancel|reject|expir|storn|abgelehnt|abgelaufen|gelöscht|geloescht/i.test(String(r[i]||""))})}catch(e){}return P};
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt N (06.12.2026): Depot als Grafik. Kuchendiagramm aus den vorhandenen Positionswerten (analyse()),
+   umschaltbar nach Positionen, Sektoren, Regionen und Art; der vorhandene Verlaufs-Chart (#dp-chart) wird nur nach oben umgehängt. Keine neue Rechnung. */
+(function(){try{
+  var COL=["#9c7a3c","#2f6f6a","#1d4f91","#b5573a","#6b7a2e","#7b4a7a","#5a6b7b","#c39a3a","#2e6b3f","#a8506b"],REST="#b9b09d";
+  var mode="pos";try{mode=localStorage.getItem("nf-dpv")||"pos"}catch(e){}
+  function groups(A){var G={},o=[];function add(k,v,s){if(!G[k]){G[k]={k:k,v:0,s:null,n:0};o.push(G[k])}G[k].v+=v;G[k].n++;if(s)G[k].s=s}
+    A.P.forEach(function(q){var p=q.p,x=q.x,v=p.v||0,k;
+      if(mode==="pos")k=q.name;
+      else if(mode==="sec")k=x?sek(x.sec):(p.t==="ETF / Fonds"?"ETFs und Fonds":"Nicht im Screener");
+      else if(mode==="reg")k=x?region(x.c):(p.t==="ETF / Fonds"?"ETFs und Fonds":"Nicht im Screener");
+      else k=p.t==="ETF / Fonds"?"ETFs und Fonds":p.t==="Cash"?"Cash":p.t==="Anleihen"?"Anleihen":"Einzelaktien";
+      add(k||"Sonstige",v,mode==="pos"&&x?x.s:null)});
+    o.sort(function(a,b){return b.v-a.v});var max=10;if(o.length>max){var r={k:"Übrige ("+(o.length-max+1)+")",v:0,rest:1};o.slice(max-1).forEach(function(g){r.v+=g.v});o=o.slice(0,max-1).concat([r])}return o}
+  function pie(A){var g=groups(A),tot=0;g.forEach(function(x){tot+=x.v});if(!tot)return"";
+    var R=80,C=2*Math.PI*R,acc=0,svg='<svg viewBox="0 0 200 200" role="img" aria-label="Aufteilung des Depots"><g transform="rotate(-90 100 100)">',lg="";
+    g.forEach(function(x,i){var c=x.rest?REST:COL[i%COL.length],f=x.v/tot,len=Math.max(0,f*C-(g.length>1?1.5:0));
+      var tip=esc(x.k)+": "+pct(f*100,1)+" · "+eur(x.v);
+      svg+='<circle class="sl" cx="100" cy="100" r="'+R+'" fill="none" stroke="'+c+'" stroke-width="34" stroke-dasharray="'+len.toFixed(2)+" "+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'"'+(x.s?' data-gostock="'+esc(x.s)+'"':"")+"><title>"+tip+"</title></circle>";acc+=f*C;
+      lg+=(x.s?'<button type="button" data-gostock="'+esc(x.s)+'">':"<div>")+'<i style="background:'+c+'"></i><span title="'+esc(x.k)+'">'+esc(x.k)+"</span><b class=\"num\">"+pct(f*100,1)+'</b><small class="num">'+eur(x.v)+"</small>"+(x.s?"</button>":"</div>")});
+    svg+='</g><text x="100" y="98" text-anchor="middle" class="ctr1 num">'+eur(tot)+'</text><text x="100" y="118" text-anchor="middle" class="ctr2">'+A.P.length+" Positionen</text></svg>";
+    return'<div class="nfpie">'+svg+'<div class="nflg">'+lg+"</div></div>"}
+  var MODES=[["pos","Positionen"],["sec","Sektoren"],["reg","Regionen"],["art","Art"]];
+  function build(){try{var tab=$("tab-depot");if(!tab)return;var A=analyse(),box=$("nf-dpv");
+    if(!A){if(box)box.remove();return}
+    if(!box){box=document.createElement("section");box.id="nf-dpv";box.className="nfdpv"}
+    var hd=$("dp-head"),anchor=hd&&hd.closest("section,.panel");if(!anchor||anchor.parentNode===box)anchor=hd;
+    if(anchor&&anchor.parentNode&&box.previousSibling!==anchor)anchor.parentNode.insertBefore(box,anchor.nextSibling);
+    var left='<div><div class="nfdh"><h3>Aufteilung</h3><div class="nfseg" role="group" aria-label="Aufteilung nach">'+MODES.map(function(m){return'<button type="button" data-nfdpv="'+m[0]+'" aria-pressed="'+(m[0]===mode)+'">'+m[1]+"</button>"}).join("")+"</div></div>"+pie(A)+"</div>";
+    var an=$("dp-analysis"),ch=an&&an.querySelector("#dp-chart"),sec=ch&&ch.closest(".sec");
+    box.innerHTML=left+'<div class="nfch"><div class="nfdh"><h3>Verlauf deiner Aktien</h3></div></div>';
+    if(sec){box.querySelector(".nfch").appendChild(sec)}
+    else box.querySelector(".nfch").insertAdjacentHTML("beforeend",'<p class="muted">Kein Verlauf vorhanden.</p>');
+  }catch(e){}}
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-nfdpv]");if(!b)return;mode=b.dataset.nfdpv;try{localStorage.setItem("nf-dpv",mode)}catch(_){}
+    var A=analyse(),box=$("nf-dpv");if(!A||!box)return;var l=box.firstElementChild;if(!l)return;
+    l.querySelectorAll("[data-nfdpv]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.nfdpv===mode)});var old=l.querySelector(".nfpie");if(old)old.outerHTML=pie(A)});
+  var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);build()};
+  if(S.tab==="depot")build();
 }catch(e){}})();
 })();
 
