@@ -1284,6 +1284,20 @@ nav.tabs button:hover{color:var(--fg)}
   nav.tabs button{flex:1 0 auto;min-height:48px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
 }
 @media print{nav.tabs{position:static}}
+/* ===== Neue Oberfläche, Schritt B (06.12.2026): Navigation ===== */
+nav.tabs button[data-tab=insider],nav.tabs button[data-tab=treffer],nav.tabs button[data-tab=methodik]{display:none!important}
+nav.tabs[data-cur=insider] button[data-tab=chancen]{background:var(--sand);color:var(--fg);font-weight:600}
+.topr{display:flex;align-items:center;gap:10px}
+.mehrw{position:relative}
+.mehrbtn{border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);padding:6px 12px;cursor:pointer;color:var(--fg);font:inherit;font-size:13px}
+.mehrbtn.on{background:var(--sand);border-color:var(--brass)}
+.mehrpop{position:absolute;right:0;top:38px;z-index:50;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px}
+.mehrpop button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:6px;cursor:pointer;color:var(--fg);font:inherit}
+.mehrpop button:hover,.mehrpop button[aria-pressed=true]{background:var(--sand)}
+.subnav{display:inline-flex;width:max-content;max-width:100%;align-self:flex-start;justify-self:start;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 12px;background:var(--surface)}
+.subnav button{border:0;background:none;padding:8px 16px;min-height:40px;cursor:pointer;color:var(--muted);font:inherit}
+.subnav button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
+@media print{.mehrw,.subnav{display:none}}
 </style>
 </head>
 <body>
@@ -1320,6 +1334,7 @@ nav.tabs button:hover{color:var(--fg)}
     </div>
     <div class="topr">
       <div class="stand" id="stand"></div>
+      <div class="mehrw"><button type="button" class="mehrbtn" id="mehrbtn" aria-expanded="false" aria-haspopup="true">Mehr ▾</button><div class="mehrpop" id="mehrpop" hidden><button type="button" data-tab-go="treffer">Trefferquote</button><button type="button" data-tab-go="methodik">Methodik</button></div></div>
       <button type="button" class="themebtn" id="themebtn" title="Farbmodus wechseln"><span class="ti" id="themeico" aria-hidden="true"></span><span id="themelbl">Automatisch</span></button>
     </div>
   </header>
@@ -1337,12 +1352,12 @@ nav.tabs button:hover{color:var(--fg)}
   <p class="notice" id="msg" hidden></p>
 
   <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="start" aria-selected="false">Start</button>
-    <button role="tab" data-tab="rangliste" aria-selected="true">Rangliste</button>
+    <button role="tab" data-tab="start" aria-selected="false">Heute</button>
+    <button role="tab" data-tab="rangliste" aria-selected="true">Aktien</button>
     <button role="tab" data-tab="chancen" aria-selected="false">Chancen<span class="cnt" id="cnt-hot">0</span></button>
     <button role="tab" data-tab="insider" aria-selected="false">Insider<span class="cnt" id="cnt-ins">0</span></button>
     <button role="tab" data-tab="markt" aria-selected="false">Markt</button>
-    <button role="tab" data-tab="depot" aria-selected="false">Mein Depot<span class="cnt" id="cnt-depot">0</span></button>
+    <button role="tab" data-tab="depot" aria-selected="false">Depot<span class="cnt" id="cnt-depot">0</span></button>
     <button role="tab" data-tab="treffer" class="tsec tfirst" aria-selected="false">Trefferquote</button>
     <button role="tab" data-tab="methodik" class="tsec" aria-selected="false">Methodik</button>
 </nav>
@@ -1449,7 +1464,7 @@ nav.tabs button:hover{color:var(--fg)}
       </div>
 
       <!-- ================= Chancen ================= -->
-      <div id="tab-chancen" class="left" hidden>
+      <div id="tab-chancen" class="left" hidden><div class="subnav" role="group" aria-label="Chancen"><button type="button" data-tab-go="chancen">Kategorien</button><button type="button" data-tab-go="insider">Insiderkäufe</button></div>
         <section class="panel pad" id="ch-top"></section>
         <section class="panel">
           <div class="sechead"><h2>Anlauf: nahe am Hoch und mit Schwung</h2>
@@ -1474,7 +1489,7 @@ nav.tabs button:hover{color:var(--fg)}
       </div>
 
       <!-- ================= Insider ================= -->
-      <div id="tab-insider" class="left" hidden>
+      <div id="tab-insider" class="left" hidden><div class="subnav" role="group" aria-label="Chancen"><button type="button" data-tab-go="chancen">Kategorien</button><button type="button" data-tab-go="insider">Insiderkäufe</button></div>
         <section class="panel">
           <div class="sechead"><h2>Insidergeschäfte der letzten 6 Monate</h2>
             <p>Käufe und Verkäufe am Markt von Vorständen, Aufsichtsräten und Großaktionären (auch über deren Gesellschaften), laut Yahoo Finance. Zuteilungen, Optionsausübungen und Aktienrückkäufe des Unternehmens sind ausgenommen. Werte in Euro umgerechnet zum aktuellen Kurs. Käufe aus eigener Tasche gelten als aussagekräftiger als Verkäufe, die oft planmäßig sind. Yahoo liefert Insiderdaten fast nur für US-Aktien. Nur zur Einordnung, ohne Einfluss auf den Score.</p>
@@ -3716,6 +3731,15 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
     else g+='<path d="M'+(cx+R*Math.cos(an)).toFixed(2)+","+(cy+R*Math.sin(an)).toFixed(2)+"A"+R+","+R+" 0 "+lg+" 1 "+(cx+R*Math.cos(b)).toFixed(2)+","+(cy+R*Math.sin(b)).toFixed(2)+"L"+(cx+r*Math.cos(b)).toFixed(2)+","+(cy+r*Math.sin(b)).toFixed(2)+"A"+r+","+r+" 0 "+lg+" 0 "+(cx+r*Math.cos(an)).toFixed(2)+","+(cy+r*Math.sin(an)).toFixed(2)+'Z" fill="'+c+'"'+tp+"/>";an=b});
   var list=P.map(function(p,i){var w=limit&&p[0]!=="Übrige"&&p[1]>limit;return'<span><i class="sgk" style="background:'+SGC[i%SGC.length]+'"></i>'+esc(p[0])+'</span><span class="bar"><i style="width:'+(p[1]*100).toFixed(1)+"%;background:"+SGC[i%SGC.length]+'"></i></span><span class="num'+(w?' dpw" title="über '+pct(limit*100,0)+' Anteil':"")+'">'+pct(p[1]*100,0)+(w?" hoch":"")+"</span>"}).join("");
   return'<div class="sec dpring"><h3>'+title+'</h3><div class="dprw"><svg class="sgsvg" viewBox="0 0 128 128" role="img" aria-label="'+esc(title)+'">'+g+'</svg><div class="alloc">'+list+"</div></div></div>"}catch(e){return allocHtml(title,A||[],limit)}}
+
+/* Neue Oberfläche, Schritt B (06.12.2026): nur Navigation. Insider unter Chancen, Trefferquote und Methodik unter „Mehr“. setTab selbst bleibt unverändert. */
+(function(){try{var st=setTab;setTab=function(t){st.apply(this,arguments);try{var n=$("tabs");if(n)n.setAttribute("data-cur",S.tab);var mb=$("mehrbtn");if(mb)mb.classList.toggle("on",S.tab==="treffer"||S.tab==="methodik");
+  [].forEach.call(document.querySelectorAll("[data-tab-go]"),function(b){b.setAttribute("aria-pressed",b.dataset.tabGo===S.tab?"true":"false")});var mp=$("mehrpop");if(mp)mp.hidden=true}catch(e){}};
+  document.addEventListener("click",function(e){var g=e.target.closest("[data-tab-go]");if(g){setTab(g.dataset.tabGo);return}
+    var mb=e.target.closest("#mehrbtn");var mp=$("mehrpop");if(mb&&mp){mp.hidden=!mp.hidden;mb.setAttribute("aria-expanded",!mp.hidden);return}
+    if(mp&&!e.target.closest(".mehrw"))mp.hidden=true});
+  var n=$("tabs");if(n&&S.tab)n.setAttribute("data-cur",S.tab);
+}catch(e){}})();
 })();
 
 
