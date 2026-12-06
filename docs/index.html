@@ -1239,6 +1239,51 @@ td.kzc .pill{font-size:12px}
 .pqr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;text-align:right}.pqr small{font-size:11.5px}
 .pqmvc{display:inline-flex;margin-left:8px;vertical-align:middle}.pqmvc button{font-size:11.5px}
 @media (max-width:700px){.pqk{grid-template-columns:repeat(2,minmax(0,1fr))}.pqv{font-size:26px}}
+/* ===== Neue Oberfläche, Schritt A (06.12.2026): nur Darstellung. Farben, Karten, Kopf, Reiter wie im Entwurf D0.
+   Keine Funktion, kein Datenfeld und keine Rechnung wird verändert. Zum Zurücknehmen diesen Block löschen. ===== */
+:root{
+  --bg:#f4f0e6; --surface:#fffdf8; --sunken:#f7f3ea; --line:#ddd5c4; --line2:#ece5d6; --fg:#1d1a14; --muted:#6b6458;
+  --sand:#efe6d2; --brass:#9c7a3c; --brass-ink:#76592a; --accent:#76592a; --accent-soft:#efe6d2;
+  --good:#17754a; --good-soft:#d9efe3; --mid:#8a6a00; --mid-soft:#f6ebc4; --bad:#b03a2e; --bad-soft:#f7dcd8;
+  --display:"Source Serif 4",Georgia,serif; --r8:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141310; --surface:#1c1a16; --sunken:#211e19; --line:#36322a; --line2:#2b2822; --fg:#ece8e0; --muted:#a59e93;
+  --sand:#2a251c; --brass:#c9a564; --brass-ink:#d6b77c; --accent:#d6b77c; --accent-soft:#2a251c;
+  --good:#5fbf8a; --good-soft:#18301f; --mid:#d9a93f; --mid-soft:#352a12; --bad:#e8857b; --bad-soft:#3a1f1c}}
+:root[data-theme="dark"]{
+  --bg:#141310; --surface:#1c1a16; --sunken:#211e19; --line:#36322a; --line2:#2b2822; --fg:#ece8e0; --muted:#a59e93;
+  --sand:#2a251c; --brass:#c9a564; --brass-ink:#d6b77c; --accent:#d6b77c; --accent-soft:#2a251c;
+  --good:#5fbf8a; --good-soft:#18301f; --mid:#d9a93f; --mid-soft:#352a12; --bad:#e8857b; --bad-soft:#3a1f1c}
+body{background:var(--bg)}
+.wrap{max-width:1320px}
+/* Kopf: eine ruhige Zeile */
+header.top{border-bottom:1px solid var(--line);padding:4px 0 12px;align-items:center}
+.brand h1{font-family:var(--serif);font-size:22px}
+.themebtn{text-decoration:none!important;border:1px solid var(--line)!important;border-radius:var(--r8)!important;background:var(--surface)!important;padding:6px 12px!important;color:var(--fg)!important}
+.themebtn #themelbl::before{content:""}
+/* Reiter: wie die Navigation des Entwurfs */
+nav.tabs{border-bottom:0;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:0!important;margin:0;border-radius:6px;padding:8px 14px;font-family:var(--text);font-weight:500;font-size:14px;color:var(--muted)}
+nav.tabs button[aria-selected=true]{background:var(--sand);color:var(--fg);font-weight:600}
+nav.tabs button:hover{color:var(--fg)}
+/* Karten statt Blatt */
+.panel,.tn,section.panel{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r8)!important}
+.panel.pad,section.panel{padding-left:20px;padding-right:20px}
+.controls.tool{padding:14px 16px}
+#tab-rangliste>.panel+.panel,#tab-rangliste .tablewrap{border-top:1px solid var(--line)!important}
+.tablewrap{border-radius:var(--r8)}
+@media (min-width:1200px){#detail{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r8)!important;padding:16px 20px!important}#detail .dnav{background:var(--surface)}}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:20px}
+.mstrip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:8px 14px}
+/* Handy: Reiter als feste Leiste unten */
+@media (max-width:900px){
+  body{padding-bottom:88px}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:1 0 auto;min-height:48px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
+}
+@media print{nav.tabs{position:static}}
 </style>
 </head>
 <body>
