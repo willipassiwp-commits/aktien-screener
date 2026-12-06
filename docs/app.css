@@ -242,3 +242,16 @@ button,input,select{font:inherit;color:inherit}
 .chc .why{font-size:13px;color:var(--ink2)}
 a.cnt{display:block}a.cnt:hover{outline:2px solid var(--brass)}
 @media (max-width:900px){.ktabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.ktabs button{white-space:nowrap}}
+
+/* Markt und Depot (Paket D6) */
+.lhist{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.lhist .dot{width:12px;height:12px}.lhist small{margin-left:6px}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px;gap:8px;align-items:center}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{position:relative;height:10px;background:var(--sunken);border-radius:4px}
+.bar .bt i{position:absolute;top:0;height:10px;border-radius:4px}
+.bar .bt i.pos{background:var(--good)}.bar .bt i.neg{background:var(--bad)}.bar .bt i.warn{background:var(--mid)}
+.bar .n{text-align:right}
+.ixc .kpi .l{font-size:13px}
+.ch .act.btn{margin-left:auto;font-weight:500}
+@media (max-width:900px){.grid>[style*="span 3"]{grid-column:span 12!important}}
