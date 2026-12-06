@@ -1306,6 +1306,37 @@ nav.tabs[data-cur=insider] button[data-tab=chancen]{background:var(--sand);color
 .main.with-detail.dwide #detail{position:static!important;max-height:none!important;overflow:visible!important;width:100%!important;max-width:1280px!important;margin:0 auto}
 .dwbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .backlist{font-weight:600}
+/* ===== Neue Oberfläche, Schritt E (06.12.2026): Heute ===== */
+#nf-start{display:flex;flex-direction:column;gap:16px;margin:8px 0 24px}
+#tab-start .tn{padding:20px 28px!important}
+#nf-start .nfsec{background:var(--sunken)}
+.nfsec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.nfh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.nfh h2{font-family:var(--serif);font-size:22px;font-weight:600}.nfh .muted{font-size:13px}
+.nfgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nfc{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);border-radius:var(--r8);background:var(--surface);padding:12px;cursor:pointer;color:var(--fg);font:inherit;min-width:0}
+.nfc:hover{border-color:var(--brass)}
+.nfct{display:flex;justify-content:space-between;gap:8px;align-items:center}.nfcn{display:flex;align-items:center;gap:8px;min-width:0}.nfcn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfcs{font-size:12px}
+.nfcp{display:flex;gap:8px;align-items:baseline}.nfcp b{font-size:17px}
+.nfc .spark{width:100%;height:30px}
+.nfpills{display:flex;gap:6px;flex-wrap:wrap}.nfp{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sand)}
+.nfp.good{background:var(--good-soft);color:var(--good)}.nfp.mid{background:var(--mid-soft);color:var(--mid)}.nfp.bad{background:var(--bad-soft);color:var(--bad)}.nfp.blue{background:var(--accent-soft)}
+.nfzs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nfz{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:var(--r8);background:var(--sunken);padding:12px;cursor:pointer;color:var(--fg);font:inherit;text-align:left}
+.nfz:hover{outline:2px solid var(--brass)}.nfz b{font-family:var(--serif);font-size:28px;font-weight:600}.nfz span{font-size:13px}
+@media (max-width:900px){.nfgrid,.nfzs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  header.top{gap:6px 12px;padding-bottom:8px}
+  header.top .brand h1{font-size:19px}
+  .topr{width:100%;justify-content:space-between}
+  .stand{font-size:11.5px;text-align:left;line-height:1.35}
+  .mehrbtn,.themebtn{padding:5px 10px!important;font-size:12.5px!important}
+  #tab-start .tn{padding:16px!important}
+  .nfgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .nfc{padding:10px}.nfcp b{font-size:15px}
+}
+@media (max-width:360px){.nfgrid{grid-template-columns:minmax(0,1fr)!important}}
+
+@media print{#nf-start{display:none}}
 </style>
 </head>
 <body>
@@ -3763,6 +3794,25 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
 
   window.addEventListener("popstate",function(){setTimeout(wide,0)});
   wide();
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt E (06.12.2026): Heute mit „Deine Aktien“ (Depot und Watchlist) unter dem Aufmacher. „Zonen heute“ gab es schon (.tnkz). Nur Anzeige aus vorhandenen Daten. */
+(function(){try{
+  var KLD={S:"good",D:"mid",F:"bad"};
+  function card(x,src){var Z=null;try{Z=kzStat(x)}catch(e){}
+    return'<button type="button" class="nfc" data-gostock="'+esc(x.s)+'"><span class="nfct"><span class="nfcn">'+logo(x)+'<b>'+esc(x.n)+'</b></span><span class="muted nfcs">'+esc(x.s)+'</span></span><span class="nfcp num"><b>'+px(x.p)+" "+esc(x.cur||"")+'</b><span class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+"</span></span>"+spark(x)+
+     '<span class="nfpills">'+(x.kl?'<span class="nfp '+(KLD[x.kl[0]]||"")+'">'+esc(x.kl[1])+"</span>":"")+(Z?'<span class="nfp '+(Z.c||"")+'">'+esc(Z.t)+"</span>":"")+'<span class="nfp">Score '+fmt(x.total,0)+'</span><span class="nfp">'+src+"</span></span></button>"}
+  function block(){var seen={},L=[];
+    ((S.depot&&S.depot.pos)||[]).forEach(function(p){if(p&&p.s&&S.by[p.s]&&!seen[p.s]){seen[p.s]="Depot";L.push(S.by[p.s])}});
+    Object.keys(S.watch||{}).forEach(function(s){if(S.by[s]&&!seen[s]){seen[s]="Watchlist";L.push(S.by[s])}});
+    var h='<section class="nfsec"><div class="nfh"><h2>Deine Aktien</h2><span class="muted">Depot und Watchlist</span></div>';
+    if(!L.length)h+='<p class="muted">Noch keine Aktien in Depot oder Watchlist. Markiere Aktien in der Liste mit ★ oder trage dein Depot im Reiter Depot ein, dann erscheinen sie hier.</p>';
+    else{h+='<div class="nfgrid">'+L.slice(0,8).map(function(x){return card(x,seen[x.s])}).join("")+"</div>";if(L.length>8)h+='<p class="muted" style="font-size:12px">'+(L.length-8)+" weitere in Depot und Watchlist.</p>"}
+    h+="</section>";
+    return h}
+  var rs=renderStart;renderStart=function(){rs.apply(this,arguments);try{var box=$("st-body");if(!box||!S.all||!S.all.length)return;var old=$("nf-start");if(old)old.remove();
+    var d=document.createElement("div");d.id="nf-start";d.innerHTML=block();var ld=box.querySelector(".tnlead");if(ld&&ld.parentNode)ld.parentNode.insertBefore(d,ld.nextSibling);else box.insertBefore(d,box.firstChild)}catch(e){}};
+  if(S.tab==="start")renderStart();
 }catch(e){}})();
 })();
 
