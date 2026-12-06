@@ -1298,6 +1298,14 @@ nav.tabs[data-cur=insider] button[data-tab=chancen]{background:var(--sand);color
 .subnav button{border:0;background:none;padding:8px 16px;min-height:40px;cursor:pointer;color:var(--muted);font:inherit}
 .subnav button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
 @media print{.mehrw,.subnav{display:none}}
+/* ===== Neue Oberfläche, Schritt C (06.12.2026): Steckbrief als eigene Seite ===== */
+.dwbtn{display:none!important}
+.dwide .backlist{display:inline-block!important}
+.main.with-detail.dwide{grid-template-columns:minmax(0,1fr)!important}
+.main.with-detail.dwide>.left{display:none!important}
+.main.with-detail.dwide #detail{position:static!important;max-height:none!important;overflow:visible!important;width:100%!important;max-width:1280px!important;margin:0 auto}
+.dwbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.backlist{font-weight:600}
 </style>
 </head>
 <body>
@@ -3739,6 +3747,22 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
     var mb=e.target.closest("#mehrbtn");var mp=$("mehrpop");if(mb&&mp){mp.hidden=!mp.hidden;mb.setAttribute("aria-expanded",!mp.hidden);return}
     if(mp&&!e.target.closest(".mehrw"))mp.hidden=true});
   var n=$("tabs");if(n&&S.tab)n.setAttribute("data-cur",S.tab);
+}catch(e){}})();
+
+/* Neue Oberfläche, Schritt C (06.12.2026): Steckbrief immer als eigene, breite Seite (Lesemodus als Standard). „Zurück“ führt zur vollen Liste an dieselbe Stelle. Inhalte des Steckbriefs unverändert. */
+(function(){try{var ly=0;
+  function wide(){try{var m=$("main"),has=!!(S.sel&&S.by&&S.by[S.sel])&&S.tab!=="start"&&S.tab!=="markt"&&S.tab!=="treffer"&&S.tab!=="methodik";if(m)m.classList.toggle("dwide",has)}catch(e){}}
+  var rd=renderDetail;renderDetail=function(){rd.apply(this,arguments);wide()};
+  var st=setTab;setTab=function(){st.apply(this,arguments);wide()};
+  document.addEventListener("click",function(e){try{
+    if(e.target.closest&&e.target.closest("[data-back]")){e.stopImmediatePropagation();e.stopPropagation();e.preventDefault();var y=ly;S.sel=null;$("main").classList.remove("dwide");
+      try{history.pushState(null,"","#"+S.tab)}catch(_){}renderAll();selLayout();setTimeout(function(){window.scrollTo(0,y)},0);setTimeout(function(){window.scrollTo(0,y)},150);return}
+    var hit=e.target.closest&&e.target.closest("[data-gostock],tr[data-id],[data-open],[data-hm]");if(hit&&!e.target.closest("#detail"))ly=window.scrollY;
+    var prev=S.sel;if(hit)setTimeout(function(){if(S.sel&&S.sel!==prev)window.scrollTo(0,0)},0);
+  }catch(_){}},true);
+
+  window.addEventListener("popstate",function(){setTimeout(wide,0)});
+  wide();
 }catch(e){}})();
 })();
 
