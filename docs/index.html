@@ -4237,6 +4237,14 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   var st=setTab;setTab=function(){st.apply(this,arguments);bar()};
   var ra=renderAll;renderAll=function(){ra.apply(this,arguments);bar()};bar();
 }catch(e){}})();
+
+/* Fehlerbehebung Depot-Import (06.12.2026): Zeilen mit Status „storniert/abgelehnt“ (z. B. Scalable Capital: Cancelled, Rejected, Expired) werden nicht als Kauf gezählt.
+   Nur ein Filter vor dem vorhandenen Einlesen; dpCsv und die Rechnung bleiben unverändert. */
+(function(){try{
+  var dc=dpCsv;dpCsv=function(){var P=dc.apply(this,arguments);try{var hs=(P.head||[]).map(function(h){return String(h).toLowerCase().trim()}),i=hs.indexOf("status");
+    if(i<0)i=hs.indexOf("orderstatus");
+    if(i>=0)P.rows=P.rows.filter(function(r){return!/cancel|reject|expir|storn|abgelehnt|abgelaufen|gelöscht|geloescht/i.test(String(r[i]||""))})}catch(e){}return P};
+}catch(e){}})();
 })();
 
 
