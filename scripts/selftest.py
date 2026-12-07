@@ -797,6 +797,26 @@ def main():
         traceback.print_exc()
         ok &= check("Zusatzanzeigen (extras/market)", False, repr(e))
 
+    try:                                           # Dividenden und Splits für die Depot-Auswertung (nur Anzeige)
+        import dividends
+        import pandas as pd_
+        di = pd_.date_range(end=pd_.Timestamp.now().normalize(), periods=800, freq="B")
+        dfd = pd_.DataFrame({"Close": 100.0, "Dividends": 0.0, "Stock Splits": 0.0}, index=di)
+        dfd.iloc[-100, 1] = 0.5
+        dfd.iloc[-350, 1] = 0.45
+        dfd.iloc[-200, 2] = 4.0
+        dv = dividends.extract(dfd, 100.0)
+        ok &= check("Dividenden: Ex-Tage, Beträge und Split erkannt",
+                    dv and len(dv["d"]) == 2 and dv["d"][-1][1] == 0.5 and dv["sp"][0][1] == 4.0, dv)
+        dfp = dfd.copy()
+        dfp.iloc[-100, 1] = 50.0                    # Einheitenfehler (Pfund statt Pence o. Ä.)
+        dvp = dividends.extract(dfp, 100.0)
+        ok &= check("Dividenden: Einheitenfehler ×100 wird korrigiert", dvp and dvp["d"][-1][1] == 0.5, dvp)
+        ok &= check("Dividenden: keine Daten ergibt None",
+                    dividends.extract(pd_.DataFrame({"Close": [1.0]}), 1.0) is None)
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Dividenden-Extraktion", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])

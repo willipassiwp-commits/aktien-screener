@@ -34,6 +34,7 @@ DATA, DOCS = os.path.join(ROOT, "data"), os.path.join(ROOT, "docs")
 FUND_PATH = os.path.join(DATA, "fundamentals.json")
 OUT_PATH = os.path.join(DOCS, "data.json")
 CHART_PATH = os.path.join(DOCS, "charts.json")
+DIV_PATH = os.path.join(DOCS, "div.json")                # Dividenden und Splits je Aktie (Depot-Auswertung, nur Anzeige)
 DAILY_PATH = os.path.join(DOCS, "daily.json")          # Tageskurse der letzten Monate für den Kurzfrist-Chart
 EXT_PATH = os.path.join(DATA, "ext.json")              # Cache der externen Chartanalysen
 FV_PATH = os.path.join(DOCS, "fv.json")                # Fairer Wert je Aktie (mehrere Bewertungsverfahren), nur Anzeige
@@ -715,6 +716,11 @@ def main():
         old_daily = json.load(open(DAILY_PATH))
     except Exception:
         old_daily = {}
+    try:
+        old_divs = json.load(open(DIV_PATH))
+    except Exception:
+        old_divs = {}
+    divs = {}
     daily = {}
     prog = {}
     MD = market.fetch()                            # Indizes, VIX, Sektor-ETFs (für Marktampel und Beta je Aktie)
@@ -773,6 +779,13 @@ def main():
             rec["qn"].append("Fundamentaldaten seit über drei Wochen nicht aktualisiert")
             rec["q"] = "C" if rec["q"] == "B" else "B" if rec["q"] == "A" else rec["q"]
         charts[s] = pm["weekly"]
+        try:                                       # Dividenden und Splits für die Depot-Auswertung (nur Anzeige)
+            import dividends
+            dv = dividends.extract(df, pm.get("last"))
+            if dv:
+                divs[s] = dv
+        except Exception as e:  # noqa: BLE001
+            print("Dividenden übersprungen:", s, type(e).__name__, flush=True)
         try:                                       # Mini-Chart für die Rangliste: 26 Wochen, auf 0–99 skaliert
             wk = [v for v in pm["weekly"][-26:] if v]
             if len(wk) >= 8:
@@ -955,6 +968,17 @@ def main():
     if daily:
         with open(DAILY_PATH, "w") as f:
             json.dump(daily, f, separators=(",", ":"), default=plain)
+    try:                                           # Dividenden/Splits: fehlt eine Aktie heute, bleibt ihr alter Stand
+        for _rec in stocks:
+            k = _rec.get("s")
+            if k and k not in divs and old_divs.get(k):
+                divs[k] = old_divs[k]
+        if divs:
+            with open(DIV_PATH, "w") as f:
+                json.dump(divs, f, separators=(",", ":"), default=plain)
+        print("Dividenden/Splits:", len(divs), "Aktien", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Dividenden-Datei übersprungen:", type(e).__name__, flush=True)
     try:                                           # Fairer Wert (DCF, KGV, EV/EBIT, FCF-Rendite; Banken eigene Verfahren), nur Anzeige
         import fairvalue
         print("Fairer Wert:", "%d von %d Aktien" % fairvalue.run(stocks, cache, rates, MD, FV_PATH), flush=True)
