@@ -1577,6 +1577,74 @@ header.top{margin-top:-20px}
 @media (max-width:1100px){.nfpie{grid-template-columns:minmax(0,1fr);justify-items:center}.nflg{width:100%}}
 @media (max-width:900px){.nfdpv{grid-template-columns:minmax(0,1fr)}.nfseg{margin-left:0}}
 @media print{.nfseg{display:none}}
+/* ===== Depot im Aufbau von getquin Premium (07.12.2026): Portfolio, Positionen, Dividenden, Allokation, Performance, Depot-Check. Nur zusätzliche Darstellung. ===== */
+#gq-root{display:flex;flex-direction:column;gap:20px;margin:0 0 20px}
+#gq-root .gqc{gap:10px}
+#gq-root h3{margin:0;font-family:var(--serif);font-size:20px;font-weight:600}
+#gq-root h4{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.gqhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gqhd .gqseg{margin-left:auto}
+.gqsub{margin-top:6px}.gqsub b{font-size:15px}
+.gqseg{flex-wrap:wrap;border-radius:10px}
+.gqseg button{white-space:nowrap}
+#gq-pf>.gqseg{margin-left:0;align-self:flex-start}
+.gqbig{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.1}
+.gqchg{font-size:14px;font-weight:600}.gqchg .muted{font-weight:400}
+.gqchart{width:100%;height:auto;display:block;margin-top:4px}
+.gqbmsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gqbmsel .gqseg{margin-left:0}
+.gqnote{font-size:12px;margin:2px 0 0;max-width:110ch}
+.gqempty{background:var(--sunken);border-radius:var(--r8);padding:14px 16px}.gqempty p{margin:6px 0 0;font-size:13.5px}
+.gqtw{border:0!important;overflow-x:auto}
+table.gqt{width:100%;border-collapse:collapse;font-size:14px}
+table.gqt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.gqt td{padding:8px;border-bottom:1px solid var(--line2,var(--line));vertical-align:middle}
+table.gqt .r{text-align:right}table.gqt td small{display:block;color:var(--muted);font-size:12px}
+table.gqt td.up small,table.gqt td.down small{color:inherit;opacity:.85}
+table.gqt tr.gqlink{cursor:pointer}table.gqt tr.gqlink:hover td{background:var(--sunken)}
+table.gqt tr.gqmon td{font-weight:600;background:var(--sunken);font-size:13px}
+.gqnm{display:flex;align-items:center;gap:10px;min-width:0}.gqnm>span{display:flex;flex-direction:column;min-width:0}.gqnm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:28ch}
+.gqst{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gqst.p{background:var(--good-soft,var(--sunken));color:var(--good)}.gqst.f{background:var(--sunken);color:var(--muted)}.gqst.a{background:var(--mid-soft,var(--sunken));color:var(--fg)}
+.gqfold{margin-top:4px}.gqfold>summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.gqkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.gqkpis>div{background:var(--sunken);border-radius:var(--r8);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.gqkpis span{font-size:12.5px;color:var(--muted)}.gqkpis b{font-size:20px;font-weight:600}.gqkpis small{font-size:12px;color:var(--muted)}
+.gqbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;margin-top:6px}
+.gqbar{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.gqbv{font-size:11px;color:var(--muted);white-space:nowrap;min-height:14px}
+.gqbt{height:120px;width:100%;max-width:38px;background:var(--sunken);border-radius:4px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.gqbt i{display:block;width:100%}
+.gqba{background:var(--brass,var(--c1))}.gqbf{background:repeating-linear-gradient(45deg,var(--brass,var(--c1)) 0 3px,transparent 3px 6px);opacity:.6}
+.gqbm{font-size:12px}.gqbar small{font-size:10.5px}
+i.gqkey{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 2px 0 8px}
+.gqcols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.gqrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line2,var(--line));font-size:14px}
+.gqrow small{color:var(--muted);margin-right:8px}
+.gqrow.gqtop{border-bottom:1px solid var(--line);font-size:15px;padding:8px 0}
+table.gqhm{width:100%;border-collapse:separate;border-spacing:2px;font-size:11.5px}
+table.gqhm th{font-weight:600;color:var(--muted);padding:3px;text-align:center}
+table.gqhm td{text-align:center;padding:5px 2px;border-radius:3px;color:var(--fg)}table.gqhm td.e{background:var(--sunken);opacity:.5}
+.gqchk{display:flex;align-items:center;gap:16px}.gqchk p{margin:0;font-size:15px;max-width:80ch}
+.gqring{flex:none;width:78px;height:78px;border-radius:50%;border:6px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gqring b{font-size:24px;line-height:1}.gqring small{font-size:11px;color:var(--muted)}
+.gqring.good{border-color:var(--good)}.gqring.mid{border-color:var(--mid,var(--brass))}.gqring.bad{border-color:var(--bad)}
+.gqgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.gqarea{background:var(--sunken);border-radius:var(--r8);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gqah{display:flex;justify-content:space-between;align-items:center;gap:8px}.gqah b{font-size:15px}
+.gqpill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface);white-space:nowrap}
+.gqpill.good{color:var(--good)}.gqpill.mid{color:var(--mid,var(--brass))}.gqpill.bad{color:var(--bad)}
+.gqq{font-size:12.5px;margin:0 0 4px}
+.gqbar2{height:5px;background:var(--surface);border-radius:3px;overflow:hidden;margin-bottom:4px}.gqbar2 i{display:block;height:5px;background:var(--brass,var(--c1))}
+.gqarea .gqrow{font-size:13px;border-color:var(--line)}
+.gqul{margin:6px 0 0;padding-left:18px;font-size:13px}.gqul li{margin:2px 0}
+.gqmore{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:8px}.gqmore h2{font-family:var(--serif);font-size:24px;font-weight:600;margin:0}
+#tab-depot.gqon #nf-dpv{grid-template-columns:minmax(0,1fr)}
+#tab-depot.gqon #nf-dpv>div:first-child{display:none}
+@media (max-width:900px){.gqcols{grid-template-columns:minmax(0,1fr)}.gqbig{font-size:28px}.gqhd .gqseg{margin-left:0}
+  .gqbars{gap:3px}.gqbv{font-size:9px}.gqbar small{font-size:9px}.gqbt{height:90px}
+  table.gqt{font-size:12.5px}table.gqt td,table.gqt th{padding:6px 3px}table.gqt th{font-size:10px;letter-spacing:.02em}.gqnm b{max-width:11ch}.gqnm .logo{display:none}.gqkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gqkpis b{font-size:17px}
+  .gqchk{align-items:flex-start}}
+@media print{.gqseg{display:none}}
 </style>
 </head>
 <body>
@@ -4308,6 +4376,306 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
   var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);build()};
   if(S.tab==="depot")build();
 }catch(e){}})();
+
+/* Depot im Aufbau von getquin Premium (07.12.2026): Wertverlauf mit investiertem Kapital, wahre zeitgewichtete Rendite (TTWROR),
+   interner Zinsfuß (IZF), Vergleichsindex, Positionen nach Zeitraum, Dividenden (erhalten, Rendite TTM, Kostenrendite, Wachstum,
+   Kalender, Prognose), Allokation, Aufschlüsselung der Gesamtrendite, Monatsrenditen, verkaufte Positionen und Depot-Check.
+   Rechenwege nach dem getquin-Hilfebereich. Rein zusätzlich: bestehende Funktionen, IDs und Daten bleiben unverändert;
+   Transaktionen liegen in einem eigenen Browser-Schlüssel, Dividenden und Splits kommen aus docs/div.json. */
+(function(){try{
+/*GQC-START*/
+var GQC={
+  DAY:864e5,
+  /* Interner Zinsfuß: Zahlungen [{t:Zeit in ms, v:Betrag}] (Einzahlung negativ, Auszahlung und Endwert positiv). Jahreszins, Bisektion. */
+  xirr:function(fl){if(!fl||fl.length<2)return null;var t0=fl[0].t,pos=0,neg=0;fl.forEach(function(f){if(f.t<t0)t0=f.t;if(f.v>0)pos=1;if(f.v<0)neg=1});if(!pos||!neg)return null;
+    function f(r){var s=0;fl.forEach(function(x){s+=x.v/Math.pow(1+r,(x.t-t0)/(365*GQC.DAY))});return s}
+    var lo=-0.99,hi=10,flo=f(lo),fhi=f(hi);if(!isFinite(flo)||!isFinite(fhi)||flo*fhi>0)return null;
+    for(var i=0;i<200;i++){var m=(lo+hi)/2,fm=f(m);if(Math.abs(fm)<1e-9)return m;if(flo*fm<0){hi=m;fhi=fm}else{lo=m;flo=fm}}return(lo+hi)/2},
+  /* Rendite einer Periode (Modified Dietz): Zuflüsse zum Zeitpunkt gewichtet mit dem Rest der Periode. Dividenden zählen als Ertrag. */
+  dietz:function(v0,v1,cf,wcf,inc){inc=inc||0;if(!(v0>1e-9)){return cf>1e-9?(v1+inc)/cf-1:null}var d=v0+wcf;if(d<0.05*v0)d=v0;return(v1-v0-cf+inc)/d},
+  /* Verkettung zur zeitgewichteten Rendite */
+  chain:function(rs){var g=1,n=0;rs.forEach(function(r){if(r!=null&&isFinite(r)){g*=1+r;n++}});return n?g-1:null},
+  /* Durchschnittskosten: Zustand {q,c,real}; Kauf erhöht Stück und Einstand, Verkauf bucht anteiligen Einstand aus und realisiert Gewinn */
+  buy:function(s,q,a){s.q+=q;s.c+=a},
+  sell:function(s,q,a){if(s.q<=1e-12)return 0;var f=Math.min(1,q/s.q),c=s.c*f,g=a-c;s.c-=c;s.q-=q;if(s.q<1e-9){s.q=0;s.c=0}s.real+=g;return g},
+  /* Mittelwert der jährlichen Wachstumsraten der letzten n Jahre (je Jahr auf ±50 % begrenzt), wie die getquin-Prognose */
+  growth:function(byY,Y,n){var g=[];for(var y=Y-n+1;y<=Y;y++){var a=byY[y-1],b=byY[y];if(a>0&&b>0)g.push(Math.max(-0.5,Math.min(0.5,b/a-1)))}if(!g.length)return null;var s=0;g.forEach(function(x){s+=x});return s/g.length},
+  cagr:function(byY,Y,n){for(var k=n;k>=2;k--){var a=byY[Y-k],b=byY[Y];if(a>0&&b>0)return{g:Math.pow(b/a,1/k)-1,n:k}}return null},
+  wq:function(L,p){var t=0;L=L.filter(function(x){return x.w>0&&x.v!=null}).sort(function(a,b){return a.v-b.v});L.forEach(function(x){t+=x.w});if(!t)return null;var s=0;for(var i=0;i<L.length;i++){s+=L[i].w;if(s>=p*t)return L[i].v}return L[L.length-1].v}
+};
+/*GQC-END*/
+var D=GQC.DAY,WK=7*D,TXKEY="screener-depot-tx-v1",VKEY="screener-gq-v1";
+var TX=load(TXKEY,null);if(!TX||!Array.isArray(TX.tx))TX={tx:[]};
+var V=load(VKEY,null)||{};V.rng=V.rng||"1J";V.mode=V.mode||"wert";V.bm=V.bm||"URTH";V.prng=V.prng||"seit";V.al=V.al||"pos";V.dy=V.dy||String(new Date().getFullYear());V.ly=V.ly||20;
+function sv(){store(VKEY,V)}
+var DIV=null,DIVS=0;
+function loadDiv(){if(DIVS)return;DIVS=1;fetch("div.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){DIV=d;DIVS=2;if(S.tab==="depot")renderDepot()}).catch(function(){DIV={};DIVS=3;if(S.tab==="depot")renderDepot()})}
+function ds(t){var d=new Date(t);return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2)}
+function pt(s){var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
+function dde(s){var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"."+m[2]+"."+m[1]:"–"}
+var MON=["Jan","Feb","März","Apr","Mai","Juni","Juli","Aug","Sept","Okt","Nov","Dez"];
+var COL=["#9c7a3c","#2f6f6a","#1d4f91","#b5573a","#6b7a2e","#7b4a7a","#5a6b7b","#c39a3a","#2e6b3f","#a8506b"],REST="#b9b09d";
+function eur2(v){return v==null?"–":fmt(v,2)+" €"}
+function e0(v){return v==null?"–":(Math.abs(v)>=1000?fmt(v,0):fmt(v,2))+" €"}
+function sge(v){return v==null?"–":sg(v,Math.abs(v)>=1000?0:2)+" €"}
+
+/* ---------- Transaktionen beim Datei-Import mitschreiben (zusätzlich zur vorhandenen Zusammenfassung zu Positionen) */
+function rowsOf(P,C){var dec=P.del!==",",hs=(P.head||[]).map(function(h){return String(h).toLowerCase().replace(/[^a-zäöüß]/g,"")}),tc=-1;
+  hs.forEach(function(h,i){if(tc<0&&/^(tax|taxes|steuer|steuern|kapitalertragsteuer|quellensteuer|withholdingtax)$/.test(h)&&i!==C.amt&&i!==C.fee)tc=i});
+  var out=[];P.rows.forEach(function(r,i){var isin=C.isin!=null?String(r[C.isin]||"").toUpperCase():"",name=C.name!=null?String(r[C.name]||""):"";if(!ISINRE.test(isin))isin="";if(!isin&&!name)return;
+    var d=C.date!=null?dpDate(r[C.date]):"";if(!d)return;var k=isin||name.toLowerCase();
+    var cat=C.cat!=null?String(r[C.cat]||"").toLowerCase():"",kind=(C.type!=null?String(r[C.type]||""):"").toLowerCase()+" "+cat;
+    var q=C.q!=null?dpNum(r[C.q],dec):null,amt=C.amt!=null?dpNum(r[C.amt],dec):null,fee=C.fee!=null?dpNum(r[C.fee],dec):null,pr=C.price!=null?dpNum(r[C.price],dec):null,tax=tc>=0?dpNum(r[tc],dec):null;
+    var o={k:k,isin:isin,n:name,d:d,i:i};
+    if(/divid|ausschütt|ausschuett|distribution/.test(kind)){if(amt==null||amt===0)return;o.t="div";o.a=Math.abs(amt);if(tax)o.x=Math.abs(tax);out.push(o);return}
+    if(/vorabpauschale|steuer|tax/.test(kind)&&!/divid/.test(kind)){if(amt==null||amt===0)return;o.t="tax";o.a=Math.abs(amt);out.push(o);return}
+    if(cat==="cash"||/zins|interest|einzahl|auszahl|deposit|withdraw|transfer/.test(kind))return;
+    if(q==null||q===0)return;var aq=Math.abs(q),sell=q<0||/sell|verkauf/.test(kind);
+    o.t=sell?"sell":"buy";o.q=aq;o.a=amt?Math.abs(amt):pr?aq*Math.abs(pr):0;o.f=fee?Math.abs(fee):0;if(tax)o.x=Math.abs(tax);out.push(o)});
+  out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.i-b.i});return out}
+var oAgg=dpAgg;dpAgg=function(P,C){var R=oAgg.apply(this,arguments);try{S.gqImp=R&&R.tx?rowsOf(P,C):null}catch(e){S.gqImp=null}return R};
+var oApply=dpImpApply;dpImpApply=function(mode){var I=S.dpImp,rows=S.gqImp,on=I?I.L.filter(function(o){return o.on}):[];oApply.apply(this,arguments);
+  try{if(!I||S.dpImp||!rows)return;var map={};on.forEach(function(o){var h=o.h,k=h.isin||String(h.name||"").toLowerCase();map[k]={s:o.x?o.x.s:null,n:o.x?o.x.n:(h.name||h.isin),isin:h.isin||""}});
+    /* auch ganz verkaufte Positionen behalten (realisierte Gewinne): Schlüssel aus den Zeilen, die nicht in der Liste stehen */
+    var all={};rows.forEach(function(r){all[r.k]=1});Object.keys(all).forEach(function(k){if(!map[k]){var r=rows.filter(function(x){return x.k===k})[0],x=dpMatch({isin:r.isin,name:r.n});map[k]={s:x?x.s:null,n:x?x.n:(r.n||r.isin),isin:r.isin}}});
+    var keep=mode==="rep"?[]:TX.tx.filter(function(t){return!Object.keys(map).some(function(k){var m=map[k];return(m.s&&t.s===m.s)||(m.isin&&t.isin===m.isin)||t.k===k})});
+    rows.forEach(function(r){var m=map[r.k];if(!m)return;var t={k:r.k,s:m.s,isin:m.isin||r.isin,n:m.n,d:r.d,t:r.t,a:Math.round(r.a*100)/100};if(r.q)t.q=r.q;if(r.f)t.f=Math.round(r.f*100)/100;if(r.x)t.x=Math.round(r.x*100)/100;keep.push(t)});
+    keep.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});TX={tx:keep,ts:Date.now()};store(TXKEY,TX);S.gqImp=null;renderDepot()}catch(e){}};
+
+/* ---------- Kurs in Euro je Woche (Wochenkurse aus charts.json, Dollar über den Euro-Dollar-Verlauf, andere Währungen zum heutigen Kurs) */
+function series(x){var w=S.chartsState===2&&S.charts?S.charts[x.s]:null;if(!w||w.length<3||!x.p||!x.pxe)return null;var f0=x.pxe/x.p,fx=S.charts._EURUSD,usd=x.cur==="USD"&&fx&&fx.length>3;
+  return function(k){if(k===0)return x.pxe;if(k>=w.length)return null;var v=w[w.length-1-k];if(v==null||!(v>0))return null;var f=f0;if(usd&&k<fx.length){var a=fx[fx.length-1],b=fx[fx.length-1-k];if(a>0&&b>0)f=f0*a/b}return v*f}}
+function fxAt(x,t,END){var f0=x.pxe/x.p,fx=S.charts&&S.charts._EURUSD;if(x.cur==="USD"&&fx&&fx.length>3){var k=Math.round((END-t)/WK);if(k>=0&&k<fx.length){var a=fx[fx.length-1],b=fx[fx.length-1-k];if(a>0&&b>0)return f0*a/b}}return f0}
+function bench(sym){var c=S.chartsState===2&&S.charts?S.charts["_"+sym]:null;if(!c||c.length<3)return null;var fx=S.charts._EURUSD,usd=(sym==="URTH"||sym==="^GSPC")&&fx&&fx.length>3;
+  return function(k){if(k>=c.length)return null;var v=c[c.length-1-k];if(!(v>0))return null;if(usd&&k<fx.length)v=v/fx[fx.length-1-k];return v}}
+var BMS=[["URTH","MSCI World"],["^GSPC","S&P 500"],["^GDAXI","DAX"],["^STOXX","STOXX Europe 600"],["^N225","Nikkei 225"]];
+
+/* ---------- Zusammenführen: je Position Transaktionen (echt oder aus Einstand und Kaufdatum), Splits, Dividenden */
+function txFor(p){return TX.tx.filter(function(t){return(p.s&&t.s===p.s)||(p.isin&&t.isin&&t.isin===p.isin)||(!p.s&&!t.s&&t.n===p.n)})}
+function model(A){var END=S.updated?new Date(S.updated).getTime():Date.now(),today=END,y0=new Date(END).getUTCFullYear();
+  var used={},pos=[];
+  A.P.forEach(function(q){var p=q.p,x=q.x,dv=x&&DIV?DIV[x.s]:null,sp=(dv&&dv.sp)||[],T=txFor(p),src="tx";
+    var qn=p.q>0?p.q:(x&&x.pxe&&p.v>0?p.v/x.pxe:null);
+    if(T.length){var net=0;T.forEach(function(t){if(t.t==="buy")net+=t.q;if(t.t==="sell")net-=t.q});if(qn&&Math.abs(net-qn)>Math.max(1e-4,qn*0.002))src="mix"}
+    if(!T.length||src==="mix"){T=[];if(p.c>0&&p.d&&qn){T=[{t:"buy",d:p.d,q:qn,a:p.c,f:0}];src="ein"}else src=p.c>0?"kosten":"keine"}
+    T.forEach(function(t){used[TX.tx.indexOf(t)]=1});
+    pos.push({p:p,x:x,q:q,T:T,src:src,sp:sp,dv:(dv&&dv.d)||[],qn:qn,v:p.v||0,ser:x?series(x):null})});
+  /* ganz verkaufte Positionen aus den Transaktionen (nicht mehr im Depot): nur für realisierte Gewinne, Dividenden und Rendite */
+  var gone={};TX.tx.forEach(function(t,i){if(used[i])return;var k=t.s||t.isin||t.n;(gone[k]=gone[k]||[]).push(t)});
+  Object.keys(gone).forEach(function(k){var T=gone[k],net=0;T.forEach(function(t){if(t.t==="buy")net+=t.q;if(t.t==="sell")net-=t.q});if(Math.abs(net)>1e-6)return;/* gelöscht statt verkauft: ignorieren */
+    var x=T[0].s&&S.by?S.by[T[0].s]:null,dv=x&&DIV?DIV[x.s]:null;pos.push({p:{n:T[0].n,s:T[0].s,v:0},x:x,T:T,src:"tx",sp:(dv&&dv.sp)||[],dv:(dv&&dv.d)||[],qn:0,v:0,ser:x?series(x):null,gone:1})});
+  pos.forEach(function(o){
+    function adj(d){var f=1;o.sp.forEach(function(s){if(s[0]>d)f*=s[1]});return f}
+    o.adj=adj;var st={q:0,c:0,real:0},fees=0,taxes=0,first=null,sells=[],csvDiv=o.T.some(function(t){return t.t==="div"});
+    o.T.forEach(function(t){var tt=pt(t.d);if(t.t==="buy"||t.t==="sell"){if(first==null||tt<first)first=tt}
+      if(t.t==="buy"){GQC.buy(st,t.q*adj(t.d),t.a);fees+=t.f||0;taxes+=t.x||0}
+      else if(t.t==="sell"){var g=GQC.sell(st,t.q*adj(t.d),t.a);fees+=t.f||0;taxes+=t.x||0;sells.push({d:t.d,q:t.q,a:t.a,g:g})}
+      else if(t.t==="tax")taxes+=t.a;else if(t.t==="div")taxes+=t.x||0});
+    o.cost=o.src==="kosten"?o.p.c:st.c;o.real=st.real;o.fees=fees;o.taxes=taxes;o.first=first;o.sells=sells;o.dated=first!=null;o.csvDiv=csvDiv;
+    /* Stück (splitbereinigt) zu einem Zeitpunkt: Käufe/Verkäufe bis einschließlich t, für Dividenden: vor dem Ex-Tag */
+    o.held=function(t,strict){var s=0;o.T.forEach(function(x){var tt=pt(x.d);if(strict?tt<t:tt<=t){if(x.t==="buy")s+=x.q*adj(x.d);if(x.t==="sell")s-=x.q*adj(x.d)}});return Math.max(0,s)};
+    /* erhaltene Dividenden: aus der Datei des Brokers, sonst brutto aus den Ex-Tagen mal gehaltene Stück (wie getquin) */
+    o.divs=[];if(csvDiv)o.T.forEach(function(t){if(t.t==="div")o.divs.push({d:t.d,a:t.a,x:t.x||0,src:"csv"})});
+    else if(o.x&&o.dated)o.dv.forEach(function(e){var te=pt(e[0]);if(te>today)return;var h=o.held(te,true);if(h>1e-9)o.divs.push({d:e[0],a:h*e[1]*fxAt(o.x,te,END),ps:e[1]*fxAt(o.x,te,END),q:h,src:"auto"})});
+  });
+  return{pos:pos,END:END,y0:y0,tot:A.tot}}
+
+/* ---------- Wochenreihe: Wert, investiertes Kapital, Zuflüsse, Dividenden; daraus TTWROR */
+function weekly(M){var cov=M.pos.filter(function(o){return o.ser&&o.dated}),END=M.END;if(!cov.length)return null;
+  var first=Math.min.apply(null,cov.map(function(o){return o.first})),K=Math.min(Math.ceil((END-first)/WK)+1,(S.charts&&S.charts._URTH?S.charts._URTH.length-1:260));
+  cov=cov.filter(function(o){var w=S.charts[o.x.s];return w&&w.length>1});if(!cov.length)return null;
+  var Vk=[],Ik=[],CF=[],WCF=[],INC=[],ok=[];for(var k=0;k<=K;k++){Vk[k]=0;Ik[k]=0;CF[k]=0;WCF[k]=0;INC[k]=0;ok[k]=1}
+  cov.forEach(function(o){
+    for(var k=0;k<=K;k++){var t=END-k*WK,h=o.held(t,false);if(h>1e-12){var pr=o.ser(k);if(pr==null){ok[k]=0;continue}Vk[k]+=h*pr}
+      var st={q:0,c:0,real:0};o.T.forEach(function(x){var tt=pt(x.d);if(tt>t)return;if(x.t==="buy")GQC.buy(st,x.q*o.adj(x.d),x.a);if(x.t==="sell")GQC.sell(st,x.q*o.adj(x.d),x.a)});Ik[k]+=st.c}
+    o.T.forEach(function(x){if(x.t!=="buy"&&x.t!=="sell")return;var tt=pt(x.d),k=Math.floor((END-tt)/WK);if(k<0)k=0;if(k>K-1)return;var wEnd=END-k*WK,frac=Math.max(0,Math.min(1,(wEnd-tt)/WK));
+      var c=x.t==="buy"?x.a+(x.f||0):-(x.a-(x.f||0)-(x.x||0));CF[k]+=c;WCF[k]+=c*frac});
+    o.divs.forEach(function(e){var tt=pt(e.d),k=Math.floor((END-tt)/WK);if(k<0)k=0;if(k>K-1)return;INC[k]+=e.a-(e.x||0)})});
+  var R=[];for(var k=K-1;k>=0;k--){R[k]=ok[k]&&ok[k+1]?GQC.dietz(Vk[k+1],Vk[k],CF[k],WCF[k],INC[k]):null}
+  return{K:K,V:Vk,I:Ik,CF:CF,INC:INC,R:R,cov:cov,first:first}}
+function twr(W,k1,k0){var rs=[];for(var k=k1-1;k>=(k0||0);k--)rs.push(W.R[k]);return GQC.chain(rs)}
+function rngK(r,END,max){var y=new Date(END).getUTCFullYear();var k={"1M":4,"YTD":Math.max(1,Math.round((END-Date.UTC(y,0,1))/WK)),"1J":52,"3J":156,"Max":max}[r];return Math.max(1,Math.min(k||52,max))}
+
+/* ---------- Dividenden: Jahressummen je Aktie, Wachstum, Prognose (Vorjahr × (1 + Ø-Wachstum 5 Jahre), wie getquin) */
+function divPlan(M){var END=M.END,Y=M.y0,ev=[],per=[];
+  M.pos.forEach(function(o){if(o.gone)return;var x=o.x;
+    o.divs.forEach(function(e){ev.push({o:o,d:e.d,a:e.a,ps:e.ps!=null?e.ps:(e.q?e.a/e.q:null),q:e.q||null,st:"Erhalten",src:e.src})});
+    if(!x||!o.dv.length||!(o.qn>0))return;
+    var byY={},f0=x.pxe/x.p;o.dv.forEach(function(e){var y=+e[0].slice(0,4);byY[y]=(byY[y]||0)+e[1]});
+    var g=GQC.growth(byY,Y-1,5),cg=GQC.cagr(byY,Y-1,5),q=o.qn,cur=o.dv.filter(function(e){return +e[0].slice(0,4)===Y}),last=o.dv.filter(function(e){return +e[0].slice(0,4)===Y-1});
+    var fc=[];/* laufendes Jahr: Vorjahres-Zahlungen, die dieses Jahr noch nicht stattgefunden haben */
+    last.slice(cur.length).forEach(function(e){var t=pt(e[0])+365*D;if(t<END-14*D)return;fc.push({d:ds(t),ps:e[1]*(1+(g||0))*f0,base:e[1]*f0})});
+    /* nächstes Jahr: Zahlungen dieses Jahres (tatsächliche und prognostizierte) ein Jahr weiter */
+    cur.map(function(e){return{d:e[0],ps:e[1]*f0}}).concat(fc).forEach(function(e){fc.push({d:ds(pt(e.d)+365*D),ps:e.ps*(1+(g||0)),base:e.ps,nx:1})});
+    var nx=x.ev&&x.ev.exdiv&&pt(x.ev.exdiv)>END?x.ev.exdiv:null;
+    if(nx){var f1=fc.filter(function(e){return pt(e.d)>END}).sort(function(a,b){return a.d<b.d?-1:1})[0];if(f1&&Math.abs(pt(f1.d)-pt(nx))<75*D){f1.d=nx;f1.ann=1}}
+    fc.forEach(function(e){if(o.dated&&pt(e.d)<=END)return;ev.push({o:o,d:e.d,a:q*e.ps,ps:e.ps,q:q,st:e.ann?"Ex-Tag angekündigt":"Prognose",yoy:e.base>0?e.ps/e.base-1:null,fc:1})});
+    var next12=0;fc.forEach(function(e){var t=pt(e.d);if(t>END&&t<=END+365*D)next12+=q*e.ps});
+    per.push({o:o,g:g,cg:cg?cg.g:null,cgn:cg?cg.n:0,next12:next12,ttmps:o.dv.filter(function(e){return pt(e[0])>END-365*D}).reduce(function(s,e){return s+e[1]*f0},0)})});
+  /* Wachstum je Ereignis gegenüber dem Vorjahr (erhaltene) */
+  ev.forEach(function(e){if(e.fc||e.yoy!==undefined||!e.o.x)return;var t=pt(e.d),prev=e.o.dv.filter(function(x){var tx=pt(x[0]);return tx<t-300*D&&tx>t-430*D});if(prev.length&&e.ps){var f0=e.o.x.pxe/e.o.x.p,pp=prev[prev.length-1][1]*f0;e.yoy=pp>0?e.ps/pp-1:null}});
+  return{ev:ev,per:per}}
+
+/* ---------- Markt-Rücksetzer: Depot (heutige Gewichte) gegenüber MSCI World in Phasen mit mindestens 10 % Rückgang */
+function phases(M){var b=bench("URTH");if(!b)return null;var cov=M.pos.filter(function(o){return!o.gone&&o.ser&&o.v>0});if(!cov.length)return null;
+  var tot=0;cov.forEach(function(o){tot+=o.v});var N=Math.min(260,S.charts._URTH.length-1);
+  function port(k){var s=0,w=0;cov.forEach(function(o){var a=o.ser(k),c=o.ser(0);if(a!=null&&c>0){s+=o.v*a/c;w+=o.v}});return w>=tot*0.7?s/w:null}
+  var B=[],P=[];for(var k=N;k>=0;k--){B.push(b(k));P.push(port(k))}
+  var ep=[],pk=0,inDd=false,tr=0;for(var i=1;i<B.length;i++){if(B[i]==null)continue;if(B[pk]==null||B[i]>=B[pk]){if(inDd){ep.push([pk,tr]);inDd=false}pk=i;tr=i;continue}if(B[i]<B[tr])tr=i;if(B[tr]/B[pk]-1<=-0.1)inDd=true}
+  if(inDd)ep.push([pk,tr]);
+  var out=ep.map(function(e){var a=P[e[0]],c=P[e[1]];return{k0:N-e[0],k1:N-e[1],b:B[e[1]]/B[e[0]]-1,p:a&&c?c/a-1:null}}).filter(function(e){return e.p!=null});
+  /* Mitgehen in steigenden und fallenden Wochen, drei Jahre */
+  var up=[0,0,0],dn=[0,0,0],n3=Math.min(156,N);for(var j=B.length-n3;j<B.length;j++){if(B[j]==null||B[j-1]==null||P[j]==null||P[j-1]==null)continue;var rb=B[j]/B[j-1]-1,rp=P[j]/P[j-1]-1;if(rb>0){up[0]+=rp;up[1]+=rb;up[2]++}else if(rb<0){dn[0]+=rp;dn[1]+=rb;dn[2]++}}
+  return{ep:out.slice(-4),upc:up[2]>10&&up[1]?up[0]/up[1]:null,dnc:dn[2]>10&&dn[1]?dn[0]/dn[1]:null,cov:tot/M.tot}}
+
+/* ---------- Darstellung */
+function chips(key,L,cur){return'<div class="nfseg gqseg" role="group">'+L.map(function(o){return'<button type="button" data-gq="'+key+'" data-v="'+esc(o[0])+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+esc(o[1])+"</button>"}).join("")+"</div>"}
+function lineChart(lines,K,o){o=o||{};var nar=(window.innerWidth||1000)<700,W=nar?440:1000,H=nar?240:300,L=6,R=64,T=10,B=22,mn=Infinity,mx=-Infinity;lines.forEach(function(l){l.v.forEach(function(v){if(v!=null){if(v<mn)mn=v;if(v>mx)mx=v}})});if(!isFinite(mn))return'<p class="muted">Keine Daten für den Zeitraum.</p>';
+  if(o.zero){mn=Math.min(mn,0);mx=Math.max(mx,0)}var pad=(mx-mn)*0.06||1;mn-=pad;mx+=pad;var n=K+1;
+  function X(i){return L+(W-L-R)*i/Math.max(1,n-1)}function Y(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))}
+  var g="";for(var j=0;j<=3;j++){var v=mn+(mx-mn)*j/3,y=Y(v);g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text x="'+(W-R+5)+'" y="'+(y+3).toFixed(1)+'">'+(o.pct?sg(v,Math.abs(mx-mn)<20?1:0)+" %":Math.abs(v)>=10000?fmt(v/1000,0)+" T€":fmt(v,0)+" €")+"</text>"}
+  if(o.zero){var y0=Y(0);g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" style="stroke-dasharray:2 3"/>'}
+  var END=o.END,yr=new Date(END).getUTCFullYear();for(var q=0;q<6;q++){var t0=Date.UTC(yr-q,0,1),k=Math.round((END-t0)/WK),ix=K-k;if(ix<2||ix>n-3)continue;g+='<line class="grid" x1="'+X(ix).toFixed(1)+'" x2="'+X(ix).toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'"/><text x="'+(X(ix)+3).toFixed(1)+'" y="'+(H-6)+'">'+(yr-q)+"</text>"}
+  if(K<=60){for(var mm=0;mm<14;mm++){var dt=new Date(END);var t1=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()-mm,1),k2=Math.round((END-t1)/WK),ix2=K-k2;if(ix2<2||ix2>n-3)continue;if(new Date(t1).getUTCMonth()===0)continue;g+='<text x="'+(X(ix2)+2).toFixed(1)+'" y="'+(H-6)+'" style="opacity:.75">'+MON[new Date(t1).getUTCMonth()]+"</text>"}}
+  var paths=lines.map(function(l){var d="",pen=false;l.v.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);pen=true});
+    return(l.fill&&d?'<path d="'+d+"L"+X(n-1).toFixed(1)+" "+(H-B)+"L"+X(l.v.findIndex(function(v){return v!=null})).toFixed(1)+" "+(H-B)+'Z" style="fill:'+l.c+';opacity:.08;stroke:none"/>':"")+'<path class="'+(l.bm?"bm":"ln")+'" d="'+d+'" style="'+(l.bm?"":"stroke:"+l.c+";")+(l.dash?"stroke-dasharray:4 4;":"")+'"/>'}).join("");
+  return'<svg class="chart gqchart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.label||"Verlauf")+'">'+g+paths+"</svg>"}
+
+function cardPortfolio(A,M,W){var END=M.END,R2=V.rng,h='<section class="nfsec gqc" id="gq-pf"><div class="gqhd"><h3>Portfolio</h3>'+chips("mode",[["wert","Wert"],["perf","Performance"]],V.mode)+"</div>";
+  var d=0,w=0;A.P.forEach(function(q){var x=q.x,v=q.p.v;if(x&&x.p1d!=null)d+=v-v/(1+x.p1d/100);if(x&&x.p1w!=null)w+=v-v/(1+x.p1w/100)});
+  var head="",body="",note="";
+  if(R2==="1T"||R2==="1W"){var ch=R2==="1T"?d:w;head='<div class="gqbig num">'+eur2(A.tot)+'</div><div class="gqchg num '+cls(ch)+'">'+sge(ch)+" ("+sgp(ch/(A.tot-ch)*100,2)+")</div>";
+    body='<p class="muted gqnote">Für 1 Tag und 1 Woche zeigt die Seite die Änderung aus den letzten Kursen je Aktie (heutige Stückzahl). Der Verlauf beginnt ab 1 Monat, weil der Screener Wochenkurse speichert.</p>'}
+  else if(W){var K=rngK(R2,END,W.K),bmF=bench(V.bm),bmN=(BMS.filter(function(b){return b[0]===V.bm})[0]||BMS[0])[1];
+    var t=twr(W,K),cf=0,inc=0;for(var k=K-1;k>=0;k--){cf+=W.CF[k];inc+=W.INC[k]}var gain=W.V[0]-W.V[K]-cf+inc;
+    head='<div class="gqbig num">'+eur2(A.tot)+'</div><div class="gqchg num '+cls(gain)+'">'+sge(gain)+" ("+sgp(t==null?null:t*100,2)+") <span class=\"muted\">"+({"1M":"1 Monat","YTD":"seit Jahresbeginn","1J":"1 Jahr","3J":"3 Jahre","Max":"seit Beginn"}[R2])+"</span></div>";
+    var lines=[],arr=function(f){var a=[];for(var k=K;k>=0;k--)a.push(f(k));return a};
+    if(V.mode==="wert"){lines.push({v:arr(function(k){return W.V[k]||null}),c:"var(--brass,var(--c1))",fill:1});lines.push({v:arr(function(k){return W.I[k]||null}),c:"var(--muted)",dash:1})}
+    else{var g=1,pa=[0];for(var k2=K-1;k2>=0;k2--){var r=W.R[k2];if(r!=null)g*=1+r;pa.push((g-1)*100)}lines.push({v:pa,c:"var(--brass,var(--c1))"});
+      if(bmF){var b0=bmF(K);lines.push({v:arr(function(k){var b=bmF(k);return b0&&b?(b/b0-1)*100:null}),bm:1})}}
+    body=lineChart(lines,K,{END:END,pct:V.mode!=="wert",zero:V.mode!=="wert",label:"Wertentwicklung des Depots"});
+    var bmR=null;if(bmF){var a0=bmF(K),a1=bmF(0);bmR=a0&&a1?(a1/a0-1)*100:null}
+    body+='<div class="legend">'+(V.mode==="wert"?'<span><i class="c" style="border-top-color:var(--brass,var(--c1))"></i>Depotwert im Verlauf <b class="num">'+e0(W.V[0])+'</b></span><span><i class="c" style="border-top-color:var(--muted);border-top-style:dashed"></i>Investiertes Kapital <b class="num">'+e0(W.I[0])+"</b></span>":'<span><i class="c" style="border-top-color:var(--brass,var(--c1))"></i>Dein Depot (TTWROR) <b class="num '+cls(t)+'">'+sgp(t==null?null:t*100,1)+"</b></span>"+(bmF?'<span><i class="c" style="border-top-color:var(--muted);border-top-style:dashed"></i>'+esc(bmN)+' <b class="num '+cls(bmR)+'">'+sgp(bmR,1)+"</b></span>":""))+"</div>";
+    if(V.mode!=="wert")body+='<div class="gqbmsel"><span class="muted">Vergleich:</span>'+chips("bm",BMS,V.bm)+"</div>";
+    var cv=0;W.cov.forEach(function(o){if(!o.gone)cv+=o.v});
+    note="Grundlage: "+(W.cov.some(function(o){return o.src==="tx"})?"deine eingelesenen Transaktionen":"Einstand und Kaufdatum je Position (ein Kauf je Position)")+", Wochenkurse in Euro"+". Erfasst "+pct(cv/A.tot*100,0)+" des Depotwerts"+(cv<A.tot*0.995?" (Positionen ohne Kursverlauf im Screener oder ohne Kaufdatum fehlen im Verlauf)":"")+". Performance = wahre zeitgewichtete Rendite (TTWROR): Ein- und Auszahlungen zählen nicht als Gewinn, Dividenden und Gebühren schon."+(V.bm==="^N225"?" Nikkei in Yen.":V.bm==="URTH"||V.bm==="^GSPC"?" Vergleichsindex in Euro umgerechnet, ohne Dividenden.":" Vergleichsindex ohne Dividenden.");
+    body+='<p class="muted gqnote">'+note+"</p>"}
+  else{head='<div class="gqbig num">'+eur2(A.tot)+"</div>";body='<div class="gqempty"><b>Für den Verlauf fehlen Kaufdaten.</b><p class="muted">Wie bei getquin braucht der Wertverlauf, die zeitgewichtete Rendite und der Zinsfuß die Käufe mit Datum. Lies unter „Positionen verwalten“ die Transaktions-CSV deines Brokers ein oder trage je Position Einstand und Kaufdatum ein. Bis dahin zeigt der Chart weiter unten den Verlauf deiner heutigen Aktien.</p></div>'}
+  h+=head+chips("rng",[["1T","1T"],["1W","1W"],["1M","1M"],["YTD","YTD"],["1J","1J"],["3J","3J"],["Max","Max"]],R2)+body+"</section>";return h}
+
+function cardPositions(A,M){var r=V.prng,y=new Date(M.END).getUTCFullYear(),kY=Math.max(1,Math.round((M.END-Date.UTC(y,0,1))/WK));
+  var rows=M.pos.filter(function(o){return!o.gone}).sort(function(a,b){return b.v-a.v}).map(function(o){var p=o.p,x=o.x,v=o.v,ch=null,pc=null;
+    if(r==="seit"){if(o.cost>0){ch=v-o.cost;pc=(v/o.cost-1)*100}}
+    else if(x){if(r==="1T"&&x.p1d!=null){pc=x.p1d;ch=v-v/(1+pc/100)}else if(r==="1W"&&x.p1w!=null){pc=x.p1w;ch=v-v/(1+pc/100)}
+      else if(o.ser){var k={"1M":4,"YTD":kY,"1J":52}[r],a=k!=null?o.ser(k):null,c=o.ser(0);if(a&&c){pc=(c/a-1)*100;ch=v-v*a/c}}}
+    var q=o.qn,buy=o.cost>0?o.cost:null;
+    return"<tr"+(x?' data-gostock="'+esc(x.s)+'" class="gqlink"':"")+"><td>"+(x?'<span class="gqnm">'+logo(x)+"<span><b>"+esc(x.n)+"</b><small>"+esc(x.s)+(q?" · ×"+fmt(q,q%1?3:0):"")+"</small></span></span>":'<span class="gqnm"><span><b>'+esc(p.n)+"</b><small>"+esc(p.t||"nicht im Screener")+(q?" · ×"+fmt(q,q%1?3:0):"")+"</small></span></span>")+
+      '</td><td class="r num">'+(buy?e0(buy)+(q?"<small>"+eur2(buy/q)+"</small>":""):"–")+'</td><td class="r num">'+e0(v)+(q?"<small>"+eur2(v/q)+"</small>":"")+'</td><td class="r num '+cls(ch)+'">'+(ch==null?"–":sge(ch)+"<small>"+sgp(pc,2)+"</small>")+"</td></tr>"}).join("");
+  var sold=[];M.pos.forEach(function(o){o.sells.forEach(function(s){sold.push({o:o,s:s})})});sold.sort(function(a,b){return a.s.d<b.s.d?1:-1});
+  var h='<section class="nfsec gqc" id="gq-pos"><div class="gqhd"><h3>Positionen</h3>'+chips("prng",[["1T","1T"],["1W","1W"],["1M","1M"],["YTD","YTD"],["1J","1J"],["seit","Seit Kauf"]],r)+'</div><div class="tablewrap gqtw"><table class="gqt"><thead><tr><th>Titel</th><th class="r">Kaufpreis</th><th class="r">Position</th><th class="r">G/V</th></tr></thead><tbody>'+rows+"</tbody></table></div>";
+  h+='<p class="muted gqnote">Kaufpreis = Einstand gesamt und je Stück. 1T und 1W in der Währung der Börse, 1M, YTD und 1J aus den Wochenkursen in Euro, jeweils mit heutiger Stückzahl.</p>';
+  if(sold.length)h+='<details class="fold gqfold"><summary>Verkaufte Positionen ('+sold.length+')</summary><div class="tablewrap gqtw"><table class="gqt"><thead><tr><th>Titel</th><th>Datum</th><th class="r">Stück</th><th class="r">Erlös</th><th class="r">Realisiert</th></tr></thead><tbody>'+sold.map(function(z){return"<tr><td>"+esc(z.o.x?z.o.x.n:z.o.p.n)+(z.o.gone?' <small class="muted">ganz verkauft</small>':"")+"</td><td>"+dde(z.s.d)+'</td><td class="r num">'+fmt(z.s.q,z.s.q%1?3:0)+'</td><td class="r num">'+e0(z.s.a)+'</td><td class="r num '+cls(z.s.g)+'">'+sge(z.s.g)+"</td></tr>"}).join("")+"</tbody></table></div></details>";
+  return h+"</section>"}
+
+function cardDividends(A,M){var P=divPlan(M),END=M.END,Y=M.y0,ev=P.ev;
+  var rec=ev.filter(function(e){return!e.fc}),all=0,ttm=0,tax=0;rec.forEach(function(e){all+=e.a;if(pt(e.d)>END-365*D)ttm+=e.a});
+  var anyDated=M.pos.some(function(o){return o.dated&&!o.gone}),hasData=DIVS===2;
+  var invest=0;M.pos.forEach(function(o){if(!o.gone&&o.cost>0)invest+=o.cost+o.fees});
+  var next12=0,wsum=0,wg=[];P.per.forEach(function(z){next12+=z.next12;if(z.cg!=null){wg.push({v:Math.max(-0.2,Math.min(0.25,z.cg)),w:z.next12||z.ttmps*z.o.qn})}});
+  var gAvg=null;if(wg.length){var s=0,t=0;wg.forEach(function(z){s+=z.v*z.w;t+=z.w});gAvg=t?s/t:null}
+  var h='<section class="nfsec gqc" id="gq-div"><div class="gqhd"><h3>Dividenden</h3></div>';
+  if(DIVS<2){return h+'<p class="muted">'+(DIVS===3?"Dividendendaten sind noch nicht verfügbar. Sie kommen mit dem nächsten Datenlauf.":"Dividendendaten werden geladen …")+"</p></section>"}
+  h+='<div class="gqkpis"><div><span>Erhaltene Dividenden</span><b class="num">'+(anyDated?e0(all):"–")+"</b><small>"+(anyDated?"brutto seit Kauf"+(rec.some(function(e){return e.src==="csv"})?", teils aus deiner Broker-Datei":""):"braucht Kaufdaten")+'</small></div><div><span>Dividendenrendite (TTM)</span><b class="num">'+(anyDated&&A.tot?pct(ttm/A.tot*100,2):"–")+'</b><small>letzte 12 Monate ÷ Depotwert</small></div><div><span>Kostenrendite (TTM)</span><b class="num">'+(anyDated&&invest?pct(ttm/invest*100,2):"–")+'</b><small>letzte 12 Monate ÷ Einstand</small></div><div><span>Wachstum je Aktie</span><b class="num '+cls(gAvg)+'">'+(gAvg==null?"–":sgp(gAvg*100,1)+" p. a.")+'</b><small>5 Jahre, gewichtet</small></div><div><span>Erwartet nächste 12 Monate</span><b class="num">'+e0(next12)+"</b><small>"+(A.tot?pct(next12/A.tot*100,2)+" vom Depotwert":"")+"</small></div></div>";
+  /* Monatsbalken für das gewählte Jahr */
+  var years={};ev.forEach(function(e){years[e.d.slice(0,4)]=1});var YL=Object.keys(years).sort().reverse().slice(0,8);if(YL.indexOf(V.dy)<0)V.dy=YL.indexOf(String(Y))>=0?String(Y):(YL[0]||String(Y));
+  var m=[],mp=[],mf=[];for(var i=0;i<12;i++){m[i]=0;mp[i]=0;mf[i]=0}
+  ev.forEach(function(e){var y=e.d.slice(0,4),mo=+e.d.slice(5,7)-1;if(y===V.dy){if(e.fc)mf[mo]+=e.a;else m[mo]+=e.a}if(+y===+V.dy-1)mp[mo]+=e.a});
+  var mx=0;for(i=0;i<12;i++)mx=Math.max(mx,m[i]+mf[i]);var sumY=0;for(i=0;i<12;i++)sumY+=m[i]+mf[i];
+  h+='<div class="gqhd gqsub"><b>'+esc(V.dy)+' <span class="num">'+e0(sumY)+"</span></b>"+chips("dy",YL.map(function(y){return[y,+y>Y?y+" (Prognose)":y]}),V.dy)+"</div>";
+  h+='<div class="gqbars">'+MON.map(function(n,i){var a=m[i],f=mf[i],tt=a+f,yy=mp[i]>0&&tt>0?(tt/mp[i]-1)*100:null;return'<div class="gqbar"><span class="num gqbv">'+(tt?e0(tt):"")+'</span><div class="gqbt"><i class="gqbf" style="height:'+(mx?f/mx*100:0).toFixed(1)+'%"></i><i class="gqba" style="height:'+(mx?a/mx*100:0).toFixed(1)+'%"></i></div><span class="gqbm">'+n+'</span><small class="num '+cls(yy)+'">'+(yy==null?"–":sgp(yy,0))+"</small></div>"}).join("")+'</div><p class="muted gqnote"><i class="gqkey gqba"></i> erhalten <i class="gqkey gqbf"></i> Prognose · darunter: Veränderung zum selben Monat im Vorjahr</p>';
+  /* Kalender des gewählten Jahres */
+  var L=ev.filter(function(e){return e.d.slice(0,4)===V.dy}).sort(function(a,b){return a.d<b.d?1:-1}),cm=null,rows="";
+  L.forEach(function(e){var mo=+e.d.slice(5,7)-1;if(mo!==cm){cm=mo;rows+='<tr class="gqmon"><td colspan="6">'+MON[mo]+" "+esc(V.dy)+"</td></tr>"}
+    var o=e.o,x=o.x;rows+="<tr"+(x?' data-gostock="'+esc(x.s)+'" class="gqlink"':"")+'><td><span class="gqnm">'+(x?logo(x):"")+"<span><b>"+esc(x?x.n:o.p.n)+"</b><small>"+(e.q?"×"+fmt(e.q,e.q%1?3:0):"")+'</small></span></span></td><td><span class="gqst '+(e.fc?(e.st==="Prognose"?"f":"a"):"p")+'">'+esc(e.st)+"</span></td><td>"+dde(e.d)+'</td><td class="r num">'+eur2(e.a)+'</td><td class="r num">'+(e.ps!=null?fmt(e.ps,e.ps<1?3:2)+" €":"–")+'</td><td class="r num '+cls(e.yoy)+'">'+(e.yoy==null?"–":sgp(e.yoy*100,1))+"</td></tr>"});
+  h+='<details class="fold gqfold"'+(L.length&&L.length<=14?" open":"")+'><summary>Kalender '+esc(V.dy)+" ("+L.length+")</summary>"+(L.length?'<div class="tablewrap gqtw"><table class="gqt"><thead><tr><th>Titel</th><th>Status</th><th>Ex-Tag</th><th class="r">Betrag</th><th class="r">Pro Anteil</th><th class="r">Ggü. Vorjahr</th></tr></thead><tbody>'+rows+"</tbody></table></div>":'<p class="muted">Keine Dividenden in diesem Jahr.</p>')+"</details>";
+  /* Langfristige Rechnung: nächste 12 Monate × (1 + g)^n, drei Annahmen aus dem Dividendenwachstum deiner Aktien */
+  if(next12>0&&wg.length){var gp=GQC.wq(wg,0.25),go=GQC.wq(wg,0.75),n=V.ly;
+    function fv(g){return next12*Math.pow(1+g,n)}
+    h+='<details class="fold gqfold"><summary>Dividendenwachstum: Rechenbeispiel</summary><div class="gqhd gqsub"><span class="muted">Jahre</span>'+chips("ly",[[10,"10"],[20,"20"],[30,"30"],[40,"40"]],n)+'</div><div class="gqkpis"><div><span>Vorsichtig · '+sgp(gp*100,1)+' p. a.</span><b class="num">'+e0(fv(gp))+'</b><small>pro Jahr nach '+n+' Jahren</small></div><div><span>Durchschnitt · '+sgp(gAvg*100,1)+' p. a.</span><b class="num">'+e0(fv(gAvg))+'</b><small>pro Jahr nach '+n+' Jahren</small></div><div><span>Gut · '+sgp(go*100,1)+' p. a.</span><b class="num">'+e0(fv(go))+'</b><small>pro Jahr nach '+n+' Jahren</small></div></div><p class="muted gqnote">Formel wie bei getquin: erwartete Dividende der nächsten 12 Monate ('+e0(next12)+") × (1 + Wachstum)^Jahre. Wachstumsraten aus den letzten fünf Jahren deiner Aktien: unteres Viertel, gewichteter Durchschnitt, oberes Viertel (je Aktie auf −20 % bis +25 % begrenzt). Gleiche Stückzahl, ohne Wiederanlage und Steuern. Ein Rechenbeispiel, keine Vorhersage: Unternehmen können Dividenden jederzeit kürzen.</p></details>"}
+  h+='<p class="muted gqnote">Erhaltene Dividenden brutto vor Steuern'+(anyDated?"":" (dafür braucht die Seite Kaufdaten)")+", berechnet aus Ex-Tag und den an diesem Tag gehaltenen Stück, in Euro zum Kurs um den Ex-Tag. Prognose wie bei getquin: Zahlungen des Vorjahres × (1 + durchschnittliches Wachstum der letzten fünf Jahre), entfällt, sobald die echte Zahlung in den Daten steht. Zahltage liegen nicht vor, angezeigt wird der Ex-Tag. ETFs und Aktien außerhalb des Screeners nur mit Dividenden aus deiner Broker-Datei.</p></section>";
+  return h}
+
+function cardAlloc(A,M){var mode=V.al,G={},o=[];function add(k,v,s){if(!G[k]){G[k]={k:k,v:0,s:null};o.push(G[k])}G[k].v+=v;if(s)G[k].s=s}
+  function nx(p){return p.t==="ETF / Fonds"?"ETFs und Fonds":p.t==="Cash"?"Cash":p.t==="Anleihen"?"Anleihen":"Nicht im Screener"}
+  function cap(mc){return mc==null?"unbekannt":mc>=200?"Mega (über 200 Mrd. $)":mc>=10?"Groß (10 bis 200 Mrd. $)":mc>=2?"Mittel (2 bis 10 Mrd. $)":"Klein (unter 2 Mrd. $)"}
+  A.P.forEach(function(q){var p=q.p,x=q.x,v=p.v||0,k;
+    if(mode==="pos")k=q.name;else if(mode==="reg")k=x?region(x.c):nx(p);else if(mode==="sec")k=x?sek(x.sec):nx(p);else if(mode==="ind")k=x?(x.ind||"–"):nx(p);
+    else if(mode==="cty")k=x?land(x.c):nx(p);else if(mode==="cur")k=x?(CURN[x.cur]||x.cur):p.t==="Cash"||p.t==="Anleihen"?"EUR":"unbekannt";else if(mode==="cap")k=x?cap(x.mc):nx(p);
+    else k=p.t==="ETF / Fonds"?"ETFs und Fonds":p.t==="Cash"?"Cash":p.t==="Anleihen"?"Anleihen":"Einzelaktien";add(k||"Sonstige",v,mode==="pos"&&x?x.s:null)});
+  o.sort(function(a,b){return b.v-a.v});if(o.length>10){var r={k:"Übrige ("+(o.length-9)+")",v:0,rest:1};o.slice(9).forEach(function(g){r.v+=g.v});o=o.slice(0,9).concat([r])}
+  var tot=0;o.forEach(function(x){tot+=x.v});var Rr=80,C=2*Math.PI*Rr,acc=0,svg='<svg viewBox="0 0 200 200" role="img" aria-label="Allokation"><g transform="rotate(-90 100 100)">',lg="";
+  o.forEach(function(x,i){var c=x.rest?REST:COL[i%COL.length],f=tot?x.v/tot:0,len=Math.max(0,f*C-(o.length>1?1.5:0));
+    svg+='<circle class="sl" cx="100" cy="100" r="'+Rr+'" fill="none" stroke="'+c+'" stroke-width="34" stroke-dasharray="'+len.toFixed(2)+" "+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'"'+(x.s?' data-gostock="'+esc(x.s)+'"':"")+"><title>"+esc(x.k)+": "+pct(f*100,1)+"</title></circle>";acc+=f*C;
+    lg+=(x.s?'<button type="button" data-gostock="'+esc(x.s)+'">':"<div>")+'<i style="background:'+c+'"></i><span title="'+esc(x.k)+'">'+esc(x.k)+'</span><b class="num">'+pct(f*100,1)+'</b><small class="num">'+eur(x.v)+"</small>"+(x.s?"</button>":"</div>")});
+  svg+='</g><text x="100" y="98" text-anchor="middle" class="ctr1 num">'+eur(tot)+'</text><text x="100" y="118" text-anchor="middle" class="ctr2">'+o.length+" Gruppen</text></svg>";
+  return'<section class="nfsec gqc" id="gq-al"><div class="gqhd"><h3>Allokation</h3>'+chips("al",[["pos","Positionen"],["reg","Regionen"],["sec","Sektoren"],["ind","Branchen"],["cty","Länder"],["cur","Währungen"],["cap","Börsenwert"],["art","Anlageklassen"]],mode)+'</div><div class="nfpie">'+svg+'<div class="nflg">'+lg+'</div></div><p class="muted gqnote">Einteilung nach den Daten des Screeners (Yahoo Finance). ETFs werden nicht in ihre Bestandteile zerlegt, dafür fehlen frei verfügbare Daten.</p></section>'}
+
+function cardPerf(A,M,W){var inv=0,unr=0,div=0,real=0,fee=0,tax=0,nc=0,flows=[];
+  M.pos.forEach(function(o){if(!o.gone&&o.cost>0){inv+=o.cost;unr+=o.v-o.cost}else if(!o.gone)nc+=o.v;real+=o.real;fee+=o.fees;tax+=o.taxes;o.divs.forEach(function(e){div+=e.a});
+    if(o.dated){o.T.forEach(function(t){var tt=pt(t.d);if(t.t==="buy")flows.push({t:tt,v:-(t.a+(t.f||0)+(t.x||0))});if(t.t==="sell")flows.push({t:tt,v:t.a-(t.f||0)-(t.x||0)});if(t.t==="tax")flows.push({t:tt,v:-t.a})});
+      o.divs.forEach(function(e){flows.push({t:pt(e.d),v:e.a-(e.x||0)})});if(o.v>0)flows.push({t:M.END,v:o.v})}});
+  var tot=unr+div+real-fee-tax,first=flows.length?Math.min.apply(null,flows.map(function(f){return f.t})):null,irr=first!=null&&M.END-first>=90*D?GQC.xirr(flows):null,tw=W?twr(W,W.K):null;
+  function row(l,v,p){return'<div class="gqrow"><span>'+l+'</span><span class="num '+cls(v)+'">'+(p&&inv?'<small>'+sgp(v/inv*100,2)+"</small>":"")+sge(v)+"</span></div>"}
+  var h='<section class="nfsec gqc" id="gq-perf"><div class="gqhd"><h3>Performance</h3></div><div class="gqcols"><div><div class="gqrow gqtop"><span>Gesamtvermögen</span><b class="num">'+eur2(A.tot)+"</b></div><h4>Kapital</h4>"+'<div class="gqrow"><span>Investiertes Kapital</span><span class="num">'+e0(inv)+"</span></div><h4>Aufschlüsselung</h4>"+row("Kursgewinne",unr,1)+row("Dividenden",div,1)+row("Realisierte Gewinne",real,1)+"<h4>Kosten</h4>"+row("Handelskosten",-fee)+row("Steuern",-tax)+'<div class="gqrow gqtop"><span>Gesamtrendite</span><b class="num '+cls(tot)+'">'+sge(tot)+(inv?" · "+sgp(tot/inv*100,2):"")+'</b></div><div class="gqrow"><span>Interner Zinsfuß (IZF) <small class="muted">pro Jahr</small></span><b class="num '+cls(irr)+'">'+(irr==null?"–":sgp(irr*100,2))+'</b></div><div class="gqrow"><span>Wahre zeitgewichtete Rendite (TTWROR)</span><b class="num '+cls(tw)+'">'+(tw==null?"–":sgp(tw*100,2))+"</b></div></div>";
+  /* Monatsrenditen (TTWROR je Monat und Jahr) */
+  var hm="";if(W){var MM={},YY={};for(var k=W.K-1;k>=0;k--){var r=W.R[k];if(r==null)continue;var t=new Date(M.END-k*WK),y=t.getUTCFullYear(),mo=t.getUTCMonth();var key=y+"-"+mo;MM[key]=(MM[key]==null?1:MM[key])*(1+r);YY[y]=(YY[y]==null?1:YY[y])*(1+r)}
+    var ys=Object.keys(YY).sort().reverse();if(ys.length){hm='<div class="tablewrap gqtw"><table class="gqhm"><thead><tr><th></th>'+MON.map(function(n){return"<th>"+n.slice(0,3)+"</th>"}).join("")+"<th>Jahr</th></tr></thead><tbody>"+ys.map(function(y){return"<tr><th>"+y+"</th>"+MON.map(function(n,i){var g=MM[y+"-"+i];if(g==null)return'<td class="e"></td>';var v=(g-1)*100,a=Math.min(1,Math.abs(v)/8);return'<td class="num" style="background:'+(v>=0?"rgba(47,138,78,"+(0.1+a*0.5).toFixed(2)+")":"rgba(194,59,59,"+(0.1+a*0.5).toFixed(2)+")")+'">'+fmt(v,1)+"</td>"}).join("")+'<td class="num '+cls(YY[y]-1)+'"><b>'+sgp((YY[y]-1)*100,1)+"</b></td></tr>"}).join("")+"</tbody></table></div>"}}
+  h+="<div><h4>Renditen je Monat</h4>"+(hm||'<p class="muted">Braucht Kaufdaten und Kursverläufe.</p>')+"</div></div>";
+  h+='<p class="muted gqnote">Rechnung wie bei getquin. Investiertes Kapital = Einstand der gehaltenen Positionen (Durchschnittskosten). Kursgewinne = heutiger Wert − Einstand. Realisierte Gewinne = Verkaufserlös − anteiliger Einstand. Prozentwerte bezogen auf das investierte Kapital. IZF: jährliche Rendite unter Berücksichtigung, wann Geld hinein- und herausfloss, erst ab 90 Tagen Historie. TTWROR: Rendite der Anlagen selbst, Ein- und Auszahlungen neutral, wöchentlich verkettet. '+(nc>0?"Ohne Einstand eingetragen: "+e0(nc)+" (fehlen in der Aufschlüsselung). ":"")+(M.pos.some(function(o){return o.src==="mix"})?"Bei Positionen, deren Transaktionen nicht zur eingetragenen Stückzahl passen, gilt der eingetragene Einstand. ":"")+(fee===0&&tax===0?"Gebühren und Steuern kennt die Seite nur aus einer Transaktions-CSV.":"")+"</p></section>";
+  return h}
+
+function cardCheck(A,M){var ph=phases(M),sub=A.sub||{},R=A.R,ar=[];
+  function lvl(v){return v==null?["–","neutral"]:v>=75?["gut","good"]:v>=50?["solide","mid"]:v>=30?["ausbaufähig","mid"]:["schwach","bad"]}
+  /* 1 Streuung */
+  var div=A.F.filter(function(f){return f.g==="div"&&f.s>=2}).slice(0,3).map(function(f){return f.t});
+  ar.push({n:"Streuung",s:sub.div,k:[["Positionen",A.P.length+" (wirken wie "+fmt(A.eff,1)+")"],["Größte Position",A.P[0]?A.P[0].name+" "+pct(A.P[0].w*100,0):"–"],["Größter Sektor",A.secA&&A.secA[0]?A.secA[0][0]+" "+pct(A.secA[0][1]*100,0):"–"],["Größte Region",A.regA&&A.regA[0]?A.regA[0][0]+" "+pct(A.regA[0][1]*100,0):"–"]],t:div,q:"Wie breit ist das Depot über Titel, Sektoren, Länder und Währungen verteilt?"});
+  /* 2 Risiko */
+  var rk=A.F.filter(function(f){return f.g==="risk"&&f.s>=2}).slice(0,3).map(function(f){return f.t});
+  ar.push({n:"Risiko",s:sub.risk,k:[["Schwankung pro Jahr",R?pct(R.vol,0):"–"],["Beta zum MSCI World",R&&R.beta!=null?fmt(R.beta,2):"–"],["Größter Rückgang",R?"−"+fmt(R.dd,0)+" %":"–"],["Mittlere Korrelation",R&&R.corr!=null?fmt(R.corr,2):"–"]],t:rk,q:"Wie stark schwankt das Depot und wie tief ist es schon gefallen?"});
+  /* 3 Kosten */
+  var fee=0,inv=0,hasTx=M.pos.some(function(o){return o.src==="tx"}),etf=A.P.filter(function(q){return q.p.t==="ETF / Fonds"}).length;M.pos.forEach(function(o){fee+=o.fees;if(o.cost>0)inv+=o.cost});
+  var fq=inv?fee/inv*100:null,ks=hasTx&&fq!=null?Math.max(0,Math.min(100,100-(fq-0.2)/(1.5-0.2)*100)):null,kt=[];
+  if(!hasTx)kt.push("Gebühren kennt die Seite nur aus einer Transaktions-CSV des Brokers.");else if(fq>1)kt.push("Handelskosten von "+pct(fq,2)+" des investierten Kapitals sind hoch. Viele kleine Käufe treiben die Quote; Sparpläne oder Neo-Broker kosten oft weniger.");
+  if(etf)kt.push(etf+" ETF/Fonds im Depot: deren laufende Kosten (TER) liegen dem Screener nicht vor.");
+  ar.push({n:"Kosten",s:ks,k:[["Handelskosten",hasTx?e0(fee):"–"],["Anteil am Einstand",hasTx&&fq!=null?pct(fq,2):"–"],["Steuern (aus Datei)",hasTx?e0(M.pos.reduce(function(s,o){return s+o.taxes},0)):"–"]],t:kt,q:"Was kostet das Depot an Gebühren und Steuern?"});
+  /* 4 Marktphasen */
+  var ms=null,mt=[],mk=[];if(ph){if(ph.dnc!=null)ms=Math.max(0,Math.min(100,100-(ph.dnc-0.8)/(1.4-0.8)*100));
+    mk=[["Mitgehen in Abwärtswochen",ph.dnc!=null?pct(ph.dnc*100,0):"–"],["Mitgehen in Aufwärtswochen",ph.upc!=null?pct(ph.upc*100,0):"–"]];
+    ph.ep.forEach(function(e){var t0=new Date(M.END-e.k0*WK),t1=new Date(M.END-e.k1*WK);mk.push([MON[t0.getUTCMonth()]+" "+t0.getUTCFullYear()+" bis "+MON[t1.getUTCMonth()]+" "+t1.getUTCFullYear(),"Depot "+sgp(e.p*100,0)+" · MSCI World "+sgp(e.b*100,0)])});
+    if(ph.dnc!=null)mt.push(ph.dnc>1.1?"In fallenden Wochen hat das Depot stärker nachgegeben als der Weltmarkt ("+pct(ph.dnc*100,0)+" der Bewegung).":ph.dnc<0.9?"In fallenden Wochen hat das Depot weniger nachgegeben als der Weltmarkt ("+pct(ph.dnc*100,0)+" der Bewegung).":"In fallenden Wochen bewegte sich das Depot etwa wie der Weltmarkt.");
+    if(ph.cov<0.7)mt.push("Nur "+pct(ph.cov*100,0)+" des Depots haben einen Kursverlauf im Screener.");}
+  mt.push("Zinsdaten liegen dem Screener nicht vor, deshalb keine Auswertung nach Leitzins.");
+  ar.push({n:"Marktphasen",s:ms,k:mk,t:mt,q:"Wie hat sich das Depot (heutige Gewichte) in Rücksetzern des Weltmarkts verhalten?"});
+  var sc=ar.filter(function(a){return a.s!=null}),tot=sc.length?sc.reduce(function(s,a){return s+a.s},0)/sc.length:null,L=lvl(tot);
+  var best=sc.slice().sort(function(a,b){return b.s-a.s})[0],worst=sc.slice().sort(function(a,b){return a.s-b.s})[0];
+  var fz=tot==null?"Für ein Urteil fehlen Daten.":"Insgesamt "+L[0]+" ("+fmt(tot,0)+" von 100)."+(best&&worst&&best!==worst?" Am stärksten: "+best.n+" ("+fmt(best.s,0)+"). Am meisten Luft: "+worst.n+" ("+fmt(worst.s,0)+").":"");
+  var h='<section class="nfsec gqc" id="gq-chk"><div class="gqhd"><h3>Depot-Check</h3><span class="muted">vier Bereiche wie die getquin-Analyse, nach festen Regeln</span></div><div class="gqchk"><div class="gqring '+L[1]+'"><b class="num">'+(tot==null?"–":fmt(tot,0))+"</b><small>von 100</small></div><p>"+esc(fz)+"</p></div><div class=\"gqgrid\">";
+  ar.forEach(function(a){var l=lvl(a.s);h+='<div class="gqarea"><div class="gqah"><b>'+a.n+'</b><span class="gqpill '+l[1]+'">'+(a.s==null?"keine Daten":fmt(a.s,0)+" · "+l[0])+'</span></div><p class="muted gqq">'+esc(a.q)+'</p><div class="gqbar2"><i style="width:'+(a.s||0).toFixed(0)+'%"></i></div>'+a.k.map(function(k){return'<div class="gqrow"><span>'+esc(k[0])+'</span><span class="num">'+esc(k[1])+"</span></div>"}).join("")+(a.t.length?'<ul class="gqul">'+a.t.map(function(t){return"<li>"+esc(t)+"</li>"}).join("")+"</ul>":"")+"</div>"});
+  h+='</div><p class="muted gqnote">Streuung und Risiko sind die Teilnoten des vorhandenen Depot-Scores (Richtwerte siehe „Alle Befunde“ unten). Kosten: 0,2 % des Einstands oder weniger = 100, ab 1,5 % = 0. Marktphasen: Anteil der Abwärtsbewegung des MSCI World, den das Depot in den letzten drei Jahren mitgemacht hat; 80 % oder weniger = 100, ab 140 % = 0. Rückgangsphasen: MSCI World mindestens 10 % unter dem letzten Hoch, in Euro. Anders als bei getquin keine KI: Jede Zahl ist nachrechenbar. Keine Anlageberatung, keine Kauf- oder Verkaufsempfehlung.</p></section>';
+  return h}
+
+function build(){try{var tab=$("tab-depot");if(!tab)return;var old=$("gq-root");var A=analyse();if(!A){if(old)old.remove();tab.classList.remove("gqon");return}
+  loadDiv();var M=model(A),W=null;try{W=weekly(M)}catch(e){W=null}
+  var box=old||document.createElement("div");box.id="gq-root";var y=window.scrollY;
+  var parts=[["Portfolio",function(){return cardPortfolio(A,M,W)}],["Positionen",function(){return cardPositions(A,M)}],["Dividenden",function(){return cardDividends(A,M)}],["Allokation",function(){return cardAlloc(A,M)}],["Performance",function(){return cardPerf(A,M,W)}],["Depot-Check",function(){return cardCheck(A,M)}]];
+  box.innerHTML=parts.map(function(p){try{return p[1]()}catch(e){return'<section class="nfsec gqc"><h3>'+p[0]+'</h3><p class="muted">Dieser Teil konnte nicht berechnet werden.</p></section>'}}).join("")+'<div class="gqmore"><h2>Weitere Auswertungen</h2><span class="muted">Depot-Score, Kennzahlen, Heatmap, Prüfstand und alle Befunde</span></div>';
+  var h=$("nf-dph");if(h&&h.parentNode===tab){if(box.previousSibling!==h)tab.insertBefore(box,h.nextSibling)}else if(!old)tab.insertBefore(box,tab.firstChild);
+  tab.classList.add("gqon");if(old)window.scrollTo(0,y)}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-gq]");if(!b)return;var k=b.dataset.gq,v=b.dataset.v;if(k==="ly")v=+v;V[k]=v;sv();build()});
+var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);build()};
+if(S.tab==="depot")build();
+}catch(e){}})();
+
 })();
 
 
