@@ -133,6 +133,12 @@ def main():
     s = one(base(trailingEps=0.12, forwardEps=5.5), pm)
     ok &= check("Split-Ausreißer erkannt", s["es"] == "f" and abs(s["pe"] - 18.2) < 0.1 and s["q"] != "A",
                 (s["es"], s["pe"], s["q"]))
+    s = one(base(trailingEps=-4.0, forwardEps=75.0), pm)
+    ok &= check("Gewinnschätzung vor dem Aktiensplit verworfen, KGV aus dem Jahresabschluss",
+                s["es"] == "a" and abs(s["pe"] - 20.0) < 0.1 and s["q"] != "A", (s["es"], s["pe"], s["q"]))
+    s = one(base(trailingEps=-4.0, forwardEps=6.0), pm)
+    ok &= check("Normale Gewinnschätzung nach Verlustjahr bleibt", s["es"] == "f" and abs(s["pe"] - 16.7) < 0.1,
+                (s["es"], s["pe"]))
     s = one(base(trailingEps=9.0, forwardEps=9.5, dilutedEps=[2.0, 4.6, 4.2, 3.8],
                  netIncome=[1.0e9, 2.3e9, 2.1e9, 1.9e9]), pm)
     ok &= check("Gewinnsprung bleibt", s["es"] == "t" and abs(s["pe"] - 11.1) < 0.1, (s["es"], s["pe"]))

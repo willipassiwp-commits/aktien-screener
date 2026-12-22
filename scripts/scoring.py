@@ -1343,6 +1343,15 @@ def score(fund, pm, mcap_usd=None, fx_fin=None, today=None, symbol=None, cons_re
     ni_first, d_first = first(ni), first(fund.get("dilutedEps"))
     ref_eps = d_first / fx_fin if fx_fin and d_first and d_first > 0 else None
     ref_ni = ni_first / shares / fx_fin if fx_fin and shares and ni_first and ni_first > 0 else None
+    # Nach einem Aktiensplit liefert Yahoo die Gewinnschätzung zeitweise noch je alter Aktie (22.12.2026, Tokio Marine
+    # nach Split 15:1: KGV 1,2). Ein KGV unter 2,5 aus der Schätzung ist unplausibel, wenn sie zugleich mehr als das
+    # Fünffache des letzten Jahresgewinns je Aktie beträgt: Schätzung verwerfen.
+    ref_max = max([r for r in (ref_eps, ref_ni) if r], default=None)
+    eps_split = bool(eps_f and eps_f > 0 and price_m and ref_max and price_m / eps_f < 2.5 and eps_f > 5 * ref_max)
+    if eps_split:
+        eps_f = None
+        notes.append("Gewinnschätzung passt nicht zur heutigen Aktienzahl (vermutlich nach einem Aktiensplit) und wurde "
+                     "verworfen")
     refs = [r for r in (ref_eps, ref_ni, eps_f) if r and r > 0]
     eps, eps_src = None, None
     if eps_t is not None and eps_t > 0 and (not refs or any(r / 3 <= eps_t <= r * 3 for r in refs)):
@@ -1355,7 +1364,8 @@ def score(fund, pm, mcap_usd=None, fx_fin=None, today=None, symbol=None, cons_re
         else:
             notes.append("Gewinn je Aktie der letzten zwölf Monate fehlt oder passt zu keiner anderen Angabe, KGV "
                          "mit der Schätzung für das nächste Jahr gerechnet")
-    elif (eps_t is not None and eps_t <= 0) or (eps_t is None and d_first is not None and d_first <= 0):
+    elif not eps_split and ((eps_t is not None and eps_t <= 0) or
+                            (eps_t is None and d_first is not None and d_first <= 0)):
         eps_src = "loss"
     elif ref_eps or ref_ni:
         eps, eps_src = ref_eps or ref_ni, "a"
