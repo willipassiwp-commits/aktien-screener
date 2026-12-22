@@ -1737,6 +1737,83 @@ table.gqhm td{text-align:center;padding:5px 2px;border-radius:3px;color:var(--fg
 #detail table.pstt{max-width:680px}#detail table.pstt td{white-space:normal;font-size:14px}#detail table.pstt td:last-child{white-space:nowrap}
 #detail .qbl [style*="font-size:11"],#detail .qbl [style*="font-size:12"]{font-size:13px!important}
 @media (max-width:700px){#detail table.pstt{width:100%}#detail table.abh{display:block;max-width:100%;overflow-x:auto}}
+
+/* ===== Ruhiger Stil (22.12.2026): keine Pillen, keine Kästchen in Kästchen, keine Symbolkreise. Text, Linien und Tabellen. Nur Darstellung. ===== */
+:root{--r8:2px}
+.panel,#detail,.hero,.mstrip,.gate form,.gqseg,.nfseg,.subnav,.chips button,.hzsel button,.themebtn,.nfsrch .kbd,header.top nav.tabs button{border-radius:2px!important}
+.nfsrch .kbd{display:none}
+/* Etiketten als Text */
+.nfp,.nfp.good,.nfp.mid,.nfp.bad,.nfp.blue,.gqst,.gqst.p,.gqst.f,.gqst.a,.gqpill{background:none;padding:0;border-radius:0;font-size:13px}
+.nfp.mid,.gqpill.mid{color:var(--fg)}
+.nfpills{gap:2px 14px}
+.hzv{border:0!important;padding:0!important;border-radius:0;margin-right:14px}
+.vbtag{border:0;padding:0;color:var(--fg);font-weight:600;margin-right:6px}.vbtag::after{content:":"}
+.nfpl{gap:4px 0;font-size:14px}
+.nfpl>span,.nfpl>span.blue,.nfpl>span.green,.nfpl>span.yellow,.nfpl>span.red,:root[data-theme="dark"] .nfpl>span.blue{background:none!important;padding:0 14px;border-radius:0;border-left:1px solid var(--line);font-size:14px;color:var(--fg);font-weight:400}
+.nfpl>span:first-child{padding-left:0!important;border-left:0!important;font-weight:600!important}
+.nfpl .nfmkd,.nfmk .nfmkd,.qbm{display:none!important}
+.nfhist .nfmkd{width:14px!important;height:6px!important;border-radius:0}.nfhist{gap:2px}.nfhist>span:last-child{margin-left:6px}
+/* Kopfzeile */
+header.top nav.tabs button,header.top nav.tabs button[aria-selected=true],header.top nav.tabs button.on{background:none!important;box-shadow:none!important}
+header.top nav.tabs button[aria-selected=true]{text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:9px}
+.nfmk{border:0;background:none;padding:0;border-radius:0}.nfmk:hover{text-decoration:underline;text-underline-offset:3px}
+.nfkick,.nfk,#tab-rangliste table.grid thead th{text-transform:none!important;letter-spacing:0!important}
+.nfkick,.nfk{font-size:14px;color:var(--muted);font-weight:500}
+/* Kennzahlen ohne Kästchen: eine Linie oben genügt */
+.nfkp{gap:0 28px}.nfkpi,.nflr .tnfg{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 14px}
+.nflr{gap:0}
+.nfcnts,.nfzs,#tab-start .tnkzr{gap:0!important}
+.nfcnt,.nfz,.tnkz .tnkzr button{background:none!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:2px 16px!important}
+.nfcnt:first-child,.nfz:first-child,.tnkz .tnkzr button:first-child{border-left:0!important;padding-left:0!important}
+.nfcnt:hover,.nfz:hover,.tnkz .tnkzr button:hover{outline:0}.nfcnt:hover span,.nfz:hover span,.tnkz .tnkzr button:hover>*{text-decoration:underline;text-underline-offset:3px}
+.nfcnt b,#tab-start .tnkzr button>:first-child{color:var(--fg)!important}
+#nf-mk .nfas{gap:0 28px}#nf-mk .nfa{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 16px}
+.nfrows button{grid-template-columns:minmax(0,200px) 170px minmax(0,1fr) 40px}
+/* Umschalter als Text */
+.nfchp{gap:4px 24px;border-bottom:1px solid var(--line)}
+.nfchp button,.nfchp button[aria-pressed=true]{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--fg);padding:8px 0;margin-bottom:-1px}
+.nfchp button[aria-pressed=true]{border-bottom-color:var(--brass);font-weight:600}.nfchp button[aria-pressed=true] span{color:var(--muted);opacity:1}
+.qbsw{border:0;border-radius:0;gap:18px;overflow:visible}
+.qbsw button,.qbsw button[aria-pressed=true]{background:none;color:var(--muted);padding:0;border-bottom:2px solid transparent;font-weight:400}
+.qbsw button[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--brass);font-weight:600}
+/* Steckbrief: die Farbe sitzt im Wort, neutral bleibt schwarz */
+.qb6 .a .qbt.mid,.qbv .qbt.mid,.qb6 .a.mid,.qbt.mid{color:var(--fg)!important}
+#detail .qbl .qba .qbt.good{color:var(--good)}#detail .qbl .qba .qbt.bad{color:var(--bad)}
+.qb3 h4,.qb3 .good h4,.qb3 .bad h4{border-bottom:1px solid var(--fg)}.qb3 .good h4{color:var(--good)}.qb3 .bad h4{color:var(--bad)}
+/* Deine Aktien als Tabelle */
+.dat{width:100%;border-collapse:collapse;font-size:14px}
+.dat th{text-align:left;font-weight:500;font-size:13px;color:var(--muted);padding:0 16px 8px 0;border-bottom:1px solid var(--fg);white-space:nowrap}
+.dat td{padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.dat .r{text-align:right}.dat th:last-child,.dat td:last-child{padding-right:0}
+.dat tbody tr{cursor:pointer}.dat tbody tr:hover b{text-decoration:underline;text-underline-offset:3px}
+.dat .spark{width:110px;height:26px;display:block}.dat .nm{display:flex;align-items:center;gap:10px}.dat .nm button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dat .good{color:var(--good)}.dat .bad{color:var(--bad)}
+@media (max-width:900px){.nfcnts,.nfzs,#tab-start .tnkzr{gap:16px 0!important}.nfcnt:nth-child(odd),.nfz:nth-child(odd),.tnkz .tnkzr button:nth-child(odd){border-left:0!important;padding-left:0!important}.nfrows button{grid-template-columns:minmax(0,1fr) auto 36px}.nfpl>span{padding:0 10px}}
+@media (max-width:700px){.dat .h{display:none}.dat td,.dat th{padding-right:10px}.nfchp{gap:20px}}
+/* Farbbalken vor Wörtern entfallen, die Farbe trägt das Wort */
+.pill::before,.gbv::before,.af b::before,.fzd{display:none!important}
+.pill.good{color:var(--good)!important}.pill.bad{color:var(--bad)!important}.gbv.mid,.af.mid b{color:var(--fg)!important}
+.vd,.vd.pos,.vd.neg,.vd.neu,.vd.info,.chnew{background:none!important;border:0!important;padding:0!important;text-transform:none;letter-spacing:0;font-size:12.5px}
+.verdict,.ausw,.notice,.fvn2,.pcx,.kz .kzr{border-left:0!important;padding-left:0!important}
+/* Tabellenköpfe und Zwischentitel in normaler Schreibweise */
+h3,table.grid th,#tab-rangliste table.grid thead th,table.gqt th,.sec>h3,#detail h3,.zsub,.sub4,.af span,.subs span,.kpis span,.perf span,.crit tr.blk td,.crit tr.grp td,.b3h,.pch span,.hero .kicker,details.fold>summary,#detail .nfov .gb .gbk,#detail .nfov .ab .gbk{text-transform:none!important;letter-spacing:0!important}
+table.grid th,#tab-rangliste table.grid thead th,table.gqt th{font-size:13px;font-weight:500;background:none}
+#tab-rangliste table.grid thead th{background:var(--surface)}
+#detail .nfov .gb .gbk,#detail .nfov .ab .gbk{color:var(--muted);font-weight:500;font-size:14px}
+/* Chancen: Karten ohne Rahmen */
+#tab-chancen .chcards{gap:0 32px!important}
+#tab-chancen .chc{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:14px 0 18px!important}
+#tab-chancen .chc:hover .chcn b{text-decoration:underline;text-underline-offset:3px}
+/* Depot: Umschalter und Kennzahlen */
+.gqseg,.nfseg{border:0;gap:2px 16px;overflow:visible}
+.gqseg button,.nfseg button,.gqseg button[aria-pressed=true],.nfseg button[aria-pressed=true]{background:none!important;color:var(--muted);padding:4px 0;border-bottom:2px solid transparent}
+.gqseg button[aria-pressed=true],.nfseg button[aria-pressed=true]{color:var(--fg);font-weight:600;border-bottom-color:var(--brass)}
+.gqkpis{gap:12px 28px}.gqkpis>div{background:none;border-radius:0;border-top:1px solid var(--line);padding:10px 0}
+#tabs button .cnt{display:inline-block;text-decoration:none}
+.dat .spark{margin:0}.dat td.h svg{margin-left:0!important}
+.nfpl{overflow:hidden}.nfpl>span,.nfpl>span:first-child{margin-left:-1px;border-left:1px solid var(--line)!important;padding:0 14px!important;position:relative;left:-14px}
+#tab-rangliste button{border-radius:2px}
+#tab-chancen section.panel>.sec,#tab-chancen section.panel>div:not(.chcards):not(.tw){padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -4207,14 +4284,13 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
 (function(){try{
   var KLD={S:"good",D:"mid",F:"bad"};
   function card(x,src){var Z=null;try{Z=kzStat(x)}catch(e){}
-    return'<button type="button" class="nfc" data-gostock="'+esc(x.s)+'"><span class="nfct"><span class="nfcn">'+logo(x)+'<b>'+esc(x.n)+'</b></span><span class="muted nfcs">'+esc(x.s)+'</span></span><span class="nfcp num"><b>'+px(x.p)+" "+esc(x.cur||"")+'</b><span class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+"</span></span>"+spark(x)+
-     '<span class="nfpills">'+(x.kl?'<span class="nfp '+(KLD[x.kl[0]]||"")+'">'+esc(x.kl[1])+"</span>":"")+(Z?'<span class="nfp '+(Z.c||"")+'">'+esc(Z.t)+"</span>":"")+'<span class="nfp">Score '+fmt(x.total,0)+'</span><span class="nfp">'+src+"</span></span></button>"}
+    return'<tr data-gostock="'+esc(x.s)+'"><td><span class="nm">'+logo(x)+'<button type="button" data-gostock="'+esc(x.s)+'"><b>'+esc(x.n)+'</b></button></span></td><td class="r num">'+px(x.p)+" "+esc(x.cur||"")+'</td><td class="r num"><span class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+'</span></td><td class="h">'+spark(x)+'</td><td class="h">'+(x.kl?'<span class="'+(KLD[x.kl[0]]||"")+'">'+esc(x.kl[1])+"</span>":"")+'</td><td class="h">'+(Z?esc(Z.t):"")+'</td><td class="h">'+src+'</td><td class="r num"><b>'+fmt(x.total,0)+"</b></td></tr>"}
   function block(){var seen={},L=[];
     ((S.depot&&S.depot.pos)||[]).forEach(function(p){if(p&&p.s&&S.by[p.s]&&!seen[p.s]){seen[p.s]="Depot";L.push(S.by[p.s])}});
     Object.keys(S.watch||{}).forEach(function(s){if(S.by[s]&&!seen[s]){seen[s]="Watchlist";L.push(S.by[s])}});
     var h='<section class="nfsec"><div class="nfh"><h2>Deine Aktien</h2><span class="muted">Depot und Watchlist</span></div>';
     if(!L.length)h+='<p class="muted">Noch keine Aktien in Depot oder Watchlist. Markiere Aktien in der Liste mit ★ oder trage dein Depot im Reiter Depot ein, dann erscheinen sie hier.</p>';
-    else{h+='<div class="nfgrid">'+L.slice(0,8).map(function(x){return card(x,seen[x.s])}).join("")+"</div>";if(L.length>8)h+='<p class="muted" style="font-size:12px">'+(L.length-8)+" weitere in Depot und Watchlist.</p>"}
+    else{h+='<table class="dat"><thead><tr><th>Aktie</th><th class="r">Kurs</th><th class="r">Tag</th><th class="h">Verlauf</th><th class="h">Kursbild</th><th class="h">Zone</th><th class="h">Liste</th><th class="r">Score</th></tr></thead><tbody>'+L.slice(0,8).map(function(x){return card(x,seen[x.s])}).join("")+"</tbody></table>";if(L.length>8)h+='<p class="muted" style="font-size:12px">'+(L.length-8)+" weitere in Depot und Watchlist.</p>"}
     h+="</section>";
     return h}
   var rs=renderStart;renderStart=function(){rs.apply(this,arguments);try{var box=$("st-body");if(!box||!S.all||!S.all.length)return;var old=$("nf-start");if(old)old.remove();
@@ -4321,12 +4397,12 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
       (vix&&vix.v&&vix.v.p!=null?"<span>VIX "+fmt(vix.v.p,1)+"</span>":"")+"</div>";
     if(tt)h+='<p class="nftx"><b>'+esc(tt.textContent.replace(/\.(?=\S)/g,'. '))+"</b></p>";
     if(up.txt)h+='<p class="nftx">'+esc(up.txt)+"</p>";else{var dk=box.querySelector(".tndeck");if(dk)h+='<p class="nftx">'+esc(dk.textContent)+"</p>"}
-    h+='<button type="button" class="nfmore" data-tab-go="markt">Mehr zum Markt →</button></div><div class="nflr"><div class="nfkp">';
+    h+='<button type="button" class="nfmore" data-tab-go="markt">Mehr zum Markt</button></div><div class="nflr"><div class="nfkp">';
     [["us","^GSPC"],["us","^NDX"],["eu","^STOXX50E"],["eu","^GDAXI"]].forEach(function(k){var r=idx(m[k[0]],k[1]);if(!r||!r.v)return;var v=r.v;
       h+='<div class="nfkpi"><div class="l">'+esc(r.n)+'</div><div class="v num">'+fmt(v.p,v.p<100?2:0)+'</div><div class="d num"><span class="'+cls(v.d1)+'">'+sgp((v.d1||0)*100,1)+' '+tagW(v.d||m.d)+'</span></div><div class="d2 num">Woche '+sgp((v.w1||0)*100,1)+" · 1 M "+sgp((v.m1||0)*100,1)+"</div></div>"});
     return h+"</div></div></div>"}
   function chancen(){var c={};var hq=$("hot-q"),fq=!hq||hq.checked;(S.all||[]).forEach(function(x){if(KAT.indexOf(x.su)>=0&&!(x.su==="Anlauf"&&fq&&!(x.f>=6)))c[x.su]=(c[x.su]||0)+1});
-    var h='<div class="nfcard"><div class="nfh"><h2>Chancen heute</h2><span class="muted">Einordnung aller '+(S.all||[]).length+' Aktien · keine Empfehlung</span><button type="button" class="nfact" data-tab-go="chancen">Zu den Chancen →</button></div><div class="nfcnts">';
+    var h='<div class="nfcard"><div class="nfh"><h2>Chancen heute</h2><span class="muted">Einordnung aller '+(S.all||[]).length+' Aktien · keine Empfehlung</span><button type="button" class="nfact" data-tab-go="chancen">Zu den Chancen</button></div><div class="nfcnts">';
     ["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer"].forEach(function(k){h+='<button type="button" class="nfcnt" data-nfkat="'+esc(k)+'"><b class="num">'+(c[k]||0)+"</b><span>"+esc(k)+"</span></button>"});
     var top=(S.all||[]).filter(function(x){return KAT.indexOf(x.su)>=0}).sort(function(a,b){return b.total-a.total}).slice(0,5);
     h+='</div><div class="nfrows">'+top.map(function(x){return'<button type="button" data-gostock="'+esc(x.s)+'"><b>'+esc(x.n)+'</b><span class="nfp '+(SUK[x.su]||"")+'">'+esc(x.su)+'</span><span class="why">'+esc(why(x))+'</span><span class="sc num">'+fmt(x.total,0)+"</span></button>"}).join("")+"</div></div>";
