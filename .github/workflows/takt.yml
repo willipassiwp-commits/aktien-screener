@@ -1,0 +1,78 @@
+name: Taktgeber
+
+# Startet die Datenläufe zuverlässig, weil GitHub geplante Termine (cron) oft auslässt. Ändert selbst keine Dateien.
+# Ablauf: warten (Wartezeit der Umgebung „takt-15“ bzw. „takt-60“, belegt keinen Rechner), wenige Sekunden prüfen,
+# was fällig ist, passenden Ablauf starten, sich selbst neu starten.
+#   werktags 07:00–08:59  einmal voller Datenlauf
+#   werktags 09:00–22:45  Datenlauf etwa stündlich (lädt schnelle Kurse und Schlagzeilen mit)
+#   werktags ab 08:00 bis US-Börsenstart  dazwischen alle 15 Minuten „Schnelle Kurse“ (während des US-Handels gibt es keine)
+#   Wochenende            einmal am Tag voller Datenlauf
+# Anhalten: Actions → Taktgeber → „…“ → Disable workflow. Neu starten: Enable, dann Run workflow.
+# Der Zeitplan unten ist nur ein Ersatzstart, falls die Kette einmal abreißt.
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      pause:
+        description: "Wartezeit: takt-15 oder takt-60"
+        default: "takt-15"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: taktgeber
+  cancel-in-progress: false
+
+jobs:
+  takt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ inputs.pause || 'takt-15' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Prüfen, was fällig ist, und starten
+        run: |
+          NOW=$(date +%s)
+          TAG=$(TZ=Europe/Berlin date +%u)
+          UHR=$((10#$(TZ=Europe/Berlin date +%H%M)))
+          NY=$((10#$(TZ=America/New_York date +%H%M)))
+          LAST=$(gh run list --workflow update.yml --limit 1 --json createdAt,status --jq '.[0] | "\(.createdAt | fromdateiso8601) \(.status)"')
+          ALTER=$(( (NOW - ${LAST%% *}) / 60 ))
+          STATUS=${LAST##* }
+          echo "Wochentag $TAG, $UHR Uhr, letzter Datenlauf vor $ALTER Minuten ($STATUS)"
+          if [ "$STATUS" != "completed" ] && [ "$ALTER" -lt 120 ]; then
+            echo "Datenlauf ist gerade unterwegs, nichts zu tun."
+          elif [ "$TAG" -le 5 ] && [ "$UHR" -ge 700 ] && [ "$UHR" -lt 900 ] && [ "$ALTER" -ge 180 ]; then
+            echo "Voller Datenlauf"; gh workflow run update.yml
+          elif [ "$TAG" -le 5 ] && [ "$UHR" -ge 900 ] && [ "$UHR" -le 2245 ] && [ "$ALTER" -ge 50 ]; then
+            echo "Datenlauf"; gh workflow run update.yml -f fund_limit=40
+          elif [ "$TAG" -le 5 ] && [ "$UHR" -ge 800 ] && [ "$NY" -lt 930 ]; then
+            echo "Schnelle Kurse"; gh workflow run schnell.yml
+          elif [ "$TAG" -ge 6 ] && [ "$UHR" -ge 800 ] && [ "$ALTER" -ge 1200 ]; then
+            echo "Voller Datenlauf am Wochenende"; gh workflow run update.yml
+          else
+            echo "Nichts fällig."
+          fi
+
+      - name: Nächsten Takt anmelden
+        if: always()
+        run: |
+          # Sicherung: Ohne eingerichtete Wartezeit würde sich die Kette ununterbrochen selbst starten. Dann hier anhalten.
+          START=$(gh run view "$GITHUB_RUN_ID" --json createdAt --jq '.createdAt | fromdateiso8601')
+          if [ $(( $(date +%s) - START )) -lt 600 ]; then
+            echo "::error::Wartezeit der Umgebung fehlt (Settings, Environments, takt-15 und takt-60). Kette angehalten."
+            exit 1
+          fi
+          # Nur eine Kette: läuft oder wartet schon ein anderer Takt, übernimmt der.
+          N=$(gh run list --workflow takt.yml --limit 20 --json databaseId,status --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          if [ "$N" -gt 0 ]; then echo "Nächster Takt steht schon bereit."; exit 0; fi
+          TAG=$(TZ=Europe/Berlin date +%u)
+          UHR=$((10#$(TZ=Europe/Berlin date +%H%M)))
+          P=takt-15
+          if [ "$TAG" -ge 6 ] || [ "$UHR" -lt 600 ] || [ "$UHR" -gt 2245 ]; then P=takt-60; fi
+          gh workflow run takt.yml -f pause=$P && echo "Nächster Takt: $P"
