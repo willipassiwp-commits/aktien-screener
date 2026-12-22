@@ -1645,6 +1645,44 @@ table.gqhm td{text-align:center;padding:5px 2px;border-radius:3px;color:var(--fg
   table.gqt{font-size:12.5px}table.gqt td,table.gqt th{padding:6px 3px}table.gqt th{font-size:10px;letter-spacing:.02em}.gqnm b{max-width:11ch}.gqnm .logo{display:none}.gqkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gqkpis b{font-size:17px}
   .gqchk{align-items:flex-start}}
 @media print{.gqseg{display:none}}
+
+/* ===== Preisleiter (22.12.2026): Kurs, fairer Wert und Kursziele auf einer Achse in Steckbrief, Aktienliste und Heute. Nur Anzeige. ===== */
+:root{--pl-an:#a9c2cf;--pl-an2:#1f4e63;--pl-fv:#b5924f;--pl-fv2:#5f4615;--pl-52:#d8d1c1}
+:root[data-theme="dark"]{--pl-an:#3f6477;--pl-an2:#a9d0e2;--pl-fv:#8a6d36;--pl-fv2:#ecd29a;--pl-52:#4a463d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pl-an:#3f6477;--pl-an2:#a9d0e2;--pl-fv:#8a6d36;--pl-fv2:#ecd29a;--pl-52:#4a463d}}
+.plh{font:600 22px/1.3 var(--serif);margin:6px 0 0;max-width:34em;text-wrap:balance}
+.plbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r8);padding:18px 20px 14px;margin:14px 0 16px}
+.plbox h3{font:600 19px/1.3 var(--serif)!important;margin:0 0 4px!important}
+.plbox p{margin:0 0 10px;font-size:14px;line-height:1.55;max-width:80ch}
+.plv{display:block;width:100%;height:auto;font-size:13px}.plhz{display:none;width:100%;height:auto;font-size:13px}
+.plv text,.plhz text{fill:var(--fg)}.plv .m{fill:var(--muted)}.plv .g{stroke:var(--line)}
+.pl52{fill:var(--pl-52)}.plan{fill:var(--pl-an)}.plfv{fill:var(--pl-fv)}.plfv.u{fill:var(--surface);stroke:var(--pl-fv);stroke-width:1.5;stroke-dasharray:4 3}
+.plm1{stroke:var(--pl-an2);stroke-width:3.5}.plm2{stroke:var(--pl-fv2);stroke-width:3.5}.plk{stroke:var(--fg);stroke-width:1.6}.plkd{stroke:var(--fg);stroke-dasharray:3 4}
+.plup{fill:var(--good);opacity:.16}.pldn{fill:var(--bad);opacity:.16}.pll{fill:none;stroke:var(--fg);stroke-width:2;stroke-linejoin:round}
+#detail details.pltl{margin:0 0 14px}#detail details.pltl>summary{cursor:pointer;font-size:14px;font-weight:500;padding:4px 0}
+#detail .nfov .gb .gbh{display:none}
+#detail .nfov .b3g{grid-template-columns:repeat(2,minmax(0,1fr))!important}#detail .nfov .b3g>div:first-child{grid-column:1/-1}
+#detail .nfov .b3l li{flex-wrap:wrap}#detail .nfov .b3l li span:first-child{white-space:normal}
+#detail .nfov .pstt{width:100%;table-layout:fixed}#detail .nfov .pstt td{white-space:normal;overflow-wrap:break-word;min-width:0}#detail .nfov .pstt td:last-child{white-space:normal;width:23%}#detail .nfov .pstt td:first-child{width:50%}
+.pllg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;margin:0 0 8px}.pllg i{display:inline-block;width:20px;height:9px;margin-right:7px}
+.pllg .a{background:var(--pl-an)}.pllg .f{background:var(--pl-fv)}.pllg .u{border:1.5px dashed var(--pl-fv)}
+#grid .plc{display:none}@media (min-width:701px){#grid.plon .plc{display:table-cell;width:38%;min-width:300px}}#grid .plc svg{display:block;width:100%;height:36px}
+@media (min-width:701px){#grid.plon th:nth-child(4),#grid.plon td:nth-child(4),#grid.plon th:nth-child(n+7):nth-child(-n+14),#grid.plon td:nth-child(n+7):nth-child(-n+14),#grid.plon th:nth-child(n+17):not(.plc),#grid.plon td:nth-child(n+17):not(.plc){display:none}}
+.plhd{display:grid;grid-template-columns:20% 40% 40%;font-weight:400}.plhd span:nth-child(2){text-align:center}.plhd span:nth-child(3){text-align:right}
+.cmpbar button+button{margin-left:8px}
+.pldep{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,3fr);gap:16px 40px}
+.pldep .big{font:600 40px/1.1 var(--serif);margin:6px 0 2px}.pldep p{margin:6px 0 0;font-size:14px}
+.plbr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 74px 62px;gap:12px;align-items:center;width:100%;background:none;border:0;padding:3px 0;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
+.plbr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.plbr .t{position:relative;height:18px;background:var(--bg)}.plbr .t i{position:absolute;top:2px;bottom:2px}.plbr .t b{position:absolute;top:0;bottom:0;width:1px;background:var(--fg)}
+.plbr .t i.up{background:var(--good)}.plbr .t i.down{background:var(--bad)}.plbr .r{text-align:right}
+.plnew{width:100%;border-collapse:collapse;font-size:14px}.plnew td{border-top:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}.plnew td:last-child{white-space:nowrap;text-align:right;padding-right:0}
+@media (max-width:700px){
+  .plv{display:none}.plhz{display:block}.plbox{padding:14px 14px 10px}.plh{font-size:19px}
+  .pldep{grid-template-columns:minmax(0,1fr)}.plbr{grid-template-columns:minmax(0,92px) minmax(0,1fr) 62px 56px;gap:8px;min-height:32px}
+  #detail .nfov .b3g{grid-template-columns:minmax(0,1fr)!important}
+  #plbtn,.pllg,#grid .plc{display:none!important}
+}
+@media print{.plbox{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -1720,7 +1758,7 @@ table.gqhm td{text-align:center;padding:5px 2px;border-radius:3px;color:var(--fg
         <section class="panel controls tool" aria-label="Rangliste: Suche, Auswahl und Filter">
           <div class="tbar">
             <h2 class="ptitle">Rangliste</h2>
-            <input type="search" id="q" class="tsearch" placeholder="Suche: Name oder Kürzel, z. B. Linde" aria-label="Suche nach Name oder Kürzel">
+            <input type="search" id="q" class="tsearch" placeholder="Liste filtern: Name oder Kürzel" aria-label="Suche nach Name oder Kürzel">
             <div class="hzbar"><span id="hzcur">Sortiert nach Gesamtscore</span><button type="button" class="hzt" id="hz-toggle" aria-expanded="false">Erweitert: nach Zeitraum</button></div>
           </div>
           <div class="hzsel" id="hzsel" role="group" aria-label="Zeitraum der Bewertung" hidden><span>Bewertung für</span><button data-hz="3m">3 Monate</button><button data-hz="1j">1 Jahr (= Gesamt)</button><button data-hz="2j">2 Jahre +</button></div>
@@ -1989,6 +2027,7 @@ function sgp(v,d){return v==null?"–":sg(v,d)+" %"}
 function eur(v){return v==null?"–":fmt(v,0)+" €"}
 function cls(v){return v==null||v===0?"muted":v>0?"up":"down"}
 function dat(s){if(!s)return"–";var p=s.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]}
+function tagW(d){try{var n=new Date(),t=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);return!d?"am letzten Handelstag":d===t?"heute":"am "+d.slice(8,10)+"."+d.slice(5,7)+"."}catch(e){return""}}
 function px(v){return v==null?"–":fmt(v,v<10?2:v<1000?1:0)}
 var LAND={"United States":"USA","Germany":"Deutschland","United Kingdom":"Großbritannien","France":"Frankreich","Switzerland":"Schweiz","Netherlands":"Niederlande","Japan":"Japan","China":"China","Hong Kong":"Hongkong","Taiwan":"Taiwan","South Korea":"Südkorea","India":"Indien","Canada":"Kanada","Australia":"Australien","Italy":"Italien","Spain":"Spanien","Sweden":"Schweden","Denmark":"Dänemark","Norway":"Norwegen","Finland":"Finnland","Belgium":"Belgien","Austria":"Österreich","Ireland":"Irland","Singapore":"Singapur","Luxembourg":"Luxemburg","Bermuda":"Bermuda","Israel":"Israel","Brazil":"Brasilien","Mexico":"Mexiko","Uruguay":"Uruguay","Kazakhstan":"Kasachstan"};
 var EU=["Germany","United Kingdom","France","Switzerland","Netherlands","Italy","Spain","Sweden","Denmark","Norway","Finland","Belgium","Austria","Ireland","Luxembourg","Portugal","Poland","Greece","Jersey","Guernsey","Isle of Man"];
@@ -2492,7 +2531,8 @@ function gbRows(x){var R=[],an=x.an||{};
   var q=x.qual,U=q==null?["–","neutral"]:q>=75?["sehr gut","good"]:q>=62?["gut","good"]:q>=48?["solide","mid"]:["schwach","bad"];
   R.push(["u","Ist das Unternehmen gut?",U[0],U[1],"Fundamental "+fmt(x.f,1)+" von 10, Burggraben "+fmt(x.m,1)+" von 25"+(x.fo!=null?", "+x.fo+" von "+x.fa+" Prüfungen bestanden":""),"dch-fu"]);
   var r=x.r,P=x.pe!=null&&x.pe>100?["sehr teuer","bad"]:r==null?["unklar","neutral"]:r>=12?["günstig","good"]:r>=8?["fair","good"]:r>=4?["eher teuer","mid"]:["teuer","bad"];
-  R.push(["p","Ist der Preis vernünftig?",P[0],P[1],(x.pe!=null?"KGV "+fmt(x.pe,1)+(x.hpe?" (eigener Schnitt "+fmt(x.hpe,1)+")":"")+", ":"")+(x.pe!=null&&x.pe>100?"Renditeerwartung nicht aussagekräftig":"erwartete Rendite "+pct(r)+" pro Jahr aus Gewinnwachstum, Dividende und Bewertung"),"dch-fu"]);
+  var fq=fvOf(x),fz="";if(fq&&fq.v!=null&&x.p){var fr=fq.v/x.p;fz=", eigener fairer Wert "+sgp((fr-1)*100,0)+" zum Kurs"+(fvUns(x)?" (unsicher)":"");if((P[1]==="good"&&fr<0.9)||((P[1]==="bad"||P[1]==="mid")&&fr>1.15))P=["umstritten","mid"]}
+  R.push(["p","Ist der Preis vernünftig?",P[0],P[1],(x.pe!=null?"KGV "+fmt(x.pe,1)+(x.hpe?" (eigener Schnitt "+fmt(x.hpe,1)+")":"")+", ":"")+(x.pe!=null&&x.pe>100?"Renditeerwartung nicht aussagekräftig":"erwartete Rendite "+pct(r)+" pro Jahr aus Gewinnwachstum, Dividende und Bewertung")+fz,"dch-fu"]);
   var st=x.st||"",T=/^Aufwärtstrend/.test(st)?["intakt","good"]:/Erholung|Bodenbildung/.test(st)?["erholt sich","mid"]:/Korrektur/.test(st)?["in Korrektur","mid"]:/Trendbruch|Abwärts/.test(st)?["gebrochen","bad"]:["unklar","neutral"];
   R.push(["t","Läuft der große Trend?",T[0],T[1],(x.s200?"Kurs "+sgp((x.p/x.s200-1)*100,0)+" zur 200-Tage-Linie, ":"")+(x.rsr!=null?"stärker als "+x.rsr+" % aller Aktien in 12 Monaten":"Trendstatus "+st),"dch-ch"]);
   var kl=x.kl,kc=kl?({S:"good",D:"good",A:"good",U:"mid",G:"mid",E:"mid",N:"neutral",F:"bad"}[kl[0]]||"neutral"):"neutral";
@@ -2509,15 +2549,15 @@ function gbRows(x){var R=[],an=x.an||{};
   R.push(["m","Wie ist das Umfeld?",M[0],M[1],(hm?"Heimatmarkt ("+hm[0]+"): ":"Markt: ")+mlab+(sv!=null?"; "+sek(x.sec)+" im Monat "+sgp(sv,0)+", alle Aktien "+sgp(sm.all,0):""),"dch-ch"]);
   return R}
 function gbHead(R,x){var v={},w={};R.forEach(function(r){v[r[0]]=GBV[r[3]];w[r[0]]=r[2]});
-  var u=v.u,t=v.t,k=v.k,uw=u>0?"Gutes Unternehmen":u<0?"Schwaches Unternehmen":"Solides Unternehmen";
+  var u=v.u,t=v.t,k=v.k,uw=u>0?(w.u==="sehr gut"?"Starkes":"Gutes")+" Unternehmen":u<0?"Schwaches Unternehmen":"Solides Unternehmen";
   var kw=t>0&&k>=0?"Kurs läuft":t>0&&k<0?"Rücksetzer im intakten Trend":t<0&&k>0?"Kurs versucht eine Wende":t<0?"Kurs unter Druck":k>0?"Kurs erholt sich":k<0?"Kurs unter Druck":"Kurs ohne klare Richtung";
   var ks=t+k,dip=u>0&&v.p>0&&ks<=0,head,m;
   if(dip){head=(w.u==="sehr gut"?"Starkes":"Gutes")+" Unternehmen zum "+(w.p==="günstig"?"günstigen":"fairen")+" Preis, "+(ks<0?"Kurs noch ohne Wende":"Kurs ohne klare Richtung");
     var cheap=x.hpe&&x.pe!=null&&x.pe<x.hpe*0.9;
     m="Langfristig spricht viel für die Aktie: Das Unternehmen ist "+w.u+", die Bewertung "+w.p+(cheap?" (KGV "+fmt(x.pe,1)+" gegenüber "+fmt(x.hpe,1)+" im eigenen Schnitt)":"")+". Diese Lage ordnet der Screener als Chance für langfristige Anleger ein. Offen ist das Timing: "+(ks<0?"Der Kurs hat noch nicht gedreht und kann zunächst weiter fallen. Die schwachen Kurzfrist-Signale betreffen die nächsten Wochen, nicht die Qualität des Unternehmens.":"Der Kurs hat noch keine klare Richtung gefunden.")}
-  else{head=(u<0&&ks>0?"Widersprüchlich: ":"")+uw+", "+kw+(v.p<0?", aber teuer":"");
+  else{head=(u<0&&ks>0?"Widersprüchlich: ":"")+uw+", "+(w.p==="umstritten"?"Preis umstritten, ":"")+kw+(v.p<0?", aber teuer":"");
     m=u>0&&ks>0?"Unternehmen und Kurs zeigen in dieselbe Richtung.":u>0&&ks<0?"Das Unternehmen spricht für sich, der Kurs noch nicht. Ob die schwache Phase endet, zeigt erst der Kurs.":u>0?"Das Unternehmen spricht für sich, der Kurs gibt noch keine klare Richtung vor.":u<0&&ks>0?"Der Kurs steigt, ohne dass die Zahlen des Unternehmens das stützen. So ein Lauf hängt stärker an der Stimmung als an der Substanz.":u<0&&ks<0?"Weder die Zahlen noch der Kurs sprechen derzeit für die Aktie.":u<0?"Die Zahlen sind schwach, der Kurs ohne klare Richtung.":ks>0?"Ein durchschnittliches Unternehmen mit gutem Kursbild.":ks<0?"Ein durchschnittliches Unternehmen, dessen Kurs unter Druck steht.":"Die Befunde halten sich die Waage; ein klares Bild gibt es nicht.";
-    if(v.p<0&&u>=0)m+=" Der Preis ist hoch: Aus Gewinnwachstum und Bewertung ergibt sich nur eine niedrige erwartete Rendite."}
+    if(v.p<0&&u>=0)m+=" Der Preis ist hoch: Aus Gewinnwachstum und Bewertung ergibt sich nur eine niedrige erwartete Rendite.";if(w.p==="umstritten")m+=" Beim Preis kommen Renditeerwartung und fairer Wert zu verschiedenen Ergebnissen."}
   var pos=R.filter(function(r){return r[3]==="good"}).length,neg=R.filter(function(r){return r[3]==="bad"}).length;
   return{h:head,m:m,pos:pos,neg:neg,dip:dip}}
 function gbCnt(R){function c(keys){var g=0,b=0;R.forEach(function(r){if(keys.indexOf(r[0])<0)return;if(r[3]==="good")g++;if(r[3]==="bad")b++});return[g,b]}
@@ -2594,7 +2634,7 @@ function fzF(x){var an=x.an||{},A=[],B=[],C=[];
   if(x.hpe&&x.pe!=null&&x.pe>0)B.push(["KGV gegen eigenen Schnitt",fzc((x.hpe/x.pe-1)*2),"KGV "+fmt(x.pe,1)+", sonst üblich "+fmt(x.hpe,1),null]);
   if(an.mean!=null){var up=an.tgt&&x.p?(an.tgt/x.p-1)*100:null;C.push(["Analysten",fzc((2.8-an.mean)/1.2)*(an.stale?0.5:1),(an.mean<=1.8?"klar kaufen":an.mean<=2.5?"kaufen":an.mean<=3.5?"halten":"verkaufen")+" ("+an.n+")"+(up!=null?", Kursziel "+sgp(up,0):"")+(an.stale?", Ziele vermutlich veraltet":""),"an"])}
   var G=gbRows(x),gu=GBV[G[0][3]],gp=GBV[G[1][3]],v="Unternehmen "+G[0][2]+", Preis "+G[1][2],vc=fzCls(fzAvg([[0,gu],[0,gp]]));
-  var tx=[];tx.push(gu>0&&gp>0?"Qualität und Preis passen zusammen.":gu>0&&gp<0?"Die Qualität ist hoch, der Preis dafür auch.":gu>0?"Die Qualität ist hoch, der Preis angemessen.":gp>0?"Der Preis ist niedrig, die Qualität aber nicht überragend.":gp<0?"Die Qualität ist nicht überragend und der Preis hoch.":"Qualität und Preis liegen im Mittelfeld.");
+  var tx=[];tx.push(G[1][2]==="umstritten"?"Beim Preis kommen Renditeerwartung und fairer Wert zu verschiedenen Ergebnissen.":gu>0&&gp>0?"Qualität und Preis passen zusammen.":gu>0&&gp<0?"Die Qualität ist hoch, der Preis dafür auch.":gu>0?"Die Qualität ist hoch, der Preis angemessen.":gp>0?"Der Preis ist niedrig, die Qualität aber nicht überragend.":gp<0?"Die Qualität ist nicht überragend und der Preis hoch.":"Qualität und Preis liegen im Mittelfeld.");
   if(C.length)tx.push(C[0][1]>=0.3?"Die Analysten sind positiv gestimmt.":C[0][1]<=-0.3?"Die Analysten sind skeptisch.":"Die Analysten sind zurückhaltend.");
   var bad=(x.F||[]).filter(function(c){return c[4]===false}).map(function(c){return(FK[c[1]]||[c[1]])[0]}),N=[];
   if(bad.length)N.push(["Nicht bestanden",esc(bad.slice(0,4).join("; "))+(bad.length>4?" und "+(bad.length-4)+" weitere":"")]);
@@ -2667,6 +2707,11 @@ function abEdge(P){var k=P&&P.k&&P.k["60"],e=k&&k.e,b=k&&k.b;if(!e||!b||e.n<12)r
 function loadFv(){if(S.fvState)return;S.fvState=1;fetch("fv.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){S.fv=c;S.fvState=2;S.kzc={};if(S.sel)renderDetail();if(S.tab==="start")renderStart();if(S.tab==="rangliste"){renderPresets();renderTable()}}).catch(function(){S.fvState=3;setTimeout(function(){S.fvState=0},120000)})}
 function fvOf(x){var F=S.fv&&S.fv.s&&S.fv.s[x.s];return F&&F.p?F:null}
 function fvE(x,v){return v==null||!x.pxe||!x.p||(CURN[x.cur]||x.cur)==="EUR"?"":"≈ "+eurPx(v*x.pxe/x.p)}
+/* 22.12.2026: fairer Wert gilt als unsicher, wenn er außerhalb aller Kursziele (ab 5 Analysten) oder sehr weit vom Kurs liegt. Nur Anzeige. */
+function fvUns(x){var F=fvOf(x);if(!F||F.v==null)return"";var an=x.an||{},a=F.an||{},n=an.n||a.n||0,lo=an.lo!=null?an.lo:a.l,hi=an.hi!=null?an.hi:a.h;
+  if(n>=5&&lo!=null&&F.v<lo)return"Der eigene faire Wert liegt unter dem niedrigsten Kursziel und gilt deshalb als unsicher.";
+  if(n>=5&&hi!=null&&F.v>hi)return"Der eigene faire Wert liegt über dem höchsten Kursziel und gilt deshalb als unsicher.";
+  return F.w?"Der eigene faire Wert liegt ungewöhnlich weit vom Kurs und gilt deshalb als unsicher.":""}
 function fvVerd(q){return q>=1.3?["deutlich unter dem fairen Wert","good"]:q>=1.1?["etwas unter dem fairen Wert","good"]:q>0.9?["im Bereich des fairen Werts","mid"]:q>=0.75?["etwas über dem fairen Wert","mid"]:["deutlich über dem fairen Wert","bad"]}
 function fvHead(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x),an=x.an||{},fa=F&&F.an||{},cu=esc(x.cur),h='<div class="fvh">',tg=an.tgt!=null?an.tgt:fa.m;
   h+='<div><p class="fvl">Kursziel der Analysten</p>';
@@ -2676,7 +2721,7 @@ function fvHead(x){try{if(!S.fv&&!S.fvState)loadFv();var F=fvOf(x),an=x.an||{},f
   h+='</div><div><p class="fvl">Fairer Wert, eigene Rechnung</p>';
   if(!F)h+='<p class="fvm">'+(S.fvState===1?"wird geladen …":"erscheint nach dem nächsten Datenlauf")+"</p>";
   else if(F.v==null)h+='<p class="fvn fvna">nicht berechenbar</p><p class="fvm">'+esc(F.why||"")+'. <button class="link" data-gbtab="dch-fu">Warum?</button></p>';
-  else{var q=F.v/x.p,d=fvVerd(q);h+='<p class="fvn">'+px(F.v)+" <small>"+cu+'</small></p><p class="fvs"><span class="'+cls(q-1)+'">'+sgp((q-1)*100,0)+"</span> zum Kurs"+(fvE(x,F.v)?", "+fvE(x,F.v):"")+'</p><p class="fvm">Kurs '+d[0]+"."+(F.b!=null&&F.u!=null?" Bandbreite "+px(F.b)+" bis "+px(F.u)+".":"")+(F.w?" Ungewöhnlich weit vom Kurs, mit Vorsicht lesen.":"")+' <button class="link" data-gbtab="dch-fu">Herleitung</button></p>'}
+  else{var q=F.v/x.p,d=fvVerd(q);h+='<p class="fvn">'+px(F.v)+" <small>"+cu+'</small></p><p class="fvs"><span class="'+cls(q-1)+'">'+sgp((q-1)*100,0)+"</span> zum Kurs"+(fvE(x,F.v)?", "+fvE(x,F.v):"")+'</p><p class="fvm">Kurs '+d[0]+"."+(F.b!=null&&F.u!=null?" Bandbreite "+px(F.b)+" bis "+px(F.u)+".":"")+(fvUns(x)?" "+fvUns(x):"")+' <button class="link" data-gbtab="dch-fu">Herleitung</button></p>'}
   return h+"</div></div>"}catch(e){return""}}
 var FVM={dcf:["Barwert der Free Cashflows (DCF)"],pe:["Gewinn-Ansatz (faires KGV)"],evebit:["EBIT-Vergleich (EV/EBIT)"],fy:["Free-Cashflow-Rendite"],pbj:["Angemessenes Kurs-Buchwert-Verhältnis"],pbp:["Kurs-Buchwert im Branchenvergleich"]};
 var FVO=["dcf","pe","evebit","fy","pbj","pbp"];
@@ -2958,7 +3003,7 @@ function chgSection(){try{if(!S.chg&&!S.chgState)loadChg();var C=S.chg;if(!C)ret
   if(!E.length)return h+'<p class="muted" style="font-size:13px">'+(C.pd?"Keine größeren Änderungen.":"Der erste Vergleich ist nach dem ersten Datenlauf eines neuen Tages möglich.")+"</p></section>";
   function li(e){var x=S.all.find(function(q){return q.s===e[1]});return'<li class="p'+(e[4]>0?"u":e[4]<0?"d":"n")+'"><span class="num muted">'+dat(e[0])+'</span> <button type="button" class="tnl" data-gostock="'+esc(e[1])+'">'+esc(x?x.n:(N[e[1]]||e[1]))+"</button> "+esc(e[3])+"</li>"}
   h+='<ul class="chgl">'+E.slice(0,12).map(li).join("")+"</ul>";
-  if(E.length>12)h+='<details class="fold"><summary>Alle '+E.length+" Änderungen der letzten 30 Tage</summary><ul class=\"chgl\">"+E.slice(12,400).map(li).join("")+"</ul></details>";
+  if(E.length>12)h+='<details class="fold"><summary>Alle '+E.length+" Änderungen seit "+dat(E[E.length-1][0])+"</summary><ul class=\"chgl\">"+E.slice(12).map(li).join("")+"</ul></details>";
   return h+"</section>"}catch(e){return""}}
 /* P5 Fibonacci aus den Wochenkursen (charts.json) */
 function fibCalc(x){var W=S.charts&&S.charts[x.s];if(!W)return null;var a=W.slice(-156).filter(function(v){return v!=null&&v>0});if(a.length<60)return null;
@@ -4224,9 +4269,9 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
     if(up.txt)h+='<p class="nftx">'+esc(up.txt)+"</p>";else{var dk=box.querySelector(".tndeck");if(dk)h+='<p class="nftx">'+esc(dk.textContent)+"</p>"}
     h+='<button type="button" class="nfmore" data-tab-go="markt">Mehr zum Markt →</button></div><div class="nflr"><div class="nfkp">';
     [["us","^GSPC"],["us","^NDX"],["eu","^STOXX50E"],["eu","^GDAXI"]].forEach(function(k){var r=idx(m[k[0]],k[1]);if(!r||!r.v)return;var v=r.v;
-      h+='<div class="nfkpi"><div class="l">'+esc(r.n)+'</div><div class="v num">'+fmt(v.p,v.p<100?2:0)+'</div><div class="d num"><span class="'+cls(v.d1)+'">'+sgp((v.d1||0)*100,1)+' heute</span></div><div class="d2 num">Woche '+sgp((v.w1||0)*100,1)+" · 1 M "+sgp((v.m1||0)*100,1)+"</div></div>"});
+      h+='<div class="nfkpi"><div class="l">'+esc(r.n)+'</div><div class="v num">'+fmt(v.p,v.p<100?2:0)+'</div><div class="d num"><span class="'+cls(v.d1)+'">'+sgp((v.d1||0)*100,1)+' '+tagW(v.d||m.d)+'</span></div><div class="d2 num">Woche '+sgp((v.w1||0)*100,1)+" · 1 M "+sgp((v.m1||0)*100,1)+"</div></div>"});
     return h+"</div></div></div>"}
-  function chancen(){var c={};(S.all||[]).forEach(function(x){if(KAT.indexOf(x.su)>=0)c[x.su]=(c[x.su]||0)+1});
+  function chancen(){var c={};var hq=$("hot-q"),fq=!hq||hq.checked;(S.all||[]).forEach(function(x){if(KAT.indexOf(x.su)>=0&&!(x.su==="Anlauf"&&fq&&!(x.f>=6)))c[x.su]=(c[x.su]||0)+1});
     var h='<div class="nfcard"><div class="nfh"><h2>Chancen heute</h2><span class="muted">Einordnung aller '+(S.all||[]).length+' Aktien · keine Empfehlung</span><button type="button" class="nfact" data-tab-go="chancen">Zu den Chancen →</button></div><div class="nfcnts">';
     ["Anlauf","Qualitäts-Dip","Turnaround-Kandidat","Qualität im Rücksetzer"].forEach(function(k){h+='<button type="button" class="nfcnt" data-nfkat="'+esc(k)+'"><b class="num">'+(c[k]||0)+"</b><span>"+esc(k)+"</span></button>"});
     var top=(S.all||[]).filter(function(x){return KAT.indexOf(x.su)>=0}).sort(function(a,b){return b.total-a.total}).slice(0,5);
@@ -4260,7 +4305,7 @@ function dpRing(title,A,limit){try{if(!A||A.length<2)return allocHtml(title,A||[
     var hd=d.querySelector(".dhead"),nb=hd&&hd.querySelector(".nfhd");
     if(nb&&!nb.querySelector(".nfhr")){
       var lg=document.createElement("div");lg.className="nflogo";lg.innerHTML=logo(x);nb.insertBefore(lg,nb.firstChild);
-      var h2=nb.querySelector("h2");if(h2&&x.p!=null){var px1=document.createElement("span");px1.className="nfpx num";px1.innerHTML=px(x.p)+" "+esc(x.cur||"")+(x.p1d!=null?'<small class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+" heute</small>":"");h2.appendChild(px1)}
+      var h2=nb.querySelector("h2");if(h2&&x.p!=null){var px1=document.createElement("span");px1.className="nfpx num";px1.innerHTML=px(x.p)+" "+esc(x.cur||"")+(x.p1d!=null?'<small class="'+cls(x.p1d)+'">'+sgp(x.p1d,1)+" "+tagW(x.d)+"</small>":"");h2.appendChild(px1)}
       var hr=document.createElement("div");hr.className="nfhr";var rg=nb.querySelector(".nfring");if(rg)hr.appendChild(rg);var stb=h2&&h2.querySelector(".star");if(stb)hr.appendChild(stb);nb.appendChild(hr)}
     if(hd&&!hd.querySelector(".nftiles")){var dhs=hd.querySelector(":scope > .dhs"),fvh=hd.querySelector(":scope > .fvh");
       if(dhs||fvh){var t=document.createElement("div");t.className="nftiles";var dl=hd.querySelector(":scope > .dline");hd.insertBefore(t,dhs||fvh);if(dhs)t.appendChild(dhs);if(fvh)t.appendChild(fvh)}}
@@ -4676,6 +4721,91 @@ function build(){try{var tab=$("tab-depot");if(!tab)return;var old=$("gq-root");
 document.addEventListener("click",function(e){var b=e.target.closest("[data-gq]");if(!b)return;var k=b.dataset.gq,v=b.dataset.v;if(k==="ly")v=+v;V[k]=v;sv();build()});
 var rdp=renderDepot;renderDepot=function(){rdp.apply(this,arguments);build()};
 if(S.tab==="depot")build();
+}catch(e){}})();
+
+/* Preisleiter (22.12.2026): Kurs, 12-Monats-Spanne, fairer Wert und Kursziele auf einer Achse (Steckbrief, Aktienliste), Tagesbeitrag je Position und eigene Änderungen auf Heute.
+   Nur Anzeige aus vorhandenen Daten; Hüllen um bestehende Funktionen, keine Bewertung geändert. Kursziel, fairer Wert und Score-Leiste bleiben aufklappbar darunter. */
+(function(){try{
+  function vals(x){var F=fvOf(x),an=x.an||{},fa=F&&F.an||{},n=an.n||fa.n||0,g=function(a,b){return a!=null?a:b!=null?b:null};
+    var A={lo:g(an.lo,fa.l),m:g(an.tgt,fa.m),hi:g(an.hi,fa.h),n:n};if(A.m==null||A.lo==null||A.hi==null)A=null;
+    return{A:A,F:F&&F.v!=null?{lo:F.b!=null?F.b:F.v,m:F.v,hi:F.u!=null?F.u:F.v,u:!!fvUns(x)}:null}}
+  function rel(m,p){var q=Math.round((m/p-1)*100);return q===0?"auf Höhe des Kurses":Math.abs(q)+" % "+(q>0?"über":"unter")+" dem Kurs"}
+  function say(x,V){var t=[];if(V.A)t.push("Die Analysten sehen ihr mittleres Kursziel "+rel(V.A.m,x.p)+".");if(V.F)t.push((V.A?"Die eigene Rechnung liegt ":"Der eigene faire Wert liegt ")+rel(V.F.m,x.p)+".");
+    var u=fvUns(x);if(u)t.push(u);if(x.an&&x.an.stale)t.push("Die Kursziele sind nach dem Kursrutsch vermutlich noch nicht angepasst.");
+    if(!V.F)t.push(S.fvState===1?"Der faire Wert wird geladen.":"Für den fairen Wert reichen die Daten nicht.");return t.join(" ")}
+  function ticks(lo,hi){var r=(hi-lo)/4,e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),k=r/e,s=(k>=7.5?10:k>=3.5?5:k>=1.5?2:1)*e,o=[];for(var v=Math.ceil(lo/s)*s;v<=hi;v+=s)o.push(v);return o}
+  function tick(v){return fmt(v,v<10?1:0)}
+  function figV(x,V){var p=x.p,w=S.charts&&S.charts[x.s]?S.charts[x.s].slice(-27):null;if(w)w=w.filter(function(v){return v!=null}); if(w&&w.length&&Math.abs(w[w.length-1]/p-1)>0.0005)w.push(p);
+    var all=[p,x.l52,x.h52].concat(w||[]);if(V.A)all.push(V.A.lo,V.A.hi);if(V.F)all.push(V.F.lo,V.F.hi);
+    all=all.filter(function(v){return v!=null&&v>0&&v<=p*3.2});var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.08||p*0.05;lo=Math.max(0,lo-pad);hi+=pad;
+    var T=16,B=366,L=62,CR=600,Y=function(v){return T+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*(B-T)},f=function(v){return v.toFixed(1)},g="";
+    ticks(lo,hi).forEach(function(v){g+='<path class="g" d="M'+L+" "+f(Y(v))+'H1130"/><text class="m" x="'+(L-10)+'" y="'+f(Y(v)+4)+'" text-anchor="end">'+tick(v)+"</text>"});
+    function zone(z,c){if(!z||z[1]<lo||z[0]>hi)return;var a=Y(z[1]),b=Y(z[0]);g+='<rect class="'+c+'" x="'+L+'" y="'+f(a)+'" width="'+(CR-L)+'" height="'+f(Math.max(4,b-a))+'"/>'}
+    (x.zs||[]).slice(0,2).forEach(function(z){zone(z,"plup")});(x.zr||[]).slice(0,2).forEach(function(z){zone(z,"pldn")});
+    if(w&&w.length>4)g+='<path class="pll" d="'+w.map(function(v,i){return(i?"L":"M")+f(L+i*(CR-L)/(w.length-1))+" "+f(Y(v))}).join("")+'"/><text class="m" x="'+L+'" y="392">vor 6 Monaten</text><text class="m" x="'+CR+'" y="392" text-anchor="end">'+dat(x.d)+'</text><text class="m" x="'+((L+CR)/2)+'" y="412" text-anchor="middle">grün: Unterstützung, rot: Widerstand</text>';
+    g+='<path class="plkd" d="M'+L+" "+f(Y(p))+'H1130"/><circle cx="'+CR+'" cy="'+f(Y(p))+'" r="4.5" style="fill:var(--fg)"/><text x="'+(CR+10)+'" y="'+f(Y(p)-8)+'" style="font-weight:600">Kurs '+px(p)+"</text>";
+    function bar(cx,q,c,mc,lab){var a=Y(q.hi),b=Y(q.lo),h=Math.max(3,b-a);g+='<rect class="'+c+'" x="'+(cx-21)+'" y="'+f(a)+'" width="42" height="'+f(h)+'"/><text x="'+cx+'" y="'+f(a-6)+'" text-anchor="middle">'+px(q.hi)+(q.hi>hi?" ↑":"")+'</text><text x="'+cx+'" y="'+f(a+h+15)+'" text-anchor="middle">'+px(q.lo)+"</text>";
+      if(q.m!=null)g+='<path class="'+mc+'" d="M'+(cx-27)+" "+f(Y(q.m))+"H"+(cx+27)+'"/><text x="'+(cx+33)+'" y="'+f(Y(q.m)+4)+'" style="font-weight:600">'+px(q.m)+"</text>";
+      g+='<text x="'+cx+'" y="412" text-anchor="middle" style="font-weight:600">'+lab+"</text>"}
+    if(x.l52&&x.h52)bar(750,{lo:x.l52,hi:x.h52},"pl52","","12 Monate");
+    if(V.F)bar(900,V.F,"plfv"+(V.F.u?" u":""),"plm2",V.F.u?"Fairer Wert, unsicher":"Fairer Wert");
+    if(V.A)bar(1060,V.A,"plan","plm1",V.A.n?V.A.n+" Analysten":"Analysten");
+    return'<svg class="plv" viewBox="0 0 1150 420" role="img" aria-label="'+esc(say(x,V))+'">'+g+"</svg>"}
+  function figH(x,V){var p=x.p,R=[];if(x.l52&&x.h52)R.push(["12 Monate, "+px(x.l52)+" bis "+px(x.h52),{lo:x.l52,hi:x.h52},"pl52",""]);
+    if(V.F)R.push(["Fairer Wert"+(V.F.u?", unsicher":"")+", Mitte "+px(V.F.m),V.F,"plfv"+(V.F.u?" u":""),"plm2"]);if(V.A)R.push([(V.A.n?V.A.n+" ":"")+"Analysten, Mitte "+px(V.A.m),V.A,"plan","plm1"]);
+    var a=[p];R.forEach(function(r){a.push(r[1].lo,r[1].hi)});a=a.filter(function(v){return v<=p*3.2});var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);if(hi<=lo)hi=lo*1.1;
+    var X=function(v){return 4+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*312},g="",f=function(v){return v.toFixed(1)};
+    R.forEach(function(r,i){var y=i*50,q=r[1];g+='<text x="0" y="'+(y+14)+'">'+r[0]+'</text><rect class="'+r[2]+'" x="'+f(X(q.lo))+'" y="'+(y+21)+'" width="'+f(Math.max(3,X(q.hi)-X(q.lo)))+'" height="14"/>'+(q.m!=null?'<path class="'+r[3]+'" d="M'+f(X(q.m))+" "+(y+17)+"V"+(y+39)+'"/>':"")+'<path class="plk" d="M'+f(X(p))+" "+(y+18)+"V"+(y+38)+'"/>'});
+    var e=R.length*50,k=X(p);return'<svg class="plhz" viewBox="0 0 320 '+(e+18)+'" role="img" aria-label="'+esc(say(x,V))+'">'+g+'<text x="'+f(k)+'" y="'+(e+10)+'" text-anchor="'+(k<45?"start":k>275?"end":"middle")+'" style="font-weight:600">Kurs '+px(p)+"</text></svg>"}
+  var rd=renderDetail;renderDetail=function(){rd.apply(this,arguments);try{
+    var x=S.sel&&S.by&&S.by[S.sel],d=$("detail"),hd=d&&d.querySelector(".dhead");if(!x||!x.p||!hd||hd.querySelector(".plbox"))return;
+    if(!S.chartsState)loadCharts();if(!S.fvState)loadFv();
+    var V=vals(x),b=document.createElement("section");b.className="plbox";
+    b.innerHTML="<h3>Wo der Kurs gerade steht</h3><p>"+esc(say(x,V))+"</p>"+figV(x,V)+figH(x,V);
+    var t=hd.querySelector(":scope > .nftiles");
+    if(t){hd.insertBefore(b,t);var o=document.createElement("details");o.className="pltl";o.open=!!S.pltl;o.innerHTML="<summary>Score, Kursziel und fairer Wert im Einzelnen</summary>";o.addEventListener("toggle",function(){S.pltl=o.open});hd.insertBefore(o,t);o.appendChild(t)}else hd.appendChild(b);
+    var nb=hd.querySelector(".nfhd");var p=document.createElement("p");p.className="plh";p.textContent=gbHead(gbRows(x),x).h;hd.insertBefore(p,nb&&nb.parentNode===hd?nb.nextSibling:b);
+  }catch(e){}};
+
+  /* Aktienliste: letzte Spalte Preisleiter, Ansicht umschaltbar (gemerkt im Browser) */
+  var on=true;try{on=localStorage.getItem("screener-leiter-v1")!=="0"}catch(e){}
+  function mini(x){var V=vals(x),p=x.p;if(!p||(!V.A&&!V.F))return'<span class="muted">keine Daten</span>';var X=function(v){return Math.max(2,Math.min(478,v/p*192))},f=function(v){return v.toFixed(1)},g='<path d="M0 20H480" style="stroke:var(--line)"/>';
+    function r(q,y,c,mc){g+='<rect class="'+c+'" x="'+f(X(q.lo))+'" y="'+y+'" width="'+f(Math.max(3,X(q.hi)-X(q.lo)))+'" height="11"/><path class="'+mc+'" d="M'+f(X(q.m))+" "+(y-3)+"v17"+'"/>'}
+    if(V.A)r(V.A,6,"plan","plm1");if(V.F)r(V.F,23,"plfv"+(V.F.u?" u":""),"plm2");
+    return'<svg viewBox="0 0 480 40" preserveAspectRatio="none" role="img" aria-label="'+esc(say(x,V))+'"><title>'+esc(say(x,V))+"</title>"+g+'<path class="plk" d="M192 0V40"/></svg>'}
+  function grid(){var g=$("grid");if(!g)return;var hr=g.querySelector("thead tr");
+    if(hr&&!hr.querySelector(".plc")){var th=document.createElement("th");th.className="plc";th.innerHTML='<span class="plhd"><span>0</span><span>heutiger Kurs</span><span>2,5-facher Kurs</span></span>';th.addEventListener("click",function(e){e.stopPropagation()});hr.appendChild(th)}
+    var bar=document.querySelector(".cmpbar"),b=$("plbtn");
+    if(bar&&!b){b=document.createElement("button");b.type="button";b.id="plbtn";bar.insertBefore(b,bar.firstChild);b.addEventListener("click",function(){on=!on;try{localStorage.setItem("screener-leiter-v1",on?"1":"0")}catch(e){}grid()});
+      var l=document.createElement("div");l.className="pllg";l.id="pllg";l.innerHTML='<span><i class="a"></i>Kursziele der Analysten, niedrigstes bis höchstes</span><span><i class="f"></i>Fairer Wert, eigene Rechnung</span><span><i class="u"></i>unsicher</span><span class="muted">Senkrechter Strich: heutiger Kurs. Rechenwerte, keine Empfehlung.</span>';bar.parentNode.insertBefore(l,bar.nextSibling)}
+    g.classList.toggle("plon",on);if(b){b.textContent=on?"Alle Kennzahlen":"Preisleiter";b.hidden=!!S.cmp}if($("pllg"))$("pllg").hidden=!on||!!S.cmp;
+    if(!on)return;if(!S.fvState)loadFv();
+    [].forEach.call(document.querySelectorAll("#rows tr[data-id]"),function(tr){if(tr.querySelector(".plc"))return;var x=S.by&&S.by[tr.dataset.id],td=document.createElement("td");td.className="plc";if(x)td.innerHTML=mini(x);tr.appendChild(td)})}
+  var rt=renderTable;renderTable=function(){rt.apply(this,arguments);try{grid()}catch(e){}};
+
+  /* Heute: Tagesbeitrag je Position, eigene Änderungen, Quartalszahlen der eigenen Aktien */
+  function own(){var o={};((S.depot&&S.depot.pos)||[]).forEach(function(p){if(p&&p.s&&S.by[p.s])o[p.s]=1});Object.keys(S.watch||{}).forEach(function(s){if(S.by[s])o[s]=1});return o}
+  function eu(v){return(v<0?"−":"+")+fmt(Math.abs(v),0)+" €"}
+  function dep(){var P={},all=0,sum=0,base=0,oth=0;((S.depot&&S.depot.pos)||[]).forEach(function(p){if(!p||!(p.v>0))return;all+=p.v;var x=p.s&&S.by[p.s];if(!x||x.p1d==null){oth++;return}var e=p.v-p.v/(1+x.p1d/100);sum+=e;base+=p.v-e;if(!P[x.s])P[x.s]={x:x,e:0};P[x.s].e+=e});
+    var L=Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return b.e-a.e});if(!L.length)return"";
+    var S1=L.length>10?L.slice(0,5).concat(L.slice(-5)):L,mx=Math.max.apply(null,S1.map(function(q){return Math.max(0,q.e)})),mn=Math.max.apply(null,S1.map(function(q){return Math.max(0,-q.e)})),W=(mx+mn)||1,z=mn/W*100;
+    var up=L[0],dn=L[L.length-1],t=[];if(up.e>=0.5)t.push("Am meisten half "+up.x.n);if(dn.e<=-0.5)t.push((t.length?"am meisten bremste ":"Am meisten bremste ")+dn.x.n);
+    return'<section class="nfsec" id="pl-dep"><div class="nfh"><h2>Dein Depot am letzten Handelstag</h2></div><div class="pldep"><div><div class="big num '+cls(Math.round(sum))+'">'+eu(sum)+'</div><div class="num">'+sgp(base?sum/base*100:0,1)+", Depotwert "+fmt(all,0)+" €</div>"+(t.length?"<p>"+esc(t.join(", ").replace(/\.+$/,""))+".</p>":"")+'<p class="muted" style="font-size:13px">Kursbewegung ohne Wechselkurse.'+(oth?" "+oth+(oth===1?" Position":" Positionen")+" ohne Tageskurs nicht enthalten.":"")+(L.length>10?" Gezeigt: die 5 größten Beiträge auf jeder Seite.":"")+"</p></div><div>"+
+      S1.map(function(q){var w=Math.abs(q.e)/W*100;return'<button type="button" class="plbr" data-gostock="'+esc(q.x.s)+'"><span>'+esc(q.x.n)+'</span><span class="t"><i class="'+(q.e<0?"down":"up")+'" style="left:'+(q.e<0?z-w:z).toFixed(1)+"%;width:"+w.toFixed(1)+'%"></i><b style="left:'+z.toFixed(1)+'%"></b></span><span class="r num"><b>'+eu(q.e)+'</b></span><span class="r num muted">'+sgp(q.x.p1d,1)+"</span></button>"}).join("")+"</div></div></section>"}
+  function neu(){var O=own(),C=S.chg;if(!C||!C.ev||!Object.keys(O).length)return"";var G={},ord=[],up=S.updated?new Date(S.updated):new Date(),cut=new Date(up-7*864e5).toISOString().slice(0,10);
+    C.ev.forEach(function(e){if(!O[e[1]]||e[0]<cut)return;if(!G[e[1]]){G[e[1]]={d:e[0],k:{},t:[]};ord.push(e[1])}var g=G[e[1]];if(g.k[e[2]])return;g.k[e[2]]=1;g.t.push(e[3])});
+    if(!ord.length)return"";function row(s){return'<tr><td style="width:30%"><button type="button" class="tnl" data-gostock="'+esc(s)+'">'+esc(S.by[s].n)+"</button></td><td>"+esc(G[s].t.join(". "))+'.</td><td class="num muted">'+dat(G[s].d).slice(0,6)+"</td></tr>"}
+    return'<section class="nfsec" id="pl-neu"><div class="nfh"><h2>Neu bei deinen Aktien</h2><span class="muted">letzte 7 Tage, je Aktie der jüngste Stand</span></div><table class="plnew"><tbody>'+ord.slice(0,8).map(row).join("")+"</tbody></table>"+(ord.length>8?'<details class="fold"><summary>'+(ord.length-8)+' weitere</summary><table class="plnew"><tbody>'+ord.slice(8).map(row).join("")+"</tbody></table></details>":"")+"</section>"}
+  function zahlen(){var c=document.querySelector("#nf-ch .nfdl");if(!c||c.dataset.pl)return;c.dataset.pl="1";
+    Object.keys(own()).map(function(s){return S.by[s]}).filter(function(x){return x.ev&&x.ev.earn&&x.ev.ed!=null&&x.ev.ed>=0&&x.ev.ed<=60}).sort(function(a,b){return a.ev.ed-b.ev.ed}).slice(0,8).forEach(function(x){c.insertAdjacentHTML("beforeend",'<span class="num muted">'+dat(x.ev.earn).slice(0,6)+"</span><span>Zahlen von "+esc(x.n)+"</span>")})}
+  var rs=renderStart;renderStart=function(){rs.apply(this,arguments);try{var ld=$("nf-lead");if(!ld||!S.all||!S.all.length)return;["pl-dep","pl-neu"].forEach(function(i){var o=$(i);if(o)o.remove()});ld.insertAdjacentHTML("afterend",dep()+neu());zahlen()}catch(e){}};
+
+  /* Markt: die Ampel steht schon oben; Angst/Gier und Bodensignale im Einzelnen aufklappbar statt doppelt */
+  function mkt(){try{if(S.tab!=="markt")return;var b=$("mk-body");if(!b)return;var l=b.querySelector(":scope > .lbig");if(l&&$("nf-mk")&&!$("nf-mk").hidden){l.hidden=true;l.style.display="none";var u=l.nextElementSibling;if(u&&u.classList.contains("howto"))u.style.display="none"}
+    var c=b.querySelector(":scope > .cols2");if(c){var d=document.createElement("details");d.className="fold";d.innerHTML="<summary>Angst-/Gier-Index und Bodensignale im Einzelnen</summary>";b.insertBefore(d,c);d.appendChild(c)}
+    var a=document.querySelector("#nf-mk .nfamp");if(a&&!a.querySelector(".plamp"))a.insertAdjacentHTML("beforeend",'<p class="nfs muted plamp">Die Ampel wechselt erst, wenn eine neue Stufe an zwei Tagen festgestellt wurde.</p>')}catch(e){}}
+  var st=setTab;setTab=function(){st.apply(this,arguments);mkt()};var ra=renderAll;renderAll=function(){ra.apply(this,arguments);mkt()};mkt();
+  if(S.all&&S.all.length){if(S.tab==="rangliste")renderTable();if(S.tab==="start")renderStart();if(S.sel)renderDetail()}
 }catch(e){}})();
 
 })();
