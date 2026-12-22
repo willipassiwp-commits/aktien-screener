@@ -217,8 +217,15 @@ def fear_greed(D, br):
             comps.append({"k": k, "n": name, "v": round(float(v.iloc[-1])), "x": desc})
     if len(comps) < 4:
         return None
-    tot = pd.DataFrame(ranks).dropna(how="all").mean(axis=1).dropna()
+    # Ein Tag zählt erst mit mindestens vier Messwerten. Vor US-Börsenstart gibt es sonst nur den VIX.
+    tot = pd.DataFrame(ranks).dropna(thresh=4).mean(axis=1).dropna()
+    if not len(tot):
+        return None
     val = float(tot.iloc[-1])
+    for q in comps:                                  # Bestandteile vom selben Tag wie der Gesamtwert
+        z = ranks[q["k"]].loc[:tot.index[-1]].dropna()
+        if len(z):
+            q["v"] = round(float(z.iloc[-1]))
 
     def at(days):
         t = tot[tot.index <= tot.index[-1] - pd.Timedelta(days=days)]

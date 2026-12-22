@@ -823,6 +823,25 @@ def main():
     except Exception as e:  # noqa: BLE001
         ok &= check("Dividenden-Extraktion", False, repr(e))
 
+    try:                                           # Angst/Gier: Tag mit nur einem Messwert (vor US-Börsenstart) zählt nicht
+        import market as mkf_
+        ix_ = pd.bdate_range(end="2026-12-21", periods=700)
+        rg_ = np.random.default_rng(5)
+
+        def fr_(seed_vol):
+            return pd.DataFrame({"Close": 100 * np.exp(np.cumsum(rg_.normal(0, seed_vol, len(ix_))))}, index=ix_)
+        Df_ = {"^GSPC": fr_(.01), "HYG": fr_(.004), "IEF": fr_(.004), "SPY": fr_(.01), "TLT": fr_(.008), "^VIX": fr_(.05)}
+        vor_ = mkf_.fear_greed(Df_, None)
+        Dn_ = dict(Df_)
+        Dn_["^VIX"] = pd.concat([Df_["^VIX"], pd.DataFrame({"Close": [1.0]}, index=[pd.Timestamp("2026-12-22")])])
+        nach_ = mkf_.fear_greed(Dn_, None)
+        ok &= check("Angst/Gier: Tag nur mit VIX lässt Wert und Bestandteile vom Vortag stehen",
+                    vor_ and nach_ and vor_ == nach_, (vor_ and vor_["v"], nach_ and nach_["v"]))
+        ok &= check("Angst/Gier: Gesamtwert ist der Schnitt der Bestandteile",
+                    abs(nach_["v"] - np.mean([q_["v"] for q_ in nach_["c"]])) <= 1, nach_["v"])
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Angst/Gier bei unvollständigem Tag", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])
