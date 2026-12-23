@@ -1814,6 +1814,30 @@ table.grid th,#tab-rangliste table.grid thead th,table.gqt th{font-size:13px;fon
 .nfpl{overflow:hidden}.nfpl>span,.nfpl>span:first-child{margin-left:-1px;border-left:1px solid var(--line)!important;padding:0 14px!important;position:relative;left:-14px}
 #tab-rangliste button{border-radius:2px}
 #tab-chancen section.panel>.sec,#tab-chancen section.panel>div:not(.chcards):not(.tw){padding-left:0;padding-right:0}
+
+/* ===== Titelseite (23.12.2026): Aufmacher mit „Das Wichtigste heute“, Indizes als Tabelle, übrige Themen als Zeilen zum Aufklappen. Nur Darstellung. ===== */
+#nf-lead.tb .nflead{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 56px;align-items:start}
+#nf-lead.tb{padding:18px 0 26px}
+#nf-lead.tb .nfkick{padding-bottom:12px;border-bottom:1px solid var(--fg);margin-bottom:26px;grid-column:1/-1}
+#nf-lead.tb .tblb{font-size:15px;color:var(--muted);margin:0 0 4px}
+#nf-lead.tb h2{font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.015em;margin:0 0 12px}
+#nf-lead.tb .nfsub{font-size:19px;line-height:1.45;margin:0 0 26px;max-width:36em}
+.tbw{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+.tbw th,.tbw td{border-top:1px solid var(--line);padding:11px 0;text-align:left;vertical-align:top}
+.tbw th{width:132px;font-weight:600;padding-right:16px}.tbw .good{color:var(--good);font-weight:600}.tbw .bad{color:var(--bad);font-weight:600}
+.tbw button,.tbw a{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:none}.tbw button:hover,.tbw a:hover{text-decoration:underline;text-underline-offset:3px}
+.tbi{border-collapse:collapse;width:100%;font-size:15px}.tbi th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:0 0 8px 12px}.tbi th:first-child,.tbi td:first-child{text-align:left;padding-left:0}
+.tbi td{border-top:1px solid var(--line);padding:11px 0 11px 12px;text-align:right;white-space:nowrap}.tbi td:first-child{font-weight:600}.tbi .good{color:var(--good)}.tbi .bad{color:var(--bad)}
+.tbn{font-size:13px;color:var(--muted);margin:10px 0 20px}
+#nf-lead.tb .tnfg{border-top:1px solid var(--line);padding-top:14px}
+#tb-mehr>h2{margin:0 0 6px}#tb-mehr>details{border-top:1px solid var(--line)}
+#tb-mehr>details>summary{display:grid;grid-template-columns:270px minmax(0,1fr) 16px;gap:18px;align-items:baseline;padding:15px 0;cursor:pointer;list-style:none;font-size:15px}
+#tb-mehr>details>summary::-webkit-details-marker{display:none}#tb-mehr>details>summary b{font-weight:600;font-size:16px}#tb-mehr>details>summary i{width:8px;height:8px;border-right:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);transform:rotate(45deg);justify-self:end;align-self:center}
+#tb-mehr>details[open]>summary i{transform:rotate(225deg)}#tb-mehr>details>summary:hover b{text-decoration:underline;text-underline-offset:3px}
+#tb-mehr>details>section{border:0!important;background:none!important;padding:4px 0 26px!important;margin:0!important;box-shadow:none!important}
+@media (max-width:900px){#nf-lead.tb .nflead{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media (max-width:700px){#nf-lead.tb .nfsub{font-size:17px}#nf-lead.tb .nfkick{margin-bottom:18px}.tbw,.tbw tbody,.tbw tr,.tbw th,.tbw td{display:block;width:auto}.tbw th{padding:11px 0 0}.tbw td{border-top:0;padding:1px 0 11px}
+#tb-mehr>details>summary{grid-template-columns:minmax(0,1fr) 16px;gap:2px 12px}#tb-mehr>details>summary span{grid-column:1;grid-row:2;color:var(--muted)}#tb-mehr>details>summary i{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -5023,6 +5047,49 @@ if(S.tab==="depot")build();
   if(S.sel)renderDetail();
 }catch(e){}})();
 
+/* Titelseite (23.12.2026): fasst zusammen, was die Seite ohnehin zeigt. Vorhandene Blöcke werden nur umgehängt, nichts wird neu berechnet. */
+(function(){try{
+  function tx(n){return n?n.textContent.replace(/\s+/g," ").trim():""}
+  function fd(d){var m=/^(\d+)-(\d+)-(\d+)/.exec(d||"");return m?m[3]+"."+m[2]+".":""}
+  function satz(t,n){var a=String(t||"").match(/.+?[.!?](?=\s+[A-ZÄÖÜ]|$)/g)||[String(t||"")];return a.slice(0,n).join(" ").trim()}
+  function zeile(k,h){return h?"<tr><th>"+k+"</th><td>"+h+"</td></tr>":""}
+  function kopf(art,ld){var m=S.d&&S.d.mx||{},L=m.light||{};if(ld.classList.contains("tb")||!L.lb)return;
+    var lt=ld.querySelector(".nflt"),lr=ld.querySelector(".nflr"),g=ld.querySelector(".nflead"),fg=lr&&lr.querySelector(".tnfg"),kick=lt&&lt.querySelector(".nfkick");if(!lt||!lr)return;
+    var R="",up=m.upd||{};
+    R+=zeile("Markt",'<button type="button" data-tab-go="markt">'+esc(satz(up.txt||tx(lt.querySelector(".nftx")),2))+"</button>");
+    var d=art.querySelector("#pl-dep");if(d){var b=d.querySelector(".big"),ps=[].map.call(d.querySelectorAll(".pldep>div:first-child>div,.pldep>div:first-child>p"),tx).filter(function(t){return/^Am meisten/.test(t)})[0]||"";
+      if(b)R+=zeile("Dein Depot",'<button type="button" data-tab-go="depot"><span class="num '+b.className.replace(/\b(big|num)\b/g,"").trim()+'">'+esc(tx(b))+"</span> am letzten Handelstag. "+esc(ps)+"</button>")}
+    var ne=[].slice.call(art.querySelectorAll("#pl-neu .plnew tr")).slice(0,2);
+    if(ne.length)R+=zeile("Deine Aktien",ne.map(function(r){var c=r.children;return"<b>"+esc(tx(c[0]))+"</b>: "+esc(satz(tx(c[1]),1))}).join("<br>"));
+    var nn=art.querySelector(".tnnews .tnnl a");if(nn)R+=zeile("Schlagzeile",'<a href="'+esc(nn.href)+'" target="_blank" rel="noopener noreferrer">'+esc(tx(nn))+"</a>");
+    var ev=(m.ev||[]).filter(function(e){return e[3]>=0})[0],t0=art.querySelector("#nf-ch .nfdl");
+    if(t0&&t0.children.length>1)R+=zeile("Nächster Termin",esc(tx(t0.children[0]))+" "+esc(tx(t0.children[1])));else if(ev)R+=zeile("Nächster Termin",fd(ev[0])+" "+esc(ev[1]));
+    lt.innerHTML='<p class="tblb">Marktampel'+(L.since?", seit "+fd(L.since):"")+"</p><h2>"+esc(L.lb)+'</h2><p class="nfsub">'+esc(L.t||"")+'</p><table class="tbw"><tbody>'+R+"</tbody></table>";
+    if(kick)g.insertBefore(kick,g.firstChild);
+    var tag={},I="";[["us","^GSPC"],["us","^NDX"],["eu","^STOXX50E"],["eu","^GDAXI"],["oth","^VIX"]].forEach(function(k){var r=(m[k[0]]||[]).filter(function(x){return x[0]===k[1]})[0];if(!r)return;var v=r.length>4?r[3]:r[2];if(!v||v.p==null)return;
+      var vx=k[1]==="^VIX";function z(q){return'<td class="num">'+(q==null?"":vx?sgp(q*100,1):'<span class="'+cls(q)+'">'+sgp(q*100,1)+"</span>")+"</td>"}
+      tag[tagW(v.d||m.d)]=1;I+="<tr><td>"+esc(vx?"VIX":r[1])+'</td><td class="num">'+fmt(v.p,v.p<100?1:0)+"</td>"+z(v.d1)+z(v.w1)+z(v.m1)+"</tr>"});
+    var T=Object.keys(tag);
+    lr.innerHTML='<table class="tbi"><thead><tr><th>Index</th><th>Stand</th><th>Tag</th><th>Woche</th><th>Monat</th></tr></thead><tbody>'+I+'</tbody></table><p class="tbn">'+(T.length===1?"Tagesänderung "+esc(T[0].replace("heute","von heute").replace(/\.$/,""))+". ":"")+"VIX: erwartete Schwankung, hoch heißt Unruhe.</p>";
+    if(fg)lr.appendChild(fg);ld.classList.add("tb")}
+  function antwort(t,n){var q=function(s){return n.querySelector(s)};
+    if(/^Zonen/.test(t)){var b=n.querySelectorAll(".tnkzr button");return b.length?tx(b[0]).replace(/^(\d+)/,"$1 ")+", "+(b[3]?tx(b[3]).replace(/^(\d+)/,"$1 "):""):""}
+    if(/^Was sich/.test(t)){var s=q("details summary");return s?tx(s).replace(/^Alle /,""):""}
+    if(/^Was heute/.test(t))return"Schlagzeilen"+(q(".tnside")?" und "+tx(q(".tnside h3")).replace(/^Vor dem/,"Kurse vor dem"):"");
+    if(/^Das Feld/.test(t)){var c=q(".tnscale");return c?[].map.call(c.children,function(e){return tx(e).replace(/^(\d+)/,"$1 ").replace(/ +/g," ")}).join(", "):""}
+    if(/^Wo vieles/.test(t))return tx(q(".tnside h3"))?"dazu: "+tx(q(".tnside h3")):"";
+    if(/^Qualität/.test(t))return satz(tx(q(".qpt")),1);
+    if(/^Auffällig/.test(t))return[].map.call(n.querySelectorAll(".tng"),function(g){return tx(g.firstElementChild).replace(/\.$/,"")}).slice(0,2).join(", ");
+    if(/^Insider/.test(t)){var r=q("table.tnins tbody tr");return r?"zuletzt größter Kauf: "+tx(r.children[0])+", "+tx(r.querySelector(".num")||r.children[2]):""}
+    return""}
+  function mehr(art){if($("tb-mehr"))return;var N=[].filter.call(art.children,function(n){return n.tagName==="SECTION"&&/tnkz|tnchg|tncols|tnfieldw|qpm/.test(n.className)&&n.offsetHeight!==0});if(N.length<3)return;
+    var box=document.createElement("section");box.className="nfsec";box.id="tb-mehr";box.innerHTML='<div class="nfh"><h2>Weitere Themen</h2><span class="muted">ein Klick öffnet den Abschnitt</span></div>';S.tbo=S.tbo||{};
+    art.insertBefore(box,art.querySelector(".tnfoot"));
+    N.forEach(function(n){var h=n.querySelector("h2,h3");if(!h)return;var t=tx(h),a="";try{a=antwort(t,n)}catch(e){}
+      var D=document.createElement("details");D.innerHTML="<summary><b>"+esc(t)+"</b><span>"+esc(a)+"</span><i></i></summary>";D.open=!!S.tbo[t];D.addEventListener("toggle",function(){S.tbo[t]=D.open});D.appendChild(n);box.appendChild(D)})}
+  function los(){try{var art=document.querySelector("#st-body article.tn"),ld=$("nf-lead");if(!art||!ld||!S.all||!S.all.length)return;kopf(art,ld);mehr(art)}catch(e){}}
+  var rs=renderStart;renderStart=function(){rs.apply(this,arguments);los()};los();
+}catch(e){}})();
 })();
 
 
