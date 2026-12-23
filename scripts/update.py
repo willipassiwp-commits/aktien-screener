@@ -672,6 +672,21 @@ def market_context(stocks):
     return mkt
 
 
+def genug_kurse(priced, kept, total):
+    """Reichen die Kurse für eine neue data.json? Aktien, deren schon veröffentlichter Stand neuer ist als der von Yahoo,
+    zählen als vorhanden. Ohne einen einzigen frischen Kurs wird nichts geschrieben."""
+    return priced > 0 and priced + kept >= 0.5 * total
+
+
+def markt_behalten(prev_mx, gspc_day, us_fresh, us_kept, now):
+    """True, wenn die veröffentlichte Marktlage neuer ist als das, was sich gerade berechnen ließe (höchstens drei Tage)."""
+    if not prev_mx or not prev_mx.get("light") or now - (prev_mx.get("ts") or 0) > 3 * 86400:
+        return False
+    if gspc_day and prev_mx.get("d") and str(gspc_day) < str(prev_mx["d"]):
+        return True
+    return us_kept > us_fresh
+
+
 def main():
     uni = json.load(open(os.path.join(DATA, "universe.json")))["stocks"]
     symbols = [u["symbol"] for u in uni]
@@ -683,11 +698,12 @@ def main():
     print("Universum:", len(symbols), "| Fundamentaldaten im Cache:", len(cache), flush=True)
     refresh_fundamentals(symbols, cache)
 
-    old, old_version = {}, None
+    old, old_version, prev_mx = {}, None, None
     if os.path.exists(OUT_PATH):
         try:
             prev = json.load(open(OUT_PATH))
             old, old_version = {x["s"]: x for x in prev["stocks"]}, prev.get("v")
+            prev_mx = prev.get("mx")
         except Exception:
             old = {}
 
@@ -735,6 +751,8 @@ def main():
         d = MD.get(sym)
         return d["Close"].astype(float) if d is not None else None
     us_closes = {}
+    us_kept = 0
+    refs = []                                      # nur Vergleichsgruppe für die Ränge, wird nicht veröffentlicht
     stocks, fresh, priced, skipped = [], [], 0, 0
     for s, df in download_prices(symbols):
         adj[s] = adj_lookup(df)
@@ -751,6 +769,14 @@ def main():
             if old_daily.get(s):
                 daily[s] = old_daily[s]
             stale_kept += 1
+            us_kept += "." not in s
+            try:                                   # Relative Stärke und Kaufdruck der übrigen Aktien brauchen alle als Vergleich
+                ref = score(fund, pm, meta[s].get("mcap_usd"), None, symbol=s, cons_ref=crefs.get(_country(s)))
+                if ref is not None:
+                    ref["_ref"] = True
+                    refs.append(ref)
+            except Exception:  # noqa: BLE001
+                pass
             continue
         if pm is None or not fund:
             # alten Stand weiterzeigen, die Seite markiert ihn über das Kursdatum als veraltet
@@ -853,10 +879,10 @@ def main():
                       if rec.get("p") and sub[0] in rates and rates.get("EUR") else None)
         fresh.append(rec)
 
-    stocks.extend(finalize(fresh))
+    stocks.extend(x for x in finalize(fresh + refs) if not x.get("_ref"))
     bench = benchmarks(charts)
     print("Bewertet:", priced, "| ohne ausreichende Daten:", skipped, "| neuerer Stand behalten:", stale_kept, flush=True)
-    if priced < 0.5 * len(symbols):
+    if not genug_kurse(priced, stale_kept, len(symbols)):
         print("Weniger als die Hälfte der Kurse geladen. data.json bleibt unverändert.")
         sys.exit(1 if priced == 0 else 0)
     os.makedirs(DOCS, exist_ok=True)
@@ -872,8 +898,11 @@ def main():
         except Exception:
             x.pop("hz", None)
     try:
-        tk = run_tracking(stocks, adj, rates, meta)
-        print("Trefferquote:", tk or "heute schon erfasst", flush=True)
+        if priced < 0.5 * len(symbols):            # zu viele ältere Kurse: der nächste vollständige Lauf erfasst den Tag
+            print("Trefferquote: wartet auf vollständige Kurse", flush=True)
+        else:
+            tk = run_tracking(stocks, adj, rates, meta)
+            print("Trefferquote:", tk or "heute schon erfasst", flush=True)
     except Exception as e:  # noqa: BLE001  Die Bewertung soll nie an der Trefferquote scheitern
         import traceback
         traceback.print_exc()
@@ -886,7 +915,12 @@ def main():
     mk = None
     try:                                           # Marktampel, Angst-/Gier-Index, Marktupdate
         mega = [[n, (cache.get(t) or {}).get("earn")] for t, n in MEGA if (cache.get(t) or {}).get("earn")]
-        mk, _ = market.run(us_closes, MARKET_PATH, mega, D=MD)
+        gs = MD.get("^GSPC")
+        if markt_behalten(prev_mx, str(gs.index[-1].date()) if gs is not None else None, len(us_closes), us_kept, time.time()):
+            mk = prev_mx
+            print("Marktlage: neuerer Stand vom", prev_mx.get("d"), "behalten", flush=True)
+        else:
+            mk, _ = market.run(us_closes, MARKET_PATH, mega, D=MD)
     except Exception as e:  # noqa: BLE001
         print("Marktlage übersprungen:", type(e).__name__, e, flush=True)
     if mk and mk.get("light"):

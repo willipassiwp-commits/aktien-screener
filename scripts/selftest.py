@@ -842,6 +842,20 @@ def main():
     except Exception as e:  # noqa: BLE001
         ok &= check("Angst/Gier bei unvollständigem Tag", False, repr(e))
 
+    try:                                           # Sicherung im Datenlauf: behaltene neuere Stände zählen als vorhanden
+        import update as upd_
+        ok &= check("Datenlauf: 218 frisch, 278 neuer behalten reicht", upd_.genug_kurse(218, 278, 500))
+        ok &= check("Datenlauf: 218 frisch ohne behaltene reicht nicht", not upd_.genug_kurse(218, 0, 500))
+        ok &= check("Datenlauf: ohne frische Kurse wird nichts geschrieben", not upd_.genug_kurse(0, 496, 500))
+        mx_ = {"light": {"c": "blue"}, "d": "2026-12-22", "ts": 1000000}
+        ok &= check("Marktlage: älterer Indexstand ersetzt den neueren nicht", upd_.markt_behalten(mx_, "2026-12-21", 254, 0, 1000100))
+        ok &= check("Marktlage: überwiegend ältere US-Kurse, Stand bleibt", upd_.markt_behalten(mx_, "2026-12-22", 10, 244, 1000100))
+        ok &= check("Marktlage: aktueller Stand wird neu berechnet", not upd_.markt_behalten(mx_, "2026-12-22", 254, 0, 1000100))
+        ok &= check("Marktlage: nach drei Tagen wird immer neu berechnet",
+                    not upd_.markt_behalten(mx_, "2026-12-21", 0, 254, 1000000 + 4 * 86400))
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Sicherung im Datenlauf", False, repr(e))
+
     try:
         import json
         json.dumps([r, down, weak, none])
