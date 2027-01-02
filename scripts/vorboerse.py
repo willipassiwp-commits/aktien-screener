@@ -46,6 +46,7 @@ SEED = {"AAPL": "APC", "MSFT": "MSF", "NVDA": "NVD", "AMZN": "AMZ", "GOOGL": "AB
 
 # Schlagzeilen: Themen mit deutschem Namen (Reihenfolge = Vorrang bei der Anzeige)
 TOPICS = [
+    ["Krieg / Weltpolitik", r"\bwar\b(?! (on|chest|room))|missile|air ?strikes?|military (strike|action|operation)|\binvasion\b|\binvade|\biran\b|\bisrael|ukrain|strait of hormuz|taiwan strait|ceasefire"],
     ["Trump / Politik", r"\btrump\b|white house|executive order|truth social|\bcongress\b|\bsenate\b"],
     ["Chefwechsel", r"\bceo\b.*\b(return|resign|rehire|reinstat|appoint|step|oust|fire|replace|successor)|\breturn as\b.*\bceo\b|rehire|reinstat|\bresign|ousted|steps? down|successor"],
     ["Zölle / Handel", r"tariff|trade war|trade deal|export (ban|curb|control|restriction)|\bsanction"],
@@ -57,7 +58,7 @@ TOPICS = [
     ["Rohstoffe", r"\boil\b|\bopec\b|\bgold\b|crude"],
     ["Quartalszahlen", r"earnings|quarterly|\bresults\b|guidance|\bbeats?\b|\bmiss(es)?\b"],
 ]
-HEAVY = {"Chefwechsel", "Trump / Politik", "Zölle / Handel", "Notenbank / Zinsen", "Konjunkturdaten"}
+HEAVY = {"Krieg / Weltpolitik", "Chefwechsel", "Trump / Politik", "Zölle / Handel", "Notenbank / Zinsen", "Konjunkturdaten"}
 PREVIEW = r"this week|week ahead|to watch|what to expect|before the bell|stocks? to watch|morning brief"
 GOOD_SRC = r"^(reuters|bloomberg|cnbc|the wall street journal|wsj|financial times|associated press|ap|marketwatch|barron'?s|barrons\.com|yahoo finance|investor'?s business daily|fortune|the new york times|axios|business insider|euronews)$"
 WEAK_SRC = r"prediction markets|simply wall|insider monkey|motley fool|24/7 wall|zacks|investorplace|tipranks|gurufocus|tikr|beincrypto|finbold|coincentral|seeking alpha|validea|kiplinger"

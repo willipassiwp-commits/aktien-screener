@@ -215,6 +215,9 @@ def fear_greed(D, br):
         v = rs.dropna()
         if len(v):
             comps.append({"k": k, "n": name, "v": round(float(v.iloc[-1])), "x": desc})
+            z = s.astype(float).dropna()
+            if len(z):
+                comps[-1]["r"] = _sig(float(z.iloc[-1]), 3)   # der Messwert selbst, für den Text
     if len(comps) < 4:
         return None
     # Ein Tag zählt erst mit mindestens vier Messwerten. Vor US-Börsenstart gibt es sonst nur den VIX.
@@ -226,6 +229,9 @@ def fear_greed(D, br):
         z = ranks[q["k"]].loc[:tot.index[-1]].dropna()
         if len(z):
             q["v"] = round(float(z.iloc[-1]))
+        m = series[q["k"]][1].astype(float).loc[:tot.index[-1]].dropna()
+        if len(m):
+            q["r"] = _sig(float(m.iloc[-1]), 3)
 
     def at(days):
         t = tot[tot.index <= tot.index[-1] - pd.Timedelta(days=days)]
@@ -251,6 +257,16 @@ def fg_text(c):
     t = T.get(k)
     if not t:
         return ""
+    # v ist ein Rang gegenüber früheren Tagen, kein Messwert. Widerspricht der Messwert dem Satz, wird der Rang genannt.
+    # Beispiel: 46 % steigende Aktien können ein hoher Rang sein, trotzdem fallen an den meisten Tagen mehr Aktien.
+    r = c.get("r")
+    if r is not None and (lo or hi):
+        mid = 0.5 if k == "brd" else 0.0
+        over = r > mid
+        if k == "vol":
+            over = not over
+        if over != hi:
+            return "Im Vergleich zu früheren Tagen eher %s, der Messwert selbst ist aber unauffällig." % ("niedrig" if lo else "hoch")
     return t[0] if lo else t[1] if hi else "Im üblichen Bereich."
 
 
@@ -390,10 +406,11 @@ def apply_hysteresis(cache, code, nbot, today):
             cdates.append(today)
         new = code if len(cdates) >= 2 else prev
         st["cand"], st["cdates"] = (None, []) if new == code else (cand, cdates[-3:])
-    if not hist or hist[-1][0] != today:
-        hist.append([today, new])
-    else:
-        hist[-1][1] = new
+    # Je Handelstag genau ein Eintrag, nach Datum sortiert. Liefert Yahoo kurz einen älteren Stand, entstand sonst ein
+    # zweiter Eintrag für denselben Tag an falscher Stelle.
+    days = {h[0]: h[1] for h in hist}
+    days[today] = new
+    hist = [[d, days[d]] for d in sorted(days)]
     since = st.get("since") if new == prev else today
     st.update(code=new, hist=hist[-60:], since=since or today)
     if new == prev and st.get("cand") == new:

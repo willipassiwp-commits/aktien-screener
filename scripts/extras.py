@@ -18,6 +18,30 @@ FV = os.path.join(ROOT, "docs", "fv.json")
 DEPOT = os.path.join(ROOT, "docs", "musterdepot.json")
 KEEP_DAYS = 30
 MAX_EVENTS = 800
+COOL_KINDS = ("zone", "su", "ph")   # Meldungen, die an einer Schwelle hin und her springen können
+COOL_DAYS = 5                       # so lange zählt ein erneutes Springen derselben Aktie nicht als Neuigkeit
+
+
+def clean_weekly(w, factor=5.0):
+    """Wochenkurse ohne Kursreste aus der Zeit vor dem Börsengang. Yahoo liefert vereinzelt einen ersten Wert, der nicht
+    zur Reihe passt (0300.HK: 2,49, in der Woche darauf 93,0). Springt der Kurs von einer Woche zur nächsten um mehr als
+    das Fünffache, beginnt die Reihe erst danach. Die letzten 52 Wochen bleiben immer unverändert."""
+    try:
+        cut = 0
+        for i in range(1, max(0, len(w) - 52)):
+            a, b = w[i - 1], w[i]
+            if a and b and not 1 / factor < b / a < factor:
+                cut = i
+        return w[cut:]
+    except Exception:
+        return w
+
+
+def damp(ev_today, old, today, days=COOL_DAYS):
+    """Filtert Meldungen, bei denen dieselbe Aktie in derselben Rubrik in den letzten Tagen schon gemeldet wurde."""
+    cut = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
+    seen = {(e[1], e[2]) for e in old if cut < e[0] < today}
+    return [e for e in ev_today if e[2] not in COOL_KINDS or (e[1], e[2]) not in seen]
 
 
 def _sig(v, n=4):
@@ -205,6 +229,7 @@ def changes_run(stocks=None, fv=None, state_path=CHG_STATE, out_path=CHG_OUT, to
         old = []
     cut = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     keep = [e for e in old if e[0] != today and e[0] >= cut]
+    ev_today = damp(ev_today, keep, today)
     allev = sorted(ev_today, key=lambda e: (e[4] == 0, e[2])) + keep
     allev = allev[:MAX_EVENTS]
     nm = {e[1]: names.get(e[1]) or e[1] for e in allev}

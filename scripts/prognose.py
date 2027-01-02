@@ -206,6 +206,11 @@ def compute(df, zs=None, zr=None, sym=""):
 # die Rückrechnung für die heutige Lage einen gefunden hat (ok ≠ 0, in Lern- und Prüfzeitraum gleich gerichtet).
 NSIM, HSIM, BLOCK = 10000, 60, 5
 MC_DAYS = (5, 10, 20, 40, 60)
+# Setups, die in der Rückrechnung „bewährt“ wirken, aber an unabhängigen Daten nicht: 2010–2017 (alle großen US-Aktien,
+# verschwundene eingeschlossen) lief „kapitulation“ nur in 50,8 % der Fälle besser als die mittlere Aktie. Gibt keine Richtung mehr.
+NICHT_BESTAETIGT = ("kapitulation",)
+# Die Rückrechnung kennt nur heutige Aktien, gescheiterte fehlen. Gemessen 2010–2017: 3,90 statt 3,15 % in 60 Tagen → abziehen.
+UEBERLEBT = -0.00012
 _CTX = {"bt": None, "phase": None, "mdl": None, "rows": {}, "sim": {}, "meta": {}, "surp": {}}
 
 
@@ -237,6 +242,16 @@ def set_context(MD=None, prog_path=None):
             import prog_track
             prog_track.load(os.path.dirname(os.path.dirname(prog_path)))
     except Exception:
+        pass
+    try:                                           # geprüfte Vorhersagen (02.01.2027): Ausgaben neben prog.json
+        if prog_path:
+            import vorhersage
+            do_, ro_ = os.path.dirname(prog_path), os.path.dirname(os.path.dirname(prog_path))
+            _CTX["vpath"] = {"out": os.path.join(do_, "vorh.json"), "bt_path": os.path.join(do_, "bt.json"),
+                             "track_path": os.path.join(ro_, "data", "vorh_track.json")}
+            vorhersage.load(_CTX["vpath"]["track_path"])
+            vorhersage.set_world(MD)
+    except Exception:  # noqa: BLE001
         pass
     try:                                           # Quartalsüberraschungen je Aktie (Prognosemodell, Ausbau 2)
         if prog_path:
@@ -282,7 +297,7 @@ def setup_drift(F):
     ph, ds, used = _CTX["phase"], [], []
     for k in st:
         e = bt["set"].get(k)
-        if not e or not e.get("ok"):
+        if not e or not e.get("ok") or k in NICHT_BESTAETIGT:
             continue
         q = (e["60"].get("ph") or {}).get(ph) if ph else None
         te = e["60"].get("te")
@@ -319,6 +334,13 @@ def simulate(c, up=None, dn=None, drift=0.0, seed=0, n=NSIM, h=HSIM):
     s_now = float(np.sqrt(0.5 * v_ew + 0.5 * v_60))
     s_year = float(np.std(lr[-252:]))
     s_now = float(np.clip(s_now, 0.6 * s_year, 1.6 * s_year))
+    try:                                           # seit 02.01.2027: geprüfte Schwankungsvorhersage für den ganzen Zeitraum
+        import vorhersage
+        s_neu = vorhersage.sigma(c, 60)
+        if s_neu and h == 60:                      # 0,95: an 1999–2007 und 2012–2016 trifft die 90-%-Spanne so 90–91 %
+            s_now = 0.95 * s_neu
+    except Exception:  # noqa: BLE001
+        pass
     rng = np.random.default_rng(seed)
     nb = -(-h // BLOCK)
     starts = rng.integers(0, len(z) - BLOCK, size=(n, nb))
@@ -382,6 +404,12 @@ def scenario(df, zs=None, zr=None, sym=""):
         sm_ = bt.get("sim") or {}
         if sm_.get("use") and isinstance(sm_.get("adj"), (int, float)):      # geprüfte Korrektur (seit 26.11., Ausbau 3)
             base += float(np.clip(sm_["adj"], -0.003, 0.003))
+        base += UEBERLEBT
+    try:                                           # Spannen und Trendvorteil (vorhersage.py, 02.01.2027)
+        import vorhersage
+        vorhersage.observe(sym, df, F, (_CTX["meta"].get(sym) or (None,))[0])
+    except Exception:  # noqa: BLE001
+        pass
     up, dn = targets(float(c.iloc[-1]), zs, zr)
     import zlib
     seed = zlib.crc32((sym + str(c.index[-1].date())).encode())
@@ -423,6 +451,17 @@ def earn_feats(surp, today=None):
 
 
 def finalize(prog):
+    """Hülle (02.01.2027): erst die geprüften Vorhersagen schreiben, dann wie bisher das Prognosemodell anwenden."""
+    try:
+        import vorhersage
+        vorhersage._CTX["keep"] = set(_CTX["meta"])
+        print("Vorhersagen:", vorhersage.run(_CTX.get("phase"), **_CTX.get("vpath", {})), "Aktien", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Vorhersagen übersprungen:", type(e).__name__, e, flush=True)
+    return _finalize(prog)
+
+
+def _finalize(prog):
     """Nach der Schleife im täglichen Lauf: Prognosemodell auf alle heutigen Aktien anwenden (Ränge über alle Aktien)
     und, wenn das 60-Tage-Modell die Prüfung bestanden hat, die Simulation mit der Richtung des Modells neu rechnen.
     Schreibt prog[s]["pm"] = {"20": [p, Gründe], "60": [...], "ok": {...}, "ex": [Mitte, 25 %, 75 %] }."""

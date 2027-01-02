@@ -784,6 +784,8 @@ def main():
                 stocks.append(old[s])
                 if old_daily.get(s):
                     daily[s] = old_daily[s]
+                if old_charts.get(s):              # sonst fehlt der Aktie bis zum nächsten guten Lauf der Kurschart
+                    charts[s] = old_charts[s]
             else:
                 skipped += 1
             continue
@@ -804,7 +806,7 @@ def main():
         if (time.time() - fund["ts"]) > 21 * 86400:
             rec["qn"].append("Fundamentaldaten seit über drei Wochen nicht aktualisiert")
             rec["q"] = "C" if rec["q"] == "B" else "B" if rec["q"] == "A" else rec["q"]
-        charts[s] = pm["weekly"]
+        charts[s] = extras.clean_weekly(pm["weekly"])
         try:                                       # Dividenden und Splits für die Depot-Auswertung (nur Anzeige)
             import dividends
             dv = dividends.extract(df, pm.get("last"))
@@ -1053,6 +1055,16 @@ def main():
         print("Änderungen:", extras.changes_run(), flush=True)
     except Exception as e:  # noqa: BLE001
         print("Änderungen übersprungen:", type(e).__name__, e, flush=True)
+    try:                                           # Welche Teilnote lag bisher richtig? Einmal je UTC-Tag, nur Anzeige
+        import teilnoten
+        print("Teilnoten-Prüfung:", teilnoten.run(), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Teilnoten-Prüfung übersprungen:", type(e).__name__, e, flush=True)
+    try:                                           # Datencheck: sucht Auffälligkeiten in den fertigen Dateien, nur Anzeige
+        import datencheck
+        print("Datencheck:", datencheck.run(), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Datencheck übersprungen:", type(e).__name__, e, flush=True)
 
 
 if __name__ == "__main__":

@@ -258,6 +258,8 @@ def analyse(P):
                 ok = 1
             elif a[1] <= 47 and b[1] <= 47 and a[2] < 0 and b[2] < 0:
                 ok = -1
+        if k in ("kapitulation",):                 # 02.01.2027: an unabhängigen Daten 2010–2017 nicht bestätigt (prognose.NICHT_BESTAETIGT)
+            ok = 0
         e["ok"] = ok
         st[k] = e
     out["set"] = st
@@ -420,6 +422,18 @@ def main():
             res["sim"] = sc
     except Exception as e:  # noqa: BLE001
         print("Prüfung der Simulation übersprungen:", type(e).__name__, e, flush=True)
+    try:                                           # Prüfung der Spannen, des Trendvorteils und der Bewegung bei Zahlen (02.01.2027)
+        import vorhersage
+        vh = vorhersage.pruefe(prices, P)
+        if vh:
+            res["vh"] = vh
+            print("Prüfung Vorhersagen:", vh, flush=True)
+        em = vorhersage.zahlen(prices, earn)
+        if em:
+            res["em"] = em
+            print("Bewegung bei Quartalszahlen:", em["chk"], flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("Prüfung Vorhersagen übersprungen:", type(e).__name__, e, flush=True)
     with open(OUT, "w") as f:
         json.dump(res, f, separators=(",", ":"), ensure_ascii=False)
     for k, e in res["set"].items():

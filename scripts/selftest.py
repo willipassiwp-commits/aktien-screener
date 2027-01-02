@@ -544,6 +544,82 @@ def main():
     except Exception as e:  # noqa: BLE001
         ok &= check("Rückrechnung und Simulation", False, repr(e))
 
+    # Geprüfte Vorhersagen (vorhersage.py, 02.01.2027)
+    try:
+        import tempfile
+        import json as jv
+        import vorhersage as VH
+        rng = np.random.default_rng(5)
+        tv = tempfile.mkdtemp()
+        pt_, po_, pb_ = (os.path.join(tv, x) for x in ("track.json", "vorh.json", "bt.json"))
+        ix = pd.bdate_range("2024-01-02", periods=460)
+        ruhig = 100 * np.exp(np.cumsum(rng.normal(0, 0.008, 460)))
+        wild = 100 * np.exp(np.cumsum(rng.normal(0, 0.03, 460)))
+        ok &= check("Vorhersage: Schwankung trifft bekannte Werte (0,8 % und 3 % je Tag)",
+                    abs(VH.sigma(ruhig, 20) / 0.008 - 1) < 0.3 and abs(VH.sigma(wild, 20) / 0.03 - 1) < 0.3, (VH.sigma(ruhig, 20), VH.sigma(wild, 20)))
+        ok &= check("Vorhersage: zu kurze Reihe ergibt None", VH.sigma(ruhig[:150], 20) is None)
+        qv, _ = VH.spans(wild)
+        ok &= check("Vorhersage: Spannen sortiert und mit der Zeit breiter",
+                    all(v == sorted(v) for v in qv.values()) and qv["5"][4] < qv["20"][4] < qv["60"][4], qv)
+        kurse = {}
+        for i in range(240):
+            kurse["V%d" % i] = 100 * np.exp(np.cumsum(rng.normal((i - 120) / 120 * 0.002, 0.015, 460)))
+
+        def lauf(bis, phase):
+            VH.load(pt_)
+            for s, k in kurse.items():
+                VH.observe(s, pd.DataFrame({"Close": k[:bis]}, index=ix[:bis]), pd.DataFrame({"mom12": [k[bis - 22] / k[bis - 253] - 1]}), "Europa")
+            VH._CTX["keep"] = set(kurse)
+            return VH.run(phase, po_, pt_, pb_, today=str(ix[bis - 1].date()))
+        n1 = lauf(400, "auf")
+        tk = jv.load(open(pt_))
+        ok &= check("Vorhersage: eine Festhaltung je Woche, Zehntel 1 bis 10", n1 == 240 and len(tk["snap"]) == 1
+                    and {v[0] for v in tk["snap"][0]["p"].values()} == set(range(1, 11)), len(tk["snap"]))
+        kurse["V3"] = kurse["V3"] * 0.1                     # Aktiensplit zwischen Festhaltung und Messung
+        lauf(400 + 20, "auf")
+        oz = jv.load(open(po_))
+        r20 = oz["live"]["20"]
+        ok &= check("Vorhersage: Messung nach 20 Tagen, Spanne trifft etwa 80 %, Split stört nicht",
+                    r20["n"] == 240 and 68 <= r20["i80"] <= 92 and "5" in oz["live"], oz["live"])
+        ok &= check("Vorhersage: starke Aktien öfter besser als schwache (Kurse mit eingebautem Trend)", r20["top"] > r20["low"], r20)
+        rw_ = {"K%d" % i: {"m": i / 100, "vo": (i % 10) / 10, "d2": 0.1 if i != 90 else -0.1, "g": "Europa"} for i in range(100)}
+        au = VH.outlook(rw_, "auf")
+        ok &= check("Aussicht: starker ruhiger Trend 1, schwach und wild -1, unter der 200-Tage-Linie nie 1, im Stress keine Aussage",
+                    au["K91"] == 1 and au["K99"] == 0 and au["K90"] == 0 and au["K9"] == -1 and au["K0"] == 0 and VH.outlook(rw_, "stress")["K91"] is None, au)
+        pxa = {"U%d" % i: ([str(x.date()) for x in ix[:145]], list(np.linspace(100, 130 if i < 60 else 70, 145))) for i in range(100)}
+        ta = {"ak": [{"d": str(ix[10].date()), "k": {"U%d" % i: (1 if i < 30 else -1 if i >= 80 else 0) for i in range(100)}, "ok": []}], "ar": []}
+        VH.measure_out(ta, pxa, str(ix[144].date()))
+        ok &= check("Aussicht: Messung zählt gestiegene Aktien je Gruppe", [r[2:] for r in ta["ar"]] == [[30, 30, 60, 100, 0, 20]] * 3, ta["ar"])
+        ro = rng.normal(0, 0.02, 460)
+        oel = pd.DataFrame({"Close": 70 * np.exp(np.cumsum(ro))}, index=ix)
+        spx = pd.DataFrame({"Close": 100 * np.exp(np.cumsum(rng.normal(0, 0.006, 460)))}, index=ix)
+        VH.set_world({"^GSPC": spx, "CL=F": oel})
+        airline = pd.DataFrame({"Close": spx["Close"].values * np.exp(np.cumsum(-0.6 * ro + rng.normal(0, 0.003, 460)))}, index=ix)
+        wa = VH.world(airline)
+        ok &= check("Weltlage: Aktie, die bei steigendem Öl fällt, wird erkannt, der Index selbst nicht",
+                    wa.get("oel", [0])[0] < -2 and not VH.world(spx), wa)
+        # Bewegung bei Quartalszahlen: Kurse mit Sprung am Tag der Zahlen
+        pz, ez = {}, {}
+        ix2 = pd.bdate_range("2012-01-02", periods=3300)
+        for i in range(60):
+            rz = rng.normal(0, 0.01, 3300)
+            tage = np.arange(300 + i % 20, 3290, 63)
+            rz[tage] += rng.normal(0, 0.02 + 0.06 * (i % 3) / 2, len(tage))
+            pz["Z%d" % i] = pd.DataFrame({"Close": 100 * np.exp(np.cumsum(rz))}, index=ix2)
+            ez["Z%d" % i] = [(ix2[k], 1.0) for k in tage]
+        em_ = VH.zahlen(pz, ez)
+        ok &= check("Vorhersage: Bewegung bei Zahlen besteht die Prüfung, wilde Aktien bekommen mehr",
+                    em_ and em_["chk"]["ok"] and em_["st"]["Z2"][1] > 1.5 * em_["st"]["Z0"][1], em_ and em_["chk"])
+        for i in range(60):                                 # Gegenprobe: Zahlen ohne jede Wirkung und gleiche Aktien → nicht anzeigen
+            pz["Z%d" % i] = pd.DataFrame({"Close": 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 3300)))}, index=ix2)
+        em2 = VH.zahlen(pz, ez)
+        ok &= check("Vorhersage: ohne Zusammenhang wird nichts angezeigt", em2 and not em2["chk"]["ok"] and not em2["st"], em2 and em2["chk"])
+        vp = VH.pruefe(pz)
+        ok &= check("Vorhersage: Prüfung der Spannen läuft", vp and 70 <= vp["i80"]["20"] <= 90, vp)
+        ok &= check("Vorhersage: nicht bestätigtes Setup gibt keine Richtung", "kapitulation" in __import__("prognose").NICHT_BESTAETIGT)
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Geprüfte Vorhersagen", False, repr(e))
+
     # Prognosemodell (Paket 5): Anwendung immer; Lernen nur, wenn scikit-learn installiert ist (monatlicher Ablauf)
     try:
         import backtest as BT
@@ -855,6 +931,51 @@ def main():
                     not upd_.markt_behalten(mx_, "2026-12-21", 0, 254, 1000000 + 4 * 86400))
     except Exception as e:  # noqa: BLE001
         ok &= check("Sicherung im Datenlauf", False, repr(e))
+
+    try:                                           # Korrekturen und Prüfskripte vom 02.01.2027 (nur Anzeige)
+        import extras as ex9_
+        import market as mk9_
+        import datencheck as dc9_
+        import teilnoten as tn9_
+        w9_ = [2.49, 93.0] + [90.0 + i % 5 for i in range(117)]
+        ok &= check("Wochenkurse: Kursrest vor dem Börsengang fällt weg", ex9_.clean_weekly(w9_) == w9_[1:])
+        ok &= check("Wochenkurse: normale Reihe bleibt gleich", ex9_.clean_weekly(w9_[1:]) == w9_[1:])
+        v9_ = [1.0] * 100 + [20.0] * 10
+        ok &= check("Wochenkurse: die letzten 52 Wochen bleiben unangetastet", ex9_.clean_weekly(v9_) == v9_)
+        a9_ = [["2027-01-02", "AAA", "zone", "x", 0], ["2027-01-02", "BBB", "zone", "x", 0], ["2027-01-02", "AAA", "fv", "x", 0]]
+        b9_ = [["2026-12-30", "AAA", "zone", "y", 0], ["2026-12-20", "BBB", "zone", "y", 0]]
+        ok &= check("Änderungen: Hin- und Herspringen wird nicht erneut gemeldet",
+                    [(e[1], e[2]) for e in ex9_.damp(a9_, b9_, "2027-01-02")] == [("BBB", "zone"), ("AAA", "fv")])
+        ok &= check("Angst/Gier-Text: hoher Rang bei 46 % steigenden Aktien behauptet keine Mehrheit",
+                    "unauffällig" in mk9_.fg_text({"k": "brd", "v": 93, "r": 0.46}))
+        ok &= check("Angst/Gier-Text: hoher Rang und klare Mehrheit",
+                    mk9_.fg_text({"k": "brd", "v": 93, "r": 0.60}).startswith("An den meisten Tagen steigen"))
+        ok &= check("Angst/Gier-Text: ohne Messwert wie bisher", mk9_.fg_text({"k": "vol", "v": 84}).startswith("Der VIX ist niedrig"))
+        ok &= check("Angst/Gier-Text: niedriger VIX", mk9_.fg_text({"k": "vol", "v": 84, "r": -0.17}).startswith("Der VIX ist niedrig"))
+        c9_ = {"light": {"code": "blue", "since": "2026-12-14", "hist": [["2026-12-14", "blue"], ["2026-12-15", "blue"]]}}
+        mk9_.apply_hysteresis(c9_, "blue", 2, "2026-12-14")
+        mk9_.apply_hysteresis(c9_, "blue", 2, "2026-12-16")
+        ok &= check("Marktampel: jeder Handelstag genau einmal, nach Datum sortiert",
+                    [h[0] for h in c9_["light"]["hist"]] == ["2026-12-14", "2026-12-15", "2026-12-16"])
+        d9_ = {"universe": 2, "stocks": [{"s": "A", "p": 10.0, "d": "2026-12-31", "fd": "2027-01-01", "T": [["long", 300.0, 2, 2]]},
+                                         {"s": "B", "p": 10.0, "d": "2026-12-01", "fd": "2026-11-01", "T": []}]}
+        f9_ = {"charts": {"A": [0.1, 10.0, 10.0], "B": [9.0, 8.0]}, "daily": {"A": {}, "B": {}}, "kurz": {"A": {}}, "prog": None}
+        r9_ = {q[0]: q for q in dc9_.checks(d9_, f9_, None, None, None, "2027-01-02")}
+        ok &= check("Datencheck: alter Kurs, Sprung, falscher Chart, fehlende Datei und Lücke erkannt",
+                    r9_["alt"][4] == ["B"] and r9_["sprung"][4] == ["A"] and r9_["lang"][4] == ["A"] and r9_["gleich"][4] == ["B"]
+                    and r9_["f_prog"][1] == 2 and r9_["f_kurz"][4] == ["B"] and r9_["fund"][4] == ["B"] and r9_["zahl"][1] == 0, r9_)
+        g9_ = np.random.default_rng(3)
+        s9_ = ["S%03d" % i for i in range(200)]
+        q9_ = g9_.permutation(200) / 20.0
+        def tag9_(d, tri):
+            return {"d": d, "fx": {"EUR": 1.0}, "p": {s: [0, 50, float(t), float(n), float(m), 1, 1, 1, 1] for s, t, n, m in
+                                                     zip(s9_, tri, q9_, g9_.permutation(200))}}
+        e9_ = tn9_.evaluate([tag9_("2026-11-20", [100] * 200), tag9_("2026-11-27", 100 + q9_)],
+                            {s: "EUR" for s in s9_}, {s: "X" for s in s9_})
+        ok &= check("Teilnoten: eingebauter Zusammenhang wird gefunden, Zufall nicht, kein Urteil nach einer Woche",
+                    e9_["7"]["t"]["F"][0] > 0.99 and abs(e9_["7"]["t"]["M"][0]) < 0.25 and not e9_["7"]["ok"] and e9_["7"]["n"] == 1, e9_)
+    except Exception as e:  # noqa: BLE001
+        ok &= check("Korrekturen und Prüfskripte 02.01.2027", False, repr(e))
 
     try:
         import json
